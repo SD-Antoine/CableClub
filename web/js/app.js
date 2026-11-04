@@ -19,6 +19,7 @@ import { watchBattles } from './views/battle.js';
 import { renderMe } from './views/me.js';
 import { mobile } from './platform.js';
 import { loadCapabilities } from './data/capabilities.js';
+import { loadKnownRoms } from './data/known-roms.js';
 import { loadModes, familyOf } from './data/modes.js';
 import { renderModes } from './views/modes.js';
 
@@ -263,6 +264,7 @@ async function refreshAll() {
 async function boot() {
   document.documentElement.classList.toggle('mobile', mobile);
   await loadCapabilities(); // what each game can do (rules and modes offered), before any screen
+  await loadKnownRoms(); // the official copies, for a partie à titres
   await loadModes(); // the official modes and the catalog of rules (the files the server reads too)
   try {
     await refreshState();

@@ -25,28 +25,31 @@ final class Capabilities {
     private Capabilities() {
     }
 
-    /** The file: packaged with the interface in the jar, or web/ next to the sources (development, tests). */
+    /** A file of web/js/data: packaged with the interface in the jar, or web/ next to the sources (development, tests). */
+    static String dataFile(String name) {
+        try (InputStream in = Capabilities.class.getResourceAsStream("/web/js/data/" + name)) {
+            if (in != null) {
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            Log.warn(name + " illisible : " + e.getMessage());
+        }
+        Path file = Path.of(System.getProperty("slt.web", "web"), "js", "data", name);
+        try {
+            return Files.isRegularFile(file) ? Files.readString(file, StandardCharsets.UTF_8) : null;
+        } catch (IOException e) {
+            Log.warn(name + " illisible : " + e.getMessage());
+            return null;
+        }
+    }
+
+    /** The file, read once. */
     static Map<String, Object> data() {
         Map<String, Object> d = data;
         if (d != null) {
             return d;
         }
-        String text = null;
-        try (InputStream in = Capabilities.class.getResourceAsStream(RESOURCE)) {
-            if (in != null) {
-                text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            }
-        } catch (IOException e) {
-            Log.warn("Capacités des jeux illisibles : " + e.getMessage());
-        }
-        if (text == null) {
-            Path file = Path.of(System.getProperty("slt.web", "web"), "js", "data", "capabilities.json");
-            try {
-                text = Files.isRegularFile(file) ? Files.readString(file, StandardCharsets.UTF_8) : null;
-            } catch (IOException e) {
-                Log.warn("Capacités des jeux illisibles : " + e.getMessage());
-            }
-        }
+        String text = dataFile("capabilities.json");
         if (text == null) {
             Log.warn("Capacités des jeux introuvables (" + RESOURCE + ") : aucune règle n'est refusée.");
             d = Map.of();

@@ -44,7 +44,9 @@ publié) et peuvent le signaler aux modérateurs.
 dans l'onglet Historique ; des **classements** par mode, par jeu et par nombre de
 joueurs (solo à 10), où ne figurent que les joueurs qui l'ont demandé dans leur
 profil, et seulement des parties vérifiées (contrôles du serveur, signalement et
-modération : [docs/run-checks.md](docs/run-checks.md)).
+modération : [docs/run-checks.md](docs/run-checks.md)). Une salle peut aussi être une
+**partie à titres** : le jeu original, sans aucune modification (les conditions sont
+dans le même document).
 
 Contribuer (modes, modules pour d'autres jeux, code) : [CONTRIBUTING.md](CONTRIBUTING.md) et
 [docs/fan-games.md](docs/fan-games.md) — les fan games reprenant une franchise tierce ne sont pas pris
@@ -327,6 +329,7 @@ Prérequis : JDK 21 et git.
 node tests\battleteam.test.mjs   # équipes des combats dans le simulateur
 node tests\capabilities.test.mjs # ce que l'interface propose pour chaque jeu (capacités)
 node tests\objectives.test.mjs   # objectifs des modes et progression des joueurs
+node tests\titles.test.mjs       # copies reconnues pour une partie à titres
 ```
 
 `tests\golden\*.json` sont des scénarios (joueurs, règles, puis événements des

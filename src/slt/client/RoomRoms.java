@@ -3,6 +3,7 @@ package slt.client;
 import slt.Http;
 import slt.Json;
 import slt.Log;
+import slt.Version;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -105,7 +106,7 @@ final class RoomRoms {
         try {
             Map<String, Object> result = build(roomId, source, rando, seedFor(rando, slot), noEvolution, progress);
             report(roomId, Json.map("status", "ready", "crc", result.get("crc"), "sourceCrc", source.get("crc"),
-                    "lang", source.get("lang"), "gameId", gameId, "families", result.get("families")));
+                    "lang", source.get("lang"), "gameId", gameId, "families", result.get("families"), "client", Version.VERSION));
             result.remove("families");
             return result;
         } catch (IOException | RuntimeException e) {

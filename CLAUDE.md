@@ -38,6 +38,8 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
      `RunCheck` (contrôles chargés par `ServiceLoader`, aucun dans le serveur publié ; ceux du serveur
      officiel sont dans un dépôt privé, **jamais dans ce dépôt**), `RunReviews` (décisions des
      modérateurs). Ne jamais écrire de règle de détection dans le dépôt public.
+   - `TitleRun.java` : les conditions d'une **partie à titres** (option de salle, publique ; le jeu original
+     sans modification, copie reconnue dans `web/js/data/known-roms.json`, version minimale du client).
    - `ServerApi.java`, `Accounts.java`, `Hub.java` (présence, flux SSE).
    - Côté interface : `web/js/data/modes.js` (les mêmes fichiers de mode, `specOf`, `familyOf`),
      `web/js/data/rules.js` (affichage des règles : libellé, texte, sections), l'éditeur
@@ -113,6 +115,7 @@ les seules salles enregistrées avant `shinyRam`, afin que leur ROM reste identi
 node tests/battleteam.test.mjs   # équipes des combats dans le simulateur
 node tests/capabilities.test.mjs # ce que l'interface propose pour chaque jeu (capacités)
 node tests/objectives.test.mjs   # objectifs des modes et progression des joueurs
+node tests/titles.test.mjs       # copies reconnues pour une partie à titres
 node tests/assets-check.mjs      # aucune ressource tierce dans le dépôt (--package <dossier> : un paquet)
 .\tests\security\security-tests.ps1      # tests de sécurité et fuzzers (contrôle Host, JSON, sauvegardes DS, modes, galerie)
 .\tests\security\start-test-server.ps1   # instance de test locale (127.0.0.1:47399), seule cible permise des scans

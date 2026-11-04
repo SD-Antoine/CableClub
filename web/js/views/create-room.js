@@ -7,7 +7,11 @@ import { GAMES, LANG, GEN_SHORT, support, gameName } from '../data/games.js';
 import { ruleDefaults, playerChoices, modeAvailable, modeGenerations } from '../data/rules.js';
 import { specOf, modeName, modesOfFamily, isOfficial, playersOf } from '../data/modes.js';
 import { defaultRando } from '../data/rando.js';
+import { isKnownRom } from '../data/known-roms.js';
 import { rulesEditor, randoEditor, modeInfo } from './parts.js';
+
+// the rules a partie à titres keeps off (the server refuses them too)
+const TITLED_RULES = { saveStates: false, honorNoEvolution: false };
 
 /**
  * A new room of a tab's mode, or of a given mode (an official id or an imported mode file, from the mode editor).
@@ -33,6 +37,7 @@ export async function openCreateRoom(tab = 'soullink', given = null, { published
     name: '',
     maxPlayers: playersOf(mode).min === 1 ? 1 : Math.max(2, playersOf(mode).min),
     visibility: 'private',
+    titled: false,
     rules: { ...ruleDefaults(mode) },
     rando: null,
   };
@@ -53,7 +58,10 @@ export async function openCreateRoom(tab = 'soullink', given = null, { published
     let content;
     if (st.step === 0) content = gameStep();
     else if (st.step === 1) content = h('div', null, h('p', { class: 'muted mb' }, 'Vous pourrez les ajuster à tout moment, même en cours de partie.'),
-      rulesEditor(st.rules, { editable: true, mode, gen: gen(), gameId: rom()?.gameId, onChange: (c) => { Object.assign(st.rules, c); draw(); } }));
+      st.titled ? h('p', { class: 'tiny muted mb' }, 'Partie à titres : pas de sauvegardes d’état, pas de règle « Pas d’évolution ».') : null,
+      rulesEditor(st.rules, { editable: true, mode, gen: gen(), gameId: rom()?.gameId, onChange: (c) => { Object.assign(st.rules, c, st.titled ? TITLED_RULES : {}); draw(); } }));
+    else if (st.titled) content = h('div', { class: 'empty' }, h('b', null, 'Jeu original'),
+      h('p', null, 'Une partie à titres se joue sur votre copie du jeu, sans randomisation et avec le taux de chromatiques du jeu.'));
     else {
       if (!st.rando) st.rando = defaultRando(gen());
       content = randoEditor(st.rando, gen(), () => {});
@@ -73,7 +81,7 @@ export async function openCreateRoom(tab = 'soullink', given = null, { published
     mode = choices.find((s) => s.id === id) || mode;
     library = all.filter((r) => modeAvailable(mode, r.gen, r.gameId));
     if (!library.some((r) => r.id === st.romId)) st.romId = library[0]?.id || null;
-    st.rules = { ...ruleDefaults(mode) };
+    st.rules = { ...ruleDefaults(mode), ...(st.titled ? TITLED_RULES : {}) };
     const { min, max } = playersOf(mode);
     st.maxPlayers = Math.max(min, Math.min(max, st.maxPlayers));
     draw();
@@ -104,7 +112,7 @@ export async function openCreateRoom(tab = 'soullink', given = null, { published
     const twin = (r) => roms.some((x) => x !== r && x.gameId === r.gameId && x.lang === r.lang);
     // the end of the file name is what tells two copies apart (« …Enhanced)_apfix.nds »)
     const tail = (file) => (file.length > 32 ? `…${file.slice(-31)}` : file);
-    const pick = (r) => { st.romId = r.id; st.rando = null; draw(); };
+    const pick = (r) => { st.romId = r.id; st.rando = null; st.titled = st.titled && canBeTitled(r); draw(); };
     const name = h('input', { class: 'input', placeholder: `${user?.name || 'Ma'} salle`, value: st.name, oninput: (e) => { st.name = e.target.value; } });
     return h('div', { class: 'stack l' },
       modePicker(),
@@ -123,7 +131,17 @@ export async function openCreateRoom(tab = 'soullink', given = null, { published
         h('small', null, privateOnly ? 'Une salle d’un mode importé reste privée tant que le mode n’est pas publié dans la galerie : vos invités (ou ceux qui ont le code) entrent.'
           : st.maxPlayers < 2 ? 'Une salle solo ne peut pas être publique : personne ne pourrait la rejoindre.'
           : 'Elle apparaît dans « Salles publiques » : n’importe quel joueur du serveur peut la trouver et la rejoindre tant que l’aventure n’est pas lancée. Sinon, seuls vos invités (ou ceux qui ont le code) entrent.')),
-      switchEl(st.visibility === 'public' && st.maxPlayers >= 2 && !privateOnly, (v) => { st.visibility = v ? 'public' : 'private'; }, { disabled: st.maxPlayers < 2 || privateOnly })));
+      switchEl(st.visibility === 'public' && st.maxPlayers >= 2 && !privateOnly, (v) => { st.visibility = v ? 'public' : 'private'; }, { disabled: st.maxPlayers < 2 || privateOnly })),
+      h('div', { class: ['rule-row', !canBeTitled(rom()) && 'soon'] }, h('div', { class: 'grow' }, h('b', null, 'Partie à titres'),
+        h('small', null, custom ? 'Une partie à titres se joue avec un mode officiel.'
+          : !canBeTitled(rom()) ? 'Cette copie du jeu n’est pas reconnue pour une partie à titres.'
+          : 'Le jeu original, sans aucune modification : pas de randomisation, de sauvegardes d’état ni d’échanges. Chaque joueur doit avoir une copie reconnue et une version à jour de Cable Club.')),
+      switchEl(st.titled, (v) => { st.titled = v; if (v) Object.assign(st.rules, TITLED_RULES); }, { disabled: !canBeTitled(rom()) })));
+  }
+
+  /** An official mode, and a copy of the game the server recognizes. */
+  function canBeTitled(r) {
+    return !custom && !!r && isKnownRom(r.gameId, r.lang, r.crc);
   }
 
   async function create(button) {
@@ -138,7 +156,8 @@ export async function openCreateRoom(tab = 'soullink', given = null, { published
         // an imported mode travels as its file (the room keeps its own copy); an official one by its id
         ...(custom ? { modeFile: mode } : { mode: mode.id }),
         rules: st.rules,
-        rando: { ...st.rando, seed: st.rando.seed || undefined },
+        ...(st.titled ? { titled: true, rando: { ...defaultRando(gen()), enabled: false } }
+          : { rando: { ...st.rando, seed: st.rando.seed || undefined } }),
       });
       store.rooms.set(room.id, room);
       m.close();

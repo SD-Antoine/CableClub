@@ -395,6 +395,13 @@ public final class Rooms {
         } else {
             r.rando.put("seed", String.valueOf(Json.num(r.rando, "seed", 0)));
         }
+        if (Json.bool(body, "titled", false)) {
+            String refused = TitleRun.refusal(r.customSpec == null, r.rules, r.rando);
+            if (refused != null) {
+                throw new Http.Fail(400, refused);
+            }
+            r.titled = true;
+        }
         Room.Member m = newMember(user, 1);
         r.members.add(m);
         r.history.add(user.id);
@@ -429,6 +436,19 @@ public final class Rooms {
         Room r = memberRoom(id, user);
         synchronized (r) {
             leaderOnly(r, user);
+            if (r.titled) {
+                // before anything changes: the room stays a partie à titres, whatever is asked
+                Map<String, Object> rules = new LinkedHashMap<>(r.rules);
+                Map<String, Object> asked = Json.obj(body.get("rules"));
+                if (asked != null) {
+                    rules.putAll(asked);
+                }
+                Map<String, Object> rando = Json.obj(body.get("rando"));
+                String refused = TitleRun.refusal(r.customSpec == null, rules, rando == null ? r.rando : rando);
+                if (refused != null) {
+                    throw new Http.Fail(409, refused);
+                }
+            }
             Room.Out out = new Room.Out();
             if (body.containsKey("name")) {
                 r.name = cleanName(Json.str(body, "name"), r.name);
@@ -615,7 +635,8 @@ public final class Rooms {
             String status = Json.str(body, "status");
             Map<String, Object> rom = Json.map("status", status == null ? "missing" : status,
                     "crc", Json.str(body, "crc"), "sourceCrc", Json.str(body, "sourceCrc"), "lang", Json.str(body, "lang"),
-                    "gameId", Json.str(body, "gameId"), "error", Json.str(body, "error"), "at", System.currentTimeMillis());
+                    "gameId", Json.str(body, "gameId"), "error", Json.str(body, "error"), "client", Json.str(body, "client"),
+                    "at", System.currentTimeMillis());
             m.rom = rom;
             List<Object> fam = Json.arr(body.get("families"));
             if (fam != null && fam.size() < 2000) {
@@ -641,6 +662,12 @@ public final class Rooms {
             if (ready && !"ready".equals(Json.str(m.rom, "status"))) {
                 throw new Http.Fail(409, "Votre ROM n'est pas encore prête.");
             }
+            if (ready && r.titled) {
+                String refused = TitleRun.refusal(r, m);
+                if (refused != null) {
+                    throw new Http.Fail(409, refused);
+                }
+            }
             m.ready = ready;
             commit(r, new Room.Out());
         }
@@ -664,6 +691,15 @@ public final class Rooms {
             }
             if (!waiting.isEmpty()) {
                 throw new Http.Fail(409, "En attente de : " + String.join(", ", waiting) + ".");
+            }
+            if (r.titled) {
+                // a ROM may have been prepared again since its player said they were ready
+                for (Room.Member m : r.members) {
+                    String refused = TitleRun.refusal(r, m);
+                    if (refused != null) {
+                        throw new Http.Fail(409, refused);
+                    }
+                }
             }
             if (!Json.bool(r.rando, "perPlayer", false)) {
                 String crc = null;

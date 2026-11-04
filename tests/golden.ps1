@@ -35,9 +35,9 @@ $java = Join-Path $JavaHome 'bin\java.exe'
 $web = "-Dslt.web=$(Join-Path $Root 'web')"
 # the event-schema, capabilities and mode-file checks first (points 1b, 1d, 2a), the verified runs (3e-1),
 # the DS shiny rate in RAM (8b), then the scenarios
-foreach ($check in @('slt.server.EventSchemaTest', 'slt.server.CapabilitiesTest', 'slt.server.ModeSpecTest', 'slt.server.RecordsTest',
-        'slt.server.RunChecksTest', 'slt.player.DsShinyTest', 'slt.player.DsSaveTest', 'slt.player.track.NdsMapTest',
-        'slt.server.ShinyRamTest')) {
+foreach ($check in @('slt.server.EventSchemaTest', 'slt.server.CapabilitiesTest', 'slt.server.ModeSpecTest',
+        'slt.server.RecordsTest', 'slt.server.RunChecksTest', 'slt.player.DsShinyTest', 'slt.player.DsSaveTest',
+        'slt.player.track.NdsMapTest', 'slt.server.ShinyRamTest', 'slt.server.TitleRunTest')) {
     & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' $Classes $check
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }

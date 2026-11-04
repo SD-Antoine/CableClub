@@ -27,6 +27,22 @@ Les contrôles sont chargés au démarrage par `ServiceLoader` depuis le classpa
 aucun** : sur un serveur auto-hébergé, toute partie terminée est vérifiée. Le serveur officiel ajoute le
 sien à son classpath ; ce module n'est pas distribué (s'il l'était, la GPL s'appliquerait à lui).
 
+## Parties à titres
+
+Une salle peut être créée comme **partie à titres** (à ne pas confondre avec une partie vérifiée : celle-ci
+est choisie au départ, et ses conditions sont publiques, puisque le joueur doit les connaître).
+`src/slt/server/TitleRun.java` refuse la salle à sa création, tout changement qui la ferait sortir de ces
+conditions, puis le joueur qui se dit prêt et le lancement si l'une d'elles manque :
+
+- un mode officiel, sans randomisation, avec le taux de chromatiques du jeu ;
+- ni sauvegardes d'état, ni règle « Pas d'évolution » (écrite dans la ROM), ni échanges entre joueurs ;
+- une ROM identique à la copie du joueur (`crc` égal à `sourceCrc`) ;
+- une copie reconnue : `web/js/data/known-roms.json`, des empreintes par jeu et par langue, rien d'autre ;
+- un client assez récent (`TitleRun.MIN_CLIENT`).
+
+Les empreintes et la version sont annoncées par le client : cela écarte une ROM modifiée ou un ancien
+client, pas un client modifié.
+
 ## Signalements et modération
 
 - Un joueur signale les résultats d'un autre depuis un classement (drapeau sur sa ligne) :

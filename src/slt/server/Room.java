@@ -450,6 +450,8 @@ public final class Room {
     Map<String, Object> unreadMode;   // an imported mode this version cannot read (the room follows its family)
     /** "public": listed in the public rooms, anybody may join while it is a lobby; "private": invitation or code. */
     String visibility = "private";
+    /** A « partie à titres »: chosen when the room is created, its conditions are in {@link TitleRun}. */
+    boolean titled;
     long createdAt;
     long launchedAt;
     Map<String, Object> game = new LinkedHashMap<>();
@@ -1506,6 +1508,9 @@ public final class Room {
 
     /** A player offers one of their Pokémon to a partner. */
     void offerTrade(Member m, String toUserId, String uid, Out out) {
+        if (titled) {
+            throw new Http.Fail(409, "Une partie à titres se joue sans échanges entre joueurs.");
+        }
         if (!TRADES) {
             throw new Http.Fail(409, "Les échanges sont désactivés pour le moment.");
         }
@@ -1719,6 +1724,9 @@ public final class Room {
                 "adventureOpen", adventureOpen, "members", ms, "ended", ended, "linkStarted", linkStarted);
         v.put("modeName", runName());
         v.put("family", spec().family());
+        if (titled) {
+            v.put("titled", true);
+        }
         if (full) {
             v.put("code", code);
             v.put("rules", rules);
@@ -1763,6 +1771,9 @@ public final class Room {
                 "invites", new ArrayList<Object>(invites), "history", new ArrayList<Object>(history), "zones", zs,
                 "namingQueue", new ArrayList<Object>(namingQueue), "ended", ended, "logSeq", logSeq,
                 "refundSeq", refundSeq, "trades", storedTrades());
+        if (titled) {
+            store.put("titled", true);
+        }
         if (customSpec != null) {
             store.put("modeFile", customSpec.toJson()); // the room keeps its own copy of an imported mode
         } else if (unreadMode != null) {
@@ -1791,6 +1802,7 @@ public final class Room {
             }
         }
         r.visibility = "public".equals(Json.str(m, "visibility")) ? "public" : "private";
+        r.titled = Json.bool(m, "titled", false);
         r.createdAt = Json.num(m, "createdAt", 0);
         r.launchedAt = Json.num(m, "launchedAt", 0);
         Map<String, Object> game = Json.obj(m.get("game"));

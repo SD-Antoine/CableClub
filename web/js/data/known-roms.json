@@ -1,0 +1,6 @@
+{
+  "about": "The checksums (CRC32) of the official copies of the games, by game and language: what a « partie à titres » is played with. Read by the server (slt.server.TitleRun) and by the interface (web/js/data/known-roms.js): one source for both. Checksums only, never anything of a game. A game or a language that is not here cannot give titles yet.",
+  "games": {
+    "red": { "fr": ["337FCE11"] }
+  }
+}
