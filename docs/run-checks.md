@@ -43,6 +43,13 @@ conditions, puis le joueur qui se dit prêt et le lancement si l'une d'elles man
 Les empreintes et la version sont annoncées par le client : cela écarte une ROM modifiée ou un ancien
 client, pas un client modifié.
 
+Une partie à titres donne des **titres** (`web/js/data/titles.json`, `src/slt/server/Titles.java`, un
+exemplaire par compte, dans `titres.json`) : pour l'instant, le titre d'un champion quand son badge est vu
+en cours de partie, un à la fois. Elle n'en donne qu'à une nouvelle partie : aucun badge à la première lecture,
+et une première équipe d'un seul Pokémon de bas niveau (`TitleRun.MAX_START_LEVEL`). Elle n'en donne aucun non
+plus si un contrôle a signalé la partie. Ce qui prouve un titre au-delà de cela relève des contrôles
+ci-dessus : pas dans ce dépôt.
+
 ## Signalements et modération
 
 - Un joueur signale les résultats d'un autre depuis un classement (drapeau sur sa ligne) :

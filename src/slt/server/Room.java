@@ -337,6 +337,9 @@ public final class Room {
         /** The run checked (point 3e): the flags the checks raised, and their memory of this run. */
         final List<Map<String, Object>> flags = new ArrayList<>();
         final Map<String, Object> checkState = new LinkedHashMap<>();
+        /** A partie à titres: the first team was seen; the game had badges or a team at its first reading, so no title. */
+        boolean teamSeen;
+        boolean notNewGame;
 
         Map<String, Object> toStore() {
             Map<String, Object> mons = new LinkedHashMap<>();
@@ -358,6 +361,12 @@ public final class Room {
             }
             if (!checkState.isEmpty()) {
                 m.put("checkState", checkState);
+            }
+            if (teamSeen) {
+                m.put("teamSeen", true);
+            }
+            if (notNewGame) {
+                m.put("notNewGame", true);
             }
             return m;
         }
@@ -411,6 +420,8 @@ public final class Room {
             if (checkState != null) {
                 x.checkState.putAll(checkState);
             }
+            x.teamSeen = Json.bool(m, "teamSeen", false);
+            x.notNewGame = Json.bool(m, "notNewGame", false);
             return x;
         }
 
@@ -453,6 +464,12 @@ public final class Room {
     static volatile List<RunCheck> checks = List.of();
     /** Flags one run keeps at most (the first ones tell enough). */
     static final int MAX_FLAGS = 50;
+    /** Gives a title to an account; false when it already has it. Set by the server ({@link Titles#grant}). */
+    interface TitleGrant {
+        boolean grant(String userId, String titleId, String gameId, String roomId);
+    }
+
+    static volatile TitleGrant titleGrant = (userId, titleId, gameId, roomId) -> true;
     Map<String, Object> unreadMode;   // an imported mode this version cannot read (the room follows its family)
     /** "public": listed in the public rooms, anybody may join while it is a lobby; "private": invitation or code. */
     String visibility = "private";
@@ -588,9 +605,59 @@ public final class Room {
         if (Json.str(ev, "type") == null) {
             return;
         }
+        long badgesBefore = m.stats.badgeMask;
         Mode.forRoom(this).handle(new Mode.Ctx(this, m, out), ev);
         if (!checks.isEmpty()) {
             check(m, ev);
+        }
+        // after the checks: a run they just flagged gives no title
+        if (titled) {
+            firstTeam(m, ev, out);
+            if (m.stats.badgeMask != badgesBefore) {
+                badgeTitle(m, badgesBefore, out);
+            }
+        }
+    }
+
+    /** A partie à titres: the first team seen says whether this is a new game. */
+    private void firstTeam(Member m, Map<String, Object> ev, Out out) {
+        List<Object> mons = "team".equals(Json.str(ev, "type")) ? Json.arr(ev.get("mons")) : null;
+        if (m.teamSeen || mons == null || mons.isEmpty()) {
+            return;
+        }
+        m.teamSeen = true;
+        if (!TitleRun.newGameTeam(mons)) {
+            notNewGame(m, out);
+        }
+    }
+
+    private void notNewGame(Member m, Out out) {
+        if (!m.notNewGame) {
+            m.notNewGame = true;
+            out.notice(m, "info", "Ce jeu n'est pas une nouvelle partie : cette partie ne donnera aucun titre.");
+        }
+    }
+
+    /**
+     * A partie à titres: a badge seen being won gives its title. Only in a new game: a save that already has badges or
+     * a team gives none, not even for the next ones.
+     */
+    private void badgeTitle(Member m, long before, Out out) {
+        if (before < 0) {
+            if (m.stats.badgeMask != 0) {
+                notNewGame(m, out);
+            }
+            return;
+        }
+        if (m.notNewGame || !m.teamSeen || !m.flags.isEmpty()) {
+            return;
+        }
+        String gameId = Json.str(game, "gameId");
+        Map<String, Object> title = Titles.forNewBadge(gameId, before, m.stats.badgeMask);
+        if (title != null && titleGrant.grant(m.userId, Json.str(title, "id"), gameId, id)) {
+            String name = Json.str(title, "name");
+            out.log(m, "title", m.name + " obtient le titre « " + name + " »", Json.map("title", title.get("id")));
+            out.notice(m, "info", "Nouveau titre : « " + name + " ».");
         }
     }
 

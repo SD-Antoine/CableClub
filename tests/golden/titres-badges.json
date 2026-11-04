@@ -1,0 +1,46 @@
+{
+  "title": "Partie à titres : un badge vu pendant la partie donne son titre, dans une nouvelle partie seulement",
+  "mode": "nuzlocke",
+  "titled": true,
+  "game": {"id": "red", "name": "Pokémon Rouge", "gen": 1},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"4": 4}},
+    {"id": "bob", "name": "Bob", "families": {"4": 4}},
+    {"id": "carol", "name": "Carol", "families": {"4": 4}},
+    {"id": "dan", "name": "Dan", "families": {"4": 4}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie : une équipe vide ne compte pas, puis le premier Pokémon, aucun badge", "events": [
+      {"type": "team", "mons": []},
+      {"type": "team", "mons": [{"uid": "1", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "bob", "note": "un jeu qui a déjà des badges : un message, pas de titre", "events": [
+      {"type": "team", "mons": [{"uid": "2", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 2, "mask": 3}]},
+    {"by": "carol", "note": "aucun badge mais une équipe déjà avancée : un message, pas de titre", "events": [
+      {"type": "badges", "count": 0, "mask": 0},
+      {"type": "team", "mons": [{"uid": "3", "species": 4, "level": 50}]}]},
+    {"by": "dan", "note": "aucun badge mais plusieurs Pokémon d'emblée : un message, pas de titre", "events": [
+      {"type": "team", "mons": [{"uid": "4", "species": 4, "level": 5}, {"uid": "5", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le premier badge : son titre", "events": [
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "la même lecture : rien de plus", "events": [
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "bob", "note": "un nouveau badge dans le jeu déjà avancé : toujours pas de titre", "events": [
+      {"type": "badges", "count": 3, "mask": 7}]},
+    {"by": "carol", "note": "un badge avec l'équipe déjà avancée : pas de titre", "events": [
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "dan", "note": "un badge avec plusieurs Pokémon d'emblée : pas de titre", "events": [
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "l'équipe grandit ensuite : rien ne change", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 5, "level": 20}, {"uid": "6", "species": 16, "level": 15}]}]},
+    {"by": "alice", "note": "trois badges d'un coup : une sauvegarde relue, pas des combats", "events": [
+      {"type": "badges", "count": 4, "mask": 15}]},
+    {"by": "alice", "note": "le badge suivant : son titre", "events": [
+      {"type": "badges", "count": 5, "mask": 31}]},
+    {"by": "alice", "note": "un badge perdu (sauvegarde plus ancienne) ne retire rien", "events": [
+      {"type": "badges", "count": 4, "mask": 15}]}
+  ]
+}

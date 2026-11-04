@@ -24,6 +24,7 @@ final class ServerApi {
     private final Reports reports;
     private final ModeGallery gallery;
     private final RunReviews reviews;
+    private final Titles titles;
     private final Http.Router router = new Http.Router();
 
     ServerApi(SltServer server) {
@@ -37,6 +38,7 @@ final class ServerApi {
         this.reports = server.reports;
         this.gallery = server.gallery;
         this.reviews = server.reviews;
+        this.titles = server.titles;
         routes();
     }
 
@@ -104,6 +106,7 @@ final class ServerApi {
         reports.forget(u.id);
         gallery.forget(u.id);
         reviews.forget(u.id);
+        titles.forget(u.id);
         avatars.delete(u.id);
         accounts.delete(u);
         for (String f : told) {
@@ -167,12 +170,19 @@ final class ServerApi {
             rooms.renamed(u);
             Http.json(ex, 200, me(u));
         });
-        // profile: name, bio, favourite game and Pokémon (only the fields given change)
+        // profile: name, bio, favourite game and Pokémon, the title shown (only the fields given change)
         r.on("POST", "/api/me/profile", (ex, p) -> {
             Accounts.User u = user(ex);
-            accounts.updateProfile(u, Http.readJson(ex));
+            Map<String, Object> b = Http.readJson(ex);
+            titles.checkFeatured(u.id, Json.str(b, "featuredTitle"));
+            accounts.updateProfile(u, b);
             rooms.renamed(u);
             Http.json(ex, 200, me(u));
+        });
+        r.on("GET", "/api/me/titles", (ex, p) -> Http.json(ex, 200, Json.map("titles", titles.of(user(ex).id))));
+        r.on("GET", "/api/users/{id}/titles", (ex, p) -> {
+            user(ex);
+            Http.json(ex, 200, Json.map("titles", titles.of(other(p.get("id")).id)));
         });
         // profile picture: any image (base64), stored as a 128 x 128 PNG
         r.on("POST", "/api/me/avatar", (ex, p) -> {

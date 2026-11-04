@@ -68,8 +68,14 @@ public final class BadgeMaskTest {
             GameInfo info = GameInfo.bare("crystal", 2);
             TrackerEngine engine = new TrackerEngine(reader, info, state, events::add);
 
-            check(read(engine, reader, events, snapshot(0)).isEmpty(), "aucun badge à la première lecture : rien");
-            List<Map<String, Object>> got = read(engine, reader, events, snapshot(1));
+            List<Map<String, Object>> got = read(engine, reader, events, snapshot(0));
+            check(got.size() == 1 && Json.num(got.get(0), "count", -1) == 0 && Json.num(got.get(0), "mask", -1) == 0,
+                    "aucun badge à la première lecture : le masque part, pour reconnaître une nouvelle partie");
+            check(read(engine, reader, events, snapshot(0)).isEmpty(), "toujours aucun badge : rien");
+            TrackerEngine unknown = new TrackerEngine(reader, info, null, events::add);
+            check(read(unknown, reader, events, new Snapshot(List.of(), 0, -1, -1, List.of(), -1, -1)).isEmpty(),
+                    "aucun badge, masque inconnu, à la première lecture : rien");
+            got = read(engine, reader, events, snapshot(1));
             check(got.size() == 1 && Json.num(got.get(0), "count", 0) == 1 && Json.num(got.get(0), "mask", -1) == 1, "premier badge : nombre et masque");
             check(read(engine, reader, events, snapshot(1)).isEmpty(), "même lecture : rien");
             got = read(engine, reader, events, snapshot(2));

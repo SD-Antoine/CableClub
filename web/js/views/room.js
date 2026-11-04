@@ -371,7 +371,7 @@ export async function renderRoom(container, roomId, { history = false } = {}) {
     captures: (l) => ['capture', 'encounter', 'link', 'name', 'release', 'existing', 'hm'].includes(l.type),
     deaths: (l) => ['death', 'kill', 'cancel', 'whiteout', 'wipe'].includes(l.type),
     items: (l) => ['item', 'buy', 'sell', 'obtain', 'refund', 'foul', 'rule'].includes(l.type),
-    battles: (l) => ['battle', 'win', 'loss', 'badge', 'champion', 'cap'].includes(l.type),
+    battles: (l) => ['battle', 'win', 'loss', 'badge', 'title', 'champion', 'cap'].includes(l.type),
   };
   function drawLogs() {
     const logs = store.logs.get(roomId);

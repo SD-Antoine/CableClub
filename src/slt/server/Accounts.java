@@ -63,6 +63,8 @@ public final class Accounts {
         public long termsAt;
         /** The user chose to appear in the leaderboards (off until they ask: point 3). */
         public boolean ranked;
+        /** The title shown on the profile, one the user earned (null: none). */
+        public String featuredTitle;
 
         User(String id, String username, String display, long createdAt) {
             this.id = id;
@@ -83,6 +85,7 @@ public final class Accounts {
             m.put("favGame", favGame);
             m.put("favPokemon", favPokemon);
             m.put("createdAt", createdAt);
+            m.put("featuredTitle", featuredTitle);
             return m;
         }
 
@@ -92,7 +95,7 @@ public final class Accounts {
                     "friends", new ArrayList<Object>(friends), "incoming", new ArrayList<Object>(incoming),
                     "outgoing", new ArrayList<Object>(outgoing), "blocked", new ArrayList<Object>(blocked),
                     "bio", bio, "favGame", favGame, "favPokemon", favPokemon, "avatarAt", avatarAt,
-                    "mutedUntil", mutedUntil, "termsAt", termsAt, "ranked", ranked);
+                    "mutedUntil", mutedUntil, "termsAt", termsAt, "ranked", ranked, "featuredTitle", featuredTitle);
         }
 
         static User fromJson(Map<String, Object> m) {
@@ -112,6 +115,7 @@ public final class Accounts {
             u.mutedUntil = Json.num(m, "mutedUntil", 0);
             u.termsAt = Json.num(m, "termsAt", 0);
             u.ranked = Json.bool(m, "ranked", false);
+            u.featuredTitle = Json.str(m, "featuredTitle");
             return u;
         }
     }
@@ -216,7 +220,7 @@ public final class Accounts {
         save();
     }
 
-    /** Changes the fields of the profile that are given (name, bio, favourite game and Pokémon, leaderboards). */
+    /** Changes the fields of the profile that are given (name, bio, favourite game and Pokémon, leaderboards, title). */
     public synchronized void updateProfile(User user, Map<String, Object> b) {
         String name = b.containsKey("name") ? cleanDisplay(Json.str(b, "name")) : user.display;
         String bio = b.containsKey("bio") ? cleanText(Json.str(b, "bio"), 160, "Bio") : user.bio;
@@ -228,6 +232,10 @@ public final class Accounts {
         user.favPokemon = mon;
         if (b.get("ranked") instanceof Boolean on) {
             user.ranked = on;
+        }
+        if (b.containsKey("featuredTitle")) {
+            String title = Json.str(b, "featuredTitle");
+            user.featuredTitle = title == null || title.isEmpty() ? null : title;
         }
         save();
     }

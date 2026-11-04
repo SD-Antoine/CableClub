@@ -221,7 +221,8 @@ public final class TrackerEngine {
             badges = s.badges();
             badgeMask = s.badgeMask();
             dirty = true;
-            if (!firstRead || badges > 0) {
+            // the first reading goes out with its mask, even without any badge: it tells a new game from an old save
+            if (!firstRead || badges > 0 || badgeMask >= 0) {
                 Map<String, Object> ev = Json.map("type", "badges", "count", (long) badges);
                 if (badgeMask >= 0) {
                     ev.put("mask", (long) badgeMask);

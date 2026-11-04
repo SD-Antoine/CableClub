@@ -110,8 +110,9 @@ Consommé par `live()` → `hmCheck()` (l'expérience d'un Pokémon de CS).
 | `mask` | nombre | optionnel — quels badges : le bit `i` est le badge `i` du jeu, dans l'ordre du jeu (2e génération, HeartGold et SoulSilver : bits 0-7 pour Johto, bits 8-15 pour Kanto) |
 
 Consommé par `badges()` (Hardcore : relève le plafond de niveau ; le masque de la dernière lecture est gardé
-avec le joueur). Émis aussi quand le masque change sans que le nombre change. L'ordre exact des bits se
-vérifie dans chaque jeu avant qu'un titre en dépende.
+avec le joueur). Émis aussi quand le masque change sans que le nombre change, et dès la première lecture même
+sans badge : le serveur reconnaît ainsi une nouvelle partie (en 1re génération, cette lecture arrive avec le
+premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'un titre en dépende.
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).

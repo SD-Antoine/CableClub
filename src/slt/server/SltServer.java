@@ -35,6 +35,7 @@ public final class SltServer {
     final Reports reports;
     final ModeGallery gallery;
     final RunReviews reviews;
+    final Titles titles;
     final String name;
     private final java.util.concurrent.ScheduledExecutorService timer =
             Executors.newSingleThreadScheduledExecutor(r -> {
@@ -55,6 +56,8 @@ public final class SltServer {
         this.reports = new Reports(dataDir);
         this.gallery = new ModeGallery(dataDir, accounts);
         this.reviews = new RunReviews(dataDir);
+        this.titles = new Titles(dataDir);
+        Room.titleGrant = titles::grant;
         // the checks of the runs: none on a server published with Cable Club, the official server adds its own jar
         Room.checks = RunCheck.load();
         if (!Room.checks.isEmpty()) {

@@ -20,9 +20,25 @@ final class TitleRun {
      */
     static final String MIN_CLIENT = "0.11.2";
 
+    /** The highest level in the first team of a new game: every game of these generations gives a starter at level 5. */
+    static final int MAX_START_LEVEL = 10;
+
     private static volatile Map<String, Object> known;
 
     private TitleRun() {
+    }
+
+    /** Whether the first team seen is the one of a new game: one Pokémon, of a low level. */
+    static boolean newGameTeam(List<Object> mons) {
+        if (mons.size() > 1) {
+            return false;
+        }
+        for (Object o : mons) {
+            if (Json.num(Json.obj(o), "level", 0) > MAX_START_LEVEL) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Why a room with these settings cannot be a partie à titres, or null. */

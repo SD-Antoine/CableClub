@@ -40,6 +40,8 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
      modérateurs). Ne jamais écrire de règle de détection dans le dépôt public.
    - `TitleRun.java` : les conditions d'une **partie à titres** (option de salle, publique ; le jeu original
      sans modification, copie reconnue dans `web/js/data/known-roms.json`, version minimale du client).
+     `Titles.java` : les titres (catalogue `web/js/data/titles.json`, identifiants neutres, aucun nom de
+     personnage ; ce que chaque compte a obtenu, `/api/me/titles`) ; `Room` dit quand un titre est gagné.
    - `ServerApi.java`, `Accounts.java`, `Hub.java` (présence, flux SSE).
    - Côté interface : `web/js/data/modes.js` (les mêmes fichiers de mode, `specOf`, `familyOf`),
      `web/js/data/rules.js` (affichage des règles : libellé, texte, sections), l'éditeur
