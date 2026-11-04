@@ -265,16 +265,21 @@ public final class Room {
         int encounters;
         int trainersBeaten;
         int badges;
+        long badgeMask = -1; // which badges, as the last reading gave them; -1: the game never told
         int fouls;           // Hardcore: items used in battle
         final Map<String, Integer> itemsBattle = new TreeMap<>();
         final Map<String, Integer> itemsField = new TreeMap<>();
         final Map<String, Integer> bought = new TreeMap<>();
 
         Map<String, Object> toJson() {
-            return Json.map("captures", (long) captures, "deaths", (long) deaths, "wildKills", (long) wildKills,
+            Map<String, Object> j = Json.map("captures", (long) captures, "deaths", (long) deaths, "wildKills", (long) wildKills,
                     "shinies", (long) shinies, "encounters", (long) encounters, "trainersBeaten", (long) trainersBeaten,
                     "badges", (long) badges, "fouls", (long) fouls, "itemsBattle", intMap(itemsBattle),
                     "itemsField", intMap(itemsField), "bought", intMap(bought));
+            if (badgeMask >= 0) {
+                j.put("badgeMask", badgeMask);
+            }
+            return j;
         }
 
         static Stats fromJson(Map<String, Object> m) {
@@ -289,6 +294,7 @@ public final class Room {
             s.encounters = (int) Json.num(m, "encounters", 0);
             s.trainersBeaten = (int) Json.num(m, "trainersBeaten", 0);
             s.badges = (int) Json.num(m, "badges", 0);
+            s.badgeMask = Json.num(m, "badgeMask", -1);
             s.fouls = (int) Json.num(m, "fouls", 0);
             readInts(m.get("itemsBattle"), s.itemsBattle);
             readInts(m.get("itemsField"), s.itemsField);
@@ -1204,6 +1210,10 @@ public final class Room {
 
     private void badges(Member m, Map<String, Object> ev, Out out) {
         int count = (int) Json.num(ev, "count", 0);
+        long mask = Json.num(ev, "mask", -1);
+        if (mask >= 0 && mask <= 0xFFFF) {
+            m.stats.badgeMask = mask;
+        }
         if (count > m.stats.badges) {
             m.stats.badges = count;
             out.log(m, "badge", m.name + " obtient son " + ordinal(count) + " badge", Json.map("count", (long) count));

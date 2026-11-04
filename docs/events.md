@@ -103,12 +103,15 @@ Consommé par `live()` → `parkCheck()` (Sololocke, plafond Hardcore).
 
 Consommé par `live()` → `hmCheck()` (l'expérience d'un Pokémon de CS).
 
-### `badges` — nombre de badges
+### `badges` — les badges obtenus
 | champ | type | |
 |---|---|---|
 | `count` | nombre | obligatoire |
+| `mask` | nombre | optionnel — quels badges : le bit `i` est le badge `i` du jeu, dans l'ordre du jeu (2e génération, HeartGold et SoulSilver : bits 0-7 pour Johto, bits 8-15 pour Kanto) |
 
-Consommé par `badges()` (Hardcore : relève le plafond de niveau).
+Consommé par `badges()` (Hardcore : relève le plafond de niveau ; le masque de la dernière lecture est gardé
+avec le joueur). Émis aussi quand le masque change sans que le nombre change. L'ordre exact des bits se
+vérifie dans chaque jeu avant qu'un titre en dépende.
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).

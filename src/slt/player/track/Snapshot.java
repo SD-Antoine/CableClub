@@ -18,11 +18,13 @@ import java.util.Map;
  * @param money    money of the player, -1 if unknown
  * @param cleared  the game has been finished (Champion beaten): 1 yes, 0 no, -1 unknown
  * @param enemy    opponent's party during a battle (may be stale outside battles)
+ * @param badgeMask which badges: bit i is the game's own badge i (HeartGold, SoulSilver and generation 2: bits 0-7 for
+ *                 Johto, bits 8-15 for Kanto), -1 if unknown
  */
 public record Snapshot(List<Mon> party, int badges, int map, int playerOt, List<Mon> wild, int battle, int balls,
-                       Map<Integer, Integer> bag, long money, int cleared, List<Mon> enemy) {
+                       Map<Integer, Integer> bag, long money, int cleared, List<Mon> enemy, int badgeMask) {
 
     public Snapshot(List<Mon> party, int badges, int map, int playerOt, List<Mon> wild, int battle, int balls) {
-        this(party, badges, map, playerOt, wild, battle, balls, null, -1, -1, List.of());
+        this(party, badges, map, playerOt, wild, battle, balls, null, -1, -1, List.of(), -1);
     }
 }

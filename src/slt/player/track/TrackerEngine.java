@@ -58,6 +58,7 @@ public final class TrackerEngine {
     private final Map<Long, Known> known = new LinkedHashMap<>();
     private final Set<Long> seenWild = new HashSet<>();
     private int badges = -1;
+    private int badgeMask = -1;
     private int cleared = -1;
     private boolean dirty;
 
@@ -215,12 +216,17 @@ public final class TrackerEngine {
             emit(Json.map("type", "whiteout"));
         }
         wiped = allDown;
-        if (s.badges() >= 0 && s.badges() != badges) {
+        if (s.badges() >= 0 && (s.badges() != badges || s.badgeMask() != badgeMask)) {
             boolean firstRead = badges < 0;
             badges = s.badges();
+            badgeMask = s.badgeMask();
             dirty = true;
             if (!firstRead || badges > 0) {
-                emit(Json.map("type", "badges", "count", (long) badges));
+                Map<String, Object> ev = Json.map("type", "badges", "count", (long) badges);
+                if (badgeMask >= 0) {
+                    ev.put("mask", (long) badgeMask);
+                }
+                emit(ev);
             }
         }
         if (!capsSent && info.levelCaps() != null) {
@@ -543,6 +549,7 @@ public final class TrackerEngine {
                 }
             }
             badges = (int) Json.num(o, "badges", -1);
+            badgeMask = (int) Json.num(o, "badgeMask", -1);
             cleared = (int) Json.num(o, "cleared", -1);
         } catch (IOException | RuntimeException e) {
             Log.warn("Suivi : état précédent illisible (" + e.getMessage() + "), il repart de zéro.");
@@ -568,7 +575,7 @@ public final class TrackerEngine {
             Files.createDirectories(stateFile.getParent());
             Path tmp = stateFile.resolveSibling(stateFile.getFileName() + ".tmp");
             Files.writeString(tmp, Json.stringify(Json.map("version", 2L, "game", info.game, "known", ks,
-                    "seenWild", w, "badges", (long) badges, "cleared", (long) cleared)));
+                    "seenWild", w, "badges", (long) badges, "badgeMask", (long) badgeMask, "cleared", (long) cleared)));
             Files.move(tmp, stateFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             Log.warn("Suivi : enregistrement impossible : " + e.getMessage());

@@ -51,7 +51,7 @@ public final class EventSchema {
                 opt("speciesName", T.STR), opt("nickname", T.STR), opt("zone", T.STR), opt("doomed", T.BOOL)));
         m.put("party", List.of(req("uids", T.ARR)));
         m.put("team", List.of(req("mons", T.ARR)));
-        m.put("badges", List.of(req("count", T.NUM)));
+        m.put("badges", List.of(req("count", T.NUM), opt("mask", T.NUM)));
         m.put("whiteout", List.of());
         m.put("battle/start", List.of(req("kind", T.STR), opt("size", T.NUM), opt("trainer", T.STR)));
         m.put("battle/end", List.of(req("kind", T.STR), opt("outcome", T.STR), opt("trainer", T.STR)));

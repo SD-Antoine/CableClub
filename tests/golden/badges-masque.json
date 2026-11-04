@@ -1,0 +1,21 @@
+{
+  "title": "Quels badges : le masque suit la dernière lecture, le journal ne suit que le nombre",
+  "mode": "nuzlocke",
+  "game": {"id": "cristal-fr", "name": "Pokémon Cristal", "gen": 2},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"155": 155}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "le premier badge de Johto : une ligne au journal", "events": [
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "un autre badge pour le même nombre : le masque change, pas le journal", "events": [
+      {"type": "badges", "count": 1, "mask": 2}]},
+    {"by": "alice", "note": "les 8 de Johto et le premier de Kanto (bit 8)", "events": [
+      {"type": "badges", "count": 9, "mask": 511}]},
+    {"by": "alice", "note": "un masque impossible est ignoré, le nombre reste lu", "events": [
+      {"type": "badges", "count": 10, "mask": 65536}]},
+    {"by": "alice", "note": "un ancien client n'envoie pas le masque : le dernier reste", "events": [
+      {"type": "badges", "count": 11}]}
+  ]
+}

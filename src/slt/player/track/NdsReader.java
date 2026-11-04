@@ -220,10 +220,11 @@ public final class NdsReader implements GameReader {
             player = trainerKey(d, b, trainerShift);
         }
         int ot = NdsPkm.u16(d, b + layout.trainerId + trainerShift);
-        int badges = Integer.bitCount(d[b + layout.badges + trainerShift] & 0xFF);
+        int badgeMask = d[b + layout.badges + trainerShift] & 0xFF;
         if (layout.badgesExtra >= 0) {
-            badges += Integer.bitCount(d[b + layout.badgesExtra + trainerShift] & 0xFF);
+            badgeMask |= (d[b + layout.badgesExtra + trainerShift] & 0xFF) << 8;
         }
+        int badges = Integer.bitCount(badgeMask);
         int saved = layout.map >= 0 ? NdsPkm.u16(d, b + layout.map) : -1;
         int map = gen5() ? liveMap(d, saved) : saved;
         if (gen5() && map == 0) {
@@ -257,7 +258,7 @@ public final class NdsReader implements GameReader {
                 }
             }
         }
-        return new Snapshot(party, badges, map, ot, lastWild, -1, balls(d, b), bag(d, b), money, cleared, List.of());
+        return new Snapshot(party, badges, map, ot, lastWild, -1, balls(d, b), bag(d, b), money, cleared, List.of(), badgeMask);
     }
 
     private int[][] pockets() {

@@ -214,11 +214,13 @@ public final class GbReader implements GameReader {
             map = -1;
         }
         int badges = -1;
+        int badgeMask = -1;
         if (shift != Integer.MIN_VALUE) {
-            badges = Integer.bitCount(d[p + layout.badges + shift] & 0xFF);
+            badgeMask = d[p + layout.badges + shift] & 0xFF;
             if (layout.badges2 != Integer.MIN_VALUE) {
-                badges += Integer.bitCount(d[p + layout.badges2 + shift] & 0xFF);
+                badgeMask |= (d[p + layout.badges2 + shift] & 0xFF) << 8;
             }
+            badges = Integer.bitCount(badgeMask);
         }
         int battle = -1;
         List<Mon> wild = new ArrayList<>();
@@ -288,7 +290,7 @@ public final class GbReader implements GameReader {
         if (!mons.isEmpty() && hofAt >= 0 && hofAt < d.length) {
             cleared = (d[hofAt] & 0xFF) > 0 ? 1 : 0;
         }
-        return new Snapshot(mons, badges, map, ot, wild, battle, balls(d, p), bag, money, cleared, List.of());
+        return new Snapshot(mons, badges, map, ot, wild, battle, balls(d, p), bag, money, cleared, List.of(), badgeMask);
     }
 
     /** Gen 2: the item pocket (1 + 20 pairs + 0xFF) and the key items (1 + 25 + 0xFF) come before the ball pocket. */

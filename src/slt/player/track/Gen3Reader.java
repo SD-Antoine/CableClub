@@ -381,6 +381,7 @@ public final class Gen3Reader implements GameReader {
         }
         int ot = -1;
         int badges = -1;
+        int badgeMask = -1;
         int map = -1;
         int ballsFlag = -1;
         int cleared = -1;
@@ -393,12 +394,13 @@ public final class Gen3Reader implements GameReader {
         if (sb1 >= 0) {
             int s1 = (int) (sb1 - EWRAM);
             map = (ew.data[s1 + 4] & 0xFF) * 256 + (ew.data[s1 + 5] & 0xFF);
-            badges = 0;
+            badgeMask = 0;
             for (int i = 0; i < 8; i++) {
                 if (flag(ew.data, s1, firstBadgeFlag + i)) {
-                    badges++;
+                    badgeMask |= 1 << i;
                 }
             }
+            badges = Integer.bitCount(badgeMask);
             cleared = flag(ew.data, s1, gameClearFlag) ? 1 : 0;
             long key = encryptionKey(ew);
             if (key >= 0) {
@@ -442,7 +444,7 @@ public final class Gen3Reader implements GameReader {
                 battle = e != null && e.otId() != playerOt ? 2 : 1;
             }
         }
-        return new Snapshot(mons, badges, map, ot, wild, battle, ballsFlag, bag, money, cleared, enemy);
+        return new Snapshot(mons, badges, map, ot, wild, battle, ballsFlag, bag, money, cleared, enemy, badgeMask);
     }
 
     /**
