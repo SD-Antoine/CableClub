@@ -29,5 +29,23 @@ check(isKnownRom('red', 'fr', '337FCE11') && isKnownRom('red', 'fr', '337fce11')
 check(!isKnownRom('red', 'en', '337FCE11') && !isKnownRom('blue', 'fr', '337FCE11') && !isKnownRom('red', 'fr', '00000000'), 'autre langue, autre jeu, autre copie');
 check(!isKnownRom('red', 'fr', null) && !isKnownRom(undefined, undefined, undefined), 'rien de connu sans empreinte');
 
+// the catalogue and how the titles read
+const { TITLE_KINDS, titleKindLabel, sortTitles, isV2, featuredOf } = await import('../web/js/data/titles.js');
+const catalogue = JSON.parse(readFileSync(new URL('../web/js/data/titles.json', import.meta.url), 'utf8')).titles;
+for (const t of catalogue) {
+  check(TITLE_KINDS.includes(t.kind) && !!titleKindLabel(t.kind), `${t.id} : sorte sans libellé`);
+  check(t.games.every((g) => !!GAMES[g]), `${t.id} : jeu inconnu de l'interface`);
+}
+const list = [
+  { id: 'g2.gym1', gen: 2, kind: 'gym' }, { id: 'g1.champion1', gen: 1, kind: 'champion' }, { id: 'g1.gym10', gen: 1, kind: 'gym' },
+  { id: 'g1.gym2', gen: 1, kind: 'gym' }, { id: 'g1.gym2', gen: 1, kind: 'gym', variant: 'v2' },
+];
+const sorted = sortTitles(list);
+check(sorted.map((t) => t.id).join() === 'g1.gym2,g1.gym2,g1.gym10,g1.champion1,g2.gym1', 'ordre : génération, sorte, numéro');
+check(!isV2(sorted[0]) && isV2(sorted[1]), 'la v2 suit son titre de base');
+check(list[0].id === 'g2.gym1', 'la liste reçue ne change pas');
+check(featuredOf(list, 'g1.champion1')?.id === 'g1.champion1', 'titre mis en avant');
+check(featuredOf(list, 'g9.gym1') === null && featuredOf(list, null) === null, 'titre plus détenu, ou aucun : rien');
+
 console.log(failed ? `ÉCHEC  parties à titres : ${failed} cas` : 'ok     parties à titres');
 process.exit(failed ? 1 : 0);

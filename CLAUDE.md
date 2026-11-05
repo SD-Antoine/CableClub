@@ -42,6 +42,8 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
      sans modification, copie reconnue dans `web/js/data/known-roms.json`, version minimale du client).
      `Titles.java` : les titres (catalogue `web/js/data/titles.json`, identifiants neutres, aucun nom de
      personnage ; ce que chaque compte a obtenu, `/api/me/titles`) ; `Room` dit quand un titre est gagné.
+     Interface : `web/js/data/titles.js`, `views/profile.js` (seuls les titres obtenus s'affichent, jamais
+     ceux qui manquent ni une progression).
    - `ServerApi.java`, `Accounts.java`, `Hub.java` (présence, flux SSE).
    - Côté interface : `web/js/data/modes.js` (les mêmes fichiers de mode, `specOf`, `familyOf`),
      `web/js/data/rules.js` (affichage des règles : libellé, texte, sections), l'éditeur

@@ -6,14 +6,44 @@ import { local, srv } from '../api.js';
 import { store, refreshState, refreshFriends, me } from '../store.js';
 import { GAMES, gameName } from '../data/games.js';
 import { mobile } from '../platform.js';
+import { isV2, sortTitles, featuredOf, titleKindLabel } from '../data/titles.js';
 import { openReport, openDeleteAccount, adminDeleteAccount, reportsCard, flaggedRunsCard, legalLinks } from './moderation.js';
 
 const BIO_MAX = 160;
 
+/** The titles of a player (none when the server has no titles yet). */
+async function titlesOf(path) {
+  try { return sortTitles((await srv.get(path)).titles || []); } catch { return []; }
+}
+
+/** A title: its name, with the mention of a v2. */
+function titleName(t) {
+  return [t.name, isV2(t) ? h('span', { class: 'title-mention' }, 'v2') : null];
+}
+
+/** What is known of a title: what it is, its words, where and when it was earned. */
+function titleLines(t) {
+  return [h('small', null, t.text),
+    h('small', { class: 'faint' }, [titleKindLabel(t.kind), gameName(t.game), `le ${new Date(t.at).toLocaleDateString('fr-FR')}`].filter(Boolean).join(' · '))];
+}
+
+/** The titles on a player's card: touching one tells what it is (no hover on a phone). */
+function titlesBlock(titles) {
+  const about = h('div', { class: 'title-about' });
+  const chips = titles.map((t) => h('button', { type: 'button', class: ['title-chip', isV2(t) && 'v2'], title: t.text,
+    onclick: () => mount(about, h('b', null, titleName(t)), titleLines(t)) }, titleName(t)));
+  return h('div', { class: 'profile-titles' }, h('small', { class: 'muted' }, titles.length > 1 ? `${titles.length} titres` : '1 titre'),
+    h('div', { class: 'row wrap' }, chips), about);
+}
+
 /** The profile card of a player, in a dialog. */
 export async function openProfile(userId) {
   let p;
-  try { p = await srv.get(`/users/${encodeURIComponent(userId)}`); } catch (e) { errorToast(e); return; }
+  let titles;
+  try {
+    [p, titles] = await Promise.all([srv.get(`/users/${encodeURIComponent(userId)}`), titlesOf(`/users/${encodeURIComponent(userId)}/titles`)]);
+  } catch (e) { errorToast(e); return; }
+  const featured = featuredOf(titles, p.featuredTitle);
   const self = me();
   const body = h('div');
   const dlg = modal({ title: 'Profil', body });
@@ -25,10 +55,12 @@ export async function openProfile(userId) {
     mount(body, h('div', { class: 'profile-card' },
       h('div', { class: 'profile-head' }, avatar(p.name, 2, { size: 'xl', id: null, pic: 0 }),
         h('div', { class: 'grow' }, h('h2', null, p.name), h('div', { class: 'muted small' }, `@${p.username}`),
+          featured ? h('div', { class: 'mt-s' }, h('span', { class: ['title-chip', isV2(featured) && 'v2'], title: featured.text }, titleName(featured))) : null,
           h('div', { class: 'tiny mt-s' }, h('span', { class: ['status-dot', p.online && 'on'] }), ' ', p.online ? 'En ligne' : 'Hors ligne',
             p.createdAt ? h('span', { class: 'faint' }, ` · membre depuis le ${new Date(p.createdAt).toLocaleDateString('fr-FR')}`) : null))),
       p.bio ? h('p', { class: 'profile-bio' }, p.bio) : h('p', { class: 'faint small' }, 'Pas encore de bio.'),
       fav.length ? h('div', { class: 'profile-favs' }, fav.map(([k, v]) => h('div', null, h('small', null, k), h('b', null, v)))) : null,
+      titles.length ? titlesBlock(titles) : null,
       h('div', { class: 'stat-nums three' },
         h('div', null, h('b', null, sl.played || 0), h('small', null, 'Soul Link joués')),
         h('div', null, h('b', null, sl.won || 0), h('small', null, 'réussis')),
@@ -111,6 +143,27 @@ function shrink(file) {
 export function renderProfile(container) {
   const page = h('div', { class: 'page narrow' });
   container.appendChild(page);
+  // its own block: it arrives after the page and changes without touching what is being typed in the form
+  const myTitles = h('div', { class: 'card' });
+  let titles = [];
+
+  function drawTitles() {
+    const featured = featuredOf(titles, me()?.featuredTitle);
+    const show = (id, done) => (e) => act(e.currentTarget, async () => {
+      await local.post('/api/me/profile', { featuredTitle: id });
+      await refreshState();
+      toast(done, 'ok');
+      drawTitles();
+    });
+    if (!titles.length) {
+      mount(myTitles, h('p', { class: 'muted small' }, 'Aucun titre pour l’instant. Ils se gagnent en jouant une « Partie à titres », une option à la création d’une salle.'));
+      return;
+    }
+    mount(myTitles, titles.map((t) => h('div', { class: 'rule-row' },
+      h('div', { class: 'grow stack s' }, h('div', null, h('span', { class: ['title-chip', isV2(t) && 'v2'] }, titleName(t))), titleLines(t)),
+      t === featured ? btn('Mis en avant', show('', 'Plus aucun titre mis en avant.'), { kind: 'small', iconName: 'check', title: 'Ne plus le mettre en avant' })
+        : btn('Mettre en avant', show(t.id, `« ${t.name} » apparaît sur votre fiche.`), { kind: 'small ghost' }))));
+  }
 
   function draw() {
     const u = me() || {};
@@ -163,6 +216,8 @@ export function renderProfile(container) {
             toast('Profil enregistré.', 'ok');
             draw();
           }), { kind: 'primary' }))),
+      h('div', { class: 'section-title' }, h('h2', null, 'Mes titres')),
+      myTitles,
       // the leaderboards: nobody appears in them without asking (point 3)
       h('div', { class: 'section-title' }, h('h2', null, 'Classements')),
       h('div', { class: 'card' }, h('div', { class: 'rule-row' },
@@ -200,6 +255,8 @@ export function renderProfile(container) {
   }
 
   draw();
+  drawTitles();
+  titlesOf('/me/titles').then((list) => { titles = list; drawTitles(); });
   return () => {};
 }
 

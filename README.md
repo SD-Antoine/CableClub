@@ -46,7 +46,8 @@ joueurs (solo à 10), où ne figurent que les joueurs qui l'ont demandé dans le
 profil, et seulement des parties vérifiées (contrôles du serveur, signalement et
 modération : [docs/run-checks.md](docs/run-checks.md)). Une salle peut aussi être une
 **partie à titres** : le jeu original, sans aucune modification (les conditions sont
-dans le même document), où chaque champion battu donne un titre, une fois par compte.
+dans le même document), où chaque champion battu donne un titre, une fois par compte,
+visible sur le profil.
 
 Contribuer (modes, modules pour d'autres jeux, code) : [CONTRIBUTING.md](CONTRIBUTING.md) et
 [docs/fan-games.md](docs/fan-games.md) — les fan games reprenant une franchise tierce ne sont pas pris
