@@ -1,7 +1,10 @@
 package slt.player.track;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Generations 1 and 2 (Game Boy / Game Boy Color). Work RAM is copied as
@@ -56,6 +59,18 @@ public final class GbReader implements GameReader {
             0, 0, 0, SRAM + 0x2D6C, 32, 0x16, -0x426, -0x166, -0x39F, -0x163, -0x1F, 0xC3A0);
     private static final Layout CRYSTAL = new Layout(2, 0xDCD7, 48, -0x85C, -0x22, -0x480, -0x47F, -0xAAA,
             -0xAD1, 6, 13, SRAM + 0x2D10, 32, 0x16, -0x400, -0x165, -0x379, -0x162, -0x1F, 0xC4A0);
+
+    /** Red and Blue: the event flags, from the party count (and the shift of the player data, like the badges). */
+    private static final int RB_EVENT_FLAGS = 0x5E4;
+    /**
+     * Red and Blue: event flag of the major fights -> neutral id (docs/events.md). Checked against saves of the French
+     * Red, one with the first badge only, one with the game finished.
+     */
+    private static final Map<Integer, String> RB_FIGHTS = Map.ofEntries(
+            Map.entry(0x77, "g1.gym1"), Map.entry(0xBF, "g1.gym2"), Map.entry(0x167, "g1.gym3"), Map.entry(0x1A9, "g1.gym4"),
+            Map.entry(0x259, "g1.gym5"), Map.entry(0x361, "g1.gym6"), Map.entry(0x299, "g1.gym7"), Map.entry(0x51, "g1.gym8"),
+            Map.entry(0x78F, "g1.boss1"), Map.entry(0x8E1, "g1.elite1"), Map.entry(0x8E9, "g1.elite2"),
+            Map.entry(0x8F1, "g1.elite3"), Map.entry(0x8F9, "g1.elite4"));
 
     private final Layout layout;
     private final GameInfo info;
@@ -290,7 +305,17 @@ public final class GbReader implements GameReader {
         if (!mons.isEmpty() && hofAt >= 0 && hofAt < d.length) {
             cleared = (d[hofAt] & 0xFF) > 0 ? 1 : 0;
         }
-        return new Snapshot(mons, badges, map, ot, wild, battle, balls(d, p), bag, money, cleared, List.of(), badgeMask);
+        Set<String> milestones = null;
+        if (layout == RB && shift != Integer.MIN_VALUE) {
+            milestones = new HashSet<>();
+            for (Map.Entry<Integer, String> e : RB_FIGHTS.entrySet()) {
+                int at = p + RB_EVENT_FLAGS + shift + (e.getKey() >> 3);
+                if (at >= 0 && at < d.length && (d[at] & (1 << (e.getKey() & 7))) != 0) {
+                    milestones.add(e.getValue());
+                }
+            }
+        }
+        return new Snapshot(mons, badges, map, ot, wild, battle, balls(d, p), bag, money, cleared, List.of(), badgeMask, milestones);
     }
 
     /** Gen 2: the item pocket (1 + 20 pairs + 0xFF) and the key items (1 + 25 + 0xFF) come before the ball pocket. */

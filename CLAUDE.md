@@ -41,7 +41,8 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
    - `TitleRun.java` : les conditions d'une **partie à titres** (option de salle, publique ; le jeu original
      sans modification, copie reconnue dans `web/js/data/known-roms.json`, version minimale du client).
      `Titles.java` : les titres (catalogue `web/js/data/titles.json`, identifiants neutres, aucun nom de
-     personnage ; ce que chaque compte a obtenu, `/api/me/titles`) ; `Room` dit quand un titre est gagné.
+     personnage ; ce que chaque compte a obtenu, `/api/me/titles`) ; `Room` dit quand un titre est gagné, d'après
+     l'événement `milestone` (les adaptateurs gardent leur table drapeau du jeu → identifiant) et les badges.
      Interface : `web/js/data/titles.js`, `views/profile.js` (seuls les titres obtenus s'affichent, jamais
      ceux qui manquent ni une progression).
    - `ServerApi.java`, `Accounts.java`, `Hub.java` (présence, flux SSE).

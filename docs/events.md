@@ -114,6 +114,17 @@ avec le joueur). Émis aussi quand le masque change sans que le nombre change, e
 sans badge : le serveur reconnaît ainsi une nouvelle partie (en 1re génération, cette lecture arrive avec le
 premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'un titre en dépende.
 
+### `milestone` — un combat majeur est gagné
+| champ | type | |
+|---|---|---|
+| `id` | chaîne | obligatoire — identifiant neutre du combat (`g1.gym1`, `g1.elite2`, `g1.boss1`), celui des besoins de `web/js/data/titles.json` |
+| `map` | nombre | optionnel — carte au moment de la victoire |
+
+Émis quand le drapeau « dresseur battu » du jeu se lève pendant la partie : ni pour ce que trouve la première
+lecture, ni quand plusieurs se lèvent d'un coup (une sauvegarde relue). Consommé dans une partie à titres.
+Origine : Rouge et Bleu pour l'instant ; chaque adaptateur garde sa table drapeau → identifiant, le serveur
+ne voit jamais d'adresse.
+
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).
 

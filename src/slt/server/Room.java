@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * A room and its run (Soul Link, or each player's own Nuzlocke, Sololocke or Shinylocke): the server is the referee.
@@ -340,6 +341,10 @@ public final class Room {
         /** A partie à titres: the first team was seen; the game had badges or a team at its first reading, so no title. */
         boolean teamSeen;
         boolean notNewGame;
+        /** A partie à titres: the major fights and the badges seen being won, the titles this run already gave. */
+        final Set<String> fights = new TreeSet<>();
+        long liveBadges;
+        final Set<String> titles = new TreeSet<>();
 
         Map<String, Object> toStore() {
             Map<String, Object> mons = new LinkedHashMap<>();
@@ -367,6 +372,15 @@ public final class Room {
             }
             if (notNewGame) {
                 m.put("notNewGame", true);
+            }
+            if (!fights.isEmpty()) {
+                m.put("fights", new ArrayList<Object>(fights));
+            }
+            if (liveBadges != 0) {
+                m.put("liveBadges", liveBadges);
+            }
+            if (!titles.isEmpty()) {
+                m.put("titles", new ArrayList<Object>(titles));
             }
             return m;
         }
@@ -422,6 +436,13 @@ public final class Room {
             }
             x.teamSeen = Json.bool(m, "teamSeen", false);
             x.notNewGame = Json.bool(m, "notNewGame", false);
+            for (Object f : Json.arr(m.get("fights")) == null ? List.of() : Json.arr(m.get("fights"))) {
+                x.fights.add(String.valueOf(f));
+            }
+            x.liveBadges = Json.num(m, "liveBadges", 0);
+            for (Object t : Json.arr(m.get("titles")) == null ? List.of() : Json.arr(m.get("titles"))) {
+                x.titles.add(String.valueOf(t));
+            }
             return x;
         }
 
@@ -613,10 +634,33 @@ public final class Room {
         // after the checks: a run they just flagged gives no title
         if (titled) {
             firstTeam(m, ev, out);
-            if (m.stats.badgeMask != badgesBefore) {
-                badgeTitle(m, badgesBefore, out);
+            titleEvent(m, ev, badgesBefore, out);
+        }
+    }
+
+    /** A partie à titres: what this event says of the fights won, and the titles that follow. */
+    private void titleEvent(Member m, Map<String, Object> ev, long badgesBefore, Out out) {
+        if (m.stats.badgeMask != badgesBefore) {
+            if (badgesBefore < 0) {
+                if (m.stats.badgeMask != 0) {
+                    notNewGame(m, out);
+                }
+            } else {
+                m.liveBadges |= Titles.newBadge(badgesBefore, m.stats.badgeMask);
             }
         }
+        switch (String.valueOf(Json.str(ev, "type"))) {
+            case "milestone" -> {
+                if (Titles.knownFight(Json.str(ev, "id"))) {
+                    m.fights.add(Json.str(ev, "id"));
+                }
+            }
+            case "champion" -> m.fights.add("champion");
+            case "whiteout" -> m.fights.removeIf(Titles::sameAttempt);
+            default -> {
+            }
+        }
+        grantTitles(m, out);
     }
 
     /** A partie à titres: the first team seen says whether this is a new game. */
@@ -639,25 +683,21 @@ public final class Room {
     }
 
     /**
-     * A partie à titres: a badge seen being won gives its title. Only in a new game: a save that already has badges or
-     * a team gives none, not even for the next ones.
+     * A partie à titres: the fights seen being won give their titles. Only in a new game: a save that already has badges
+     * or a team gives none, not even for the next ones; nor does a run a check flagged.
      */
-    private void badgeTitle(Member m, long before, Out out) {
-        if (before < 0) {
-            if (m.stats.badgeMask != 0) {
-                notNewGame(m, out);
-            }
-            return;
-        }
+    private void grantTitles(Member m, Out out) {
         if (m.notNewGame || !m.teamSeen || !m.flags.isEmpty()) {
             return;
         }
         String gameId = Json.str(game, "gameId");
-        Map<String, Object> title = Titles.forNewBadge(gameId, before, m.stats.badgeMask);
-        if (title != null && titleGrant.grant(m.userId, Json.str(title, "id"), gameId, id)) {
-            String name = Json.str(title, "name");
-            out.log(m, "title", m.name + " obtient le titre « " + name + " »", Json.map("title", title.get("id")));
-            out.notice(m, "info", "Nouveau titre : « " + name + " ».");
+        for (Map<String, Object> title : Titles.won(gameId, m.fights, m.liveBadges, m.stats.badgeMask)) {
+            String titleId = Json.str(title, "id");
+            if (m.titles.add(titleId) && titleGrant.grant(m.userId, titleId, gameId, id)) {
+                String name = Json.str(title, "name");
+                out.log(m, "title", m.name + " obtient le titre « " + name + " »", Json.map("title", titleId));
+                out.notice(m, "info", "Nouveau titre : « " + name + " ».");
+            }
         }
     }
 

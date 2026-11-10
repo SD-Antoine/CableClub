@@ -59,6 +59,37 @@ public final class BadgeMaskTest {
         return events.stream().filter(e -> "badges".equals(Json.str(e, "type"))).toList();
     }
 
+    private static Snapshot fights(String... ids) {
+        return new Snapshot(List.of(), -1, 42, -1, List.of(), -1, -1, null, -1, -1, List.of(), -1, java.util.Set.of(ids));
+    }
+
+    /** The milestones the next reading gives. */
+    private static List<Map<String, Object>> won(TrackerEngine engine, FakeReader reader, List<Map<String, Object>> events, Snapshot s) {
+        events.clear();
+        reader.next = s;
+        engine.update(null);
+        return events.stream().filter(e -> "milestone".equals(Json.str(e, "type"))).toList();
+    }
+
+    /** A major fight: told when its flag goes up during the game, one at a time, and not again after a restart. */
+    private static void milestones(GameInfo info, Path state) throws IOException {
+        Files.deleteIfExists(state);
+        FakeReader reader = new FakeReader();
+        List<Map<String, Object>> events = new ArrayList<>();
+        TrackerEngine engine = new TrackerEngine(reader, info, state, events::add);
+        check(won(engine, reader, events, fights("g1.gym1")).isEmpty(), "ce que trouve la première lecture ne compte pas");
+        List<Map<String, Object>> got = won(engine, reader, events, fights("g1.gym1", "g1.gym2"));
+        check(got.size() == 1 && "g1.gym2".equals(Json.str(got.get(0), "id")) && Json.num(got.get(0), "map", -1) == 42, "un drapeau se lève : l'événement, avec la carte");
+        check(won(engine, reader, events, fights("g1.gym1", "g1.gym2")).isEmpty(), "même lecture : rien");
+        check(won(engine, reader, events, fights("g1.gym1", "g1.gym2", "g1.gym3", "g1.gym4")).isEmpty(), "deux d'un coup : une sauvegarde relue, rien");
+        check(won(engine, reader, events, fights("g1.gym1", "g1.gym2", "g1.gym3")).isEmpty(), "un drapeau baisse : rien");
+        check(won(engine, reader, events, fights("g1.gym1", "g1.gym2", "g1.gym3", "g1.gym4")).size() == 1, "il se relève : l'événement");
+        TrackerEngine again = new TrackerEngine(reader, info, state, events::add);
+        check(won(again, reader, events, fights("g1.gym1", "g1.gym2", "g1.gym3", "g1.gym4")).isEmpty(), "partie rouverte : rien de nouveau");
+        check(won(again, reader, events, fights("g1.gym1", "g1.gym2", "g1.gym3", "g1.gym4", "g1.gym5")).size() == 1, "partie rouverte : le combat suivant");
+        check(won(again, reader, events, snapshot(0)).isEmpty(), "un jeu qui ne sait pas lire ses combats : rien");
+    }
+
     public static void main(String[] args) throws IOException {
         Path dir = Files.createTempDirectory("cableclub-badges-test");
         Path state = dir.resolve("suivi.json");
@@ -96,6 +127,8 @@ public final class BadgeMaskTest {
             TrackerEngine older = new TrackerEngine(reader, info, state, events::add);
             got = read(older, reader, events, snapshot(3));
             check(got.size() == 1 && Json.num(got.get(0), "mask", -1) == 3, "état d'une ancienne version : le masque est envoyé une fois");
+
+            milestones(info, state);
         } finally {
             Files.deleteIfExists(state);
             Files.deleteIfExists(state.resolveSibling(state.getFileName() + ".tmp"));

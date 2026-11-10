@@ -59,6 +59,7 @@ public final class TrackerEngine {
     private final Set<Long> seenWild = new HashSet<>();
     private int badges = -1;
     private int badgeMask = -1;
+    private Set<String> milestones;
     private int cleared = -1;
     private boolean dirty;
 
@@ -230,6 +231,7 @@ public final class TrackerEngine {
                 emit(ev);
             }
         }
+        milestones(s);
         if (!capsSent && info.levelCaps() != null) {
             // the levels of the gym leaders and of the League in this ROM (Hardcore Nuzlocke)
             capsSent = true;
@@ -551,10 +553,41 @@ public final class TrackerEngine {
             }
             badges = (int) Json.num(o, "badges", -1);
             badgeMask = (int) Json.num(o, "badgeMask", -1);
+            List<Object> ms = Json.arr(o.get("milestones"));
+            if (ms != null) {
+                milestones = new TreeSet<>();
+                for (Object x : ms) {
+                    milestones.add(String.valueOf(x));
+                }
+            }
             cleared = (int) Json.num(o, "cleared", -1);
         } catch (IOException | RuntimeException e) {
             Log.warn("Suivi : état précédent illisible (" + e.getMessage() + "), il repart de zéro.");
         }
+    }
+
+    /**
+     * A major fight seen being won: its flag goes up during the game. What the first reading finds says nothing, and
+     * several at once are a save being read, not fights (one fight raises one of these flags).
+     */
+    private void milestones(Snapshot s) {
+        Set<String> now = s.milestones();
+        if (now == null || now.equals(milestones)) {
+            return;
+        }
+        if (milestones != null) {
+            List<String> won = new ArrayList<>(now);
+            won.removeAll(milestones);
+            if (won.size() == 1) {
+                Map<String, Object> ev = Json.map("type", "milestone", "id", won.get(0));
+                if (s.map() >= 0) {
+                    ev.put("map", (long) s.map());
+                }
+                emit(ev);
+            }
+        }
+        milestones = new TreeSet<>(now);
+        dirty = true;
     }
 
     private void save() {
@@ -576,7 +609,8 @@ public final class TrackerEngine {
             Files.createDirectories(stateFile.getParent());
             Path tmp = stateFile.resolveSibling(stateFile.getFileName() + ".tmp");
             Files.writeString(tmp, Json.stringify(Json.map("version", 2L, "game", info.game, "known", ks,
-                    "seenWild", w, "badges", (long) badges, "badgeMask", (long) badgeMask, "cleared", (long) cleared)));
+                    "seenWild", w, "badges", (long) badges, "badgeMask", (long) badgeMask,
+                    "milestones", milestones == null ? null : new ArrayList<Object>(milestones), "cleared", (long) cleared)));
             Files.move(tmp, stateFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             Log.warn("Suivi : enregistrement impossible : " + e.getMessage());

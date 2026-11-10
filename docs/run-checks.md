@@ -44,8 +44,9 @@ Les empreintes et la version sont annoncées par le client : cela écarte une RO
 client, pas un client modifié.
 
 Une partie à titres donne des **titres** (`web/js/data/titles.json`, `src/slt/server/Titles.java`, un
-exemplaire par compte, dans `titres.json`) : pour l'instant, le titre d'un champion quand son badge est vu
-en cours de partie, un à la fois. Elle n'en donne qu'à une nouvelle partie : aucun badge à la première lecture,
+exemplaire par compte, dans `titres.json`) : les combats majeurs vus en cours de partie (événement
+`milestone`), avec le badge du champion, un à la fois ; les quatre membres du Conseil 4 sans que toute
+l'équipe tombe entre eux ; le Maître avec tous ses badges. Elle n'en donne qu'à une nouvelle partie : aucun badge à la première lecture,
 et une première équipe d'un seul Pokémon de bas niveau (`TitleRun.MAX_START_LEVEL`). Elle n'en donne aucun non
 plus si un contrôle a signalé la partie. Ce qui prouve un titre au-delà de cela relève des contrôles
 ci-dessus : pas dans ce dépôt.

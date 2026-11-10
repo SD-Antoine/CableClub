@@ -2,6 +2,7 @@ package slt.player.track;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What the tracker read in the game memory at one moment.
@@ -20,9 +21,16 @@ import java.util.Map;
  * @param enemy    opponent's party during a battle (may be stale outside battles)
  * @param badgeMask which badges: bit i is the game's own badge i (HeartGold, SoulSilver and generation 2: bits 0-7 for
  *                 Johto, bits 8-15 for Kanto), -1 if unknown
+ * @param milestones the major fights the game says are won (neutral ids, docs/events.md), null if unknown
  */
 public record Snapshot(List<Mon> party, int badges, int map, int playerOt, List<Mon> wild, int battle, int balls,
-                       Map<Integer, Integer> bag, long money, int cleared, List<Mon> enemy, int badgeMask) {
+                       Map<Integer, Integer> bag, long money, int cleared, List<Mon> enemy, int badgeMask,
+                       Set<String> milestones) {
+
+    public Snapshot(List<Mon> party, int badges, int map, int playerOt, List<Mon> wild, int battle, int balls,
+                    Map<Integer, Integer> bag, long money, int cleared, List<Mon> enemy, int badgeMask) {
+        this(party, badges, map, playerOt, wild, battle, balls, bag, money, cleared, enemy, badgeMask, null);
+    }
 
     public Snapshot(List<Mon> party, int badges, int map, int playerOt, List<Mon> wild, int battle, int balls) {
         this(party, badges, map, playerOt, wild, battle, balls, null, -1, -1, List.of(), -1);

@@ -23,6 +23,9 @@ public final class EventSchemaTest {
         failed += valid(Json.map("type", "badges", "count", 2L));
         failed += valid(Json.map("type", "badges", "count", 2L, "mask", 3L));
         failed += invalid(Json.map("type", "badges", "count", 2L, "mask", "oups"), "mask mauvais type");
+        failed += valid(Json.map("type", "milestone", "id", "g1.gym1", "map", 54L));
+        failed += valid(Json.map("type", "milestone", "id", "g1.gym1"));
+        failed += invalid(Json.map("type", "milestone", "map", 54L), "id manquant");
         failed += invalid(Json.map("type", "capture", "species", 1L, "level", 5L, "origin", "wild"), "uid manquant");
         failed += invalid(Json.map("type", "capture", "uid", "1", "species", "oups", "level", 5L, "origin", "wild"),
                 "species mauvais type");

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The titles of the players: the catalogue (web/js/data/titles.json, the same file the interface reads) and what each
@@ -73,22 +74,50 @@ final class Titles {
     }
 
     /**
-     * The title of the badge just won in this game, or null. One badge at a time: several at once are not battles but
-     * a reading of a save (one battle gives one badge).
+     * The badge just won, as a mask, or 0. One badge at a time: several at once are not battles but a reading of a save
+     * (one battle gives one badge).
      */
-    static Map<String, Object> forNewBadge(String gameId, long before, long now) {
+    static long newBadge(long before, long now) {
         long won = now & ~before;
-        if (Long.bitCount(won) != 1) {
-            return null;
-        }
-        long badge = Long.numberOfTrailingZeros(won);
+        return Long.bitCount(won) == 1 ? won : 0;
+    }
+
+    /** Whether a game can tell this fight: only those of the catalogue are kept (« champion » is not an event of this kind). */
+    static boolean knownFight(String id) {
         for (Map<String, Object> t : catalogue()) {
-            List<Object> games = Json.arr(t.get("games"));
-            if (Json.num(t, "badge", -1) == badge && games != null && games.contains(gameId)) {
-                return t;
+            List<Object> needs = Json.arr(t.get("needs"));
+            if (id != null && !"champion".equals(id) && needs != null && needs.contains(id)) {
+                return true;
             }
         }
-        return null;
+        return false;
+    }
+
+    /** Whether losing the whole team starts this fight again: it belongs to a title won in one attempt. */
+    static boolean sameAttempt(String id) {
+        for (Map<String, Object> t : catalogue()) {
+            List<Object> needs = Json.arr(t.get("needs"));
+            if (Json.bool(t, "sameAttempt", false) && needs != null && needs.contains(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The titles of this game this run has won: its fights, the badges seen being won, the badges it holds. */
+    static List<Map<String, Object>> won(String gameId, Set<String> fights, long liveBadges, long badgeMask) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> t : catalogue()) {
+            List<Object> games = Json.arr(t.get("games"));
+            List<Object> needs = Json.arr(t.get("needs"));
+            long badge = Json.num(t, "badge", -1);
+            if (games != null && games.contains(gameId) && needs != null && !needs.isEmpty() && fights.containsAll(needs)
+                    && (badge < 0 || (liveBadges & (1L << badge)) != 0)
+                    && Long.bitCount(Math.max(badgeMask, 0)) >= Json.num(t, "minBadges", 0)) {
+                out.add(t);
+            }
+        }
+        return out;
     }
 
     // --------------------------------------------------------------- the accounts

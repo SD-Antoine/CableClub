@@ -14,8 +14,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * The titles: the catalogue holds together, an account earns a title once and keeps it, a room gives one only for a
- * badge seen being won in a partie à titres that started without any and that no check flagged.
+ * The titles: the catalogue holds together, an account earns a title once and keeps it, a room gives one only for the
+ * fights and the badges seen being won in a partie à titres that started new and that no check flagged.
  */
 public final class TitlesTest {
 
@@ -42,9 +42,10 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 8, "les titres de Rouge sont au catalogue");
+        check(all.size() >= 11, "les titres de Rouge sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
+        int leagues = 0;
         for (Map<String, Object> t : all) {
             String id = String.valueOf(t.get("id"));
             check(id.matches("g[1-5]\\.[a-z]+[0-9]*"), id + " : identifiant neutre");
@@ -53,17 +54,38 @@ public final class TitlesTest {
             check(KINDS.contains(Json.str(t, "kind")), id + " : sorte inconnue");
             check(Json.str(t, "name") != null && !Json.str(t, "name").isBlank() && Json.str(t, "text") != null, id + " : sans texte");
             check(Json.arr(t.get("games")) != null && !Json.arr(t.get("games")).isEmpty(), id + " : sans jeu");
+            check(Json.arr(t.get("needs")) != null && !Json.arr(t.get("needs")).isEmpty(), id + " : sans combat");
             check(!t.containsKey("proof"), id + " : ce qui prouve un titre n'est pas dans le dépôt public");
+            leagues += Json.bool(t, "league", false) ? 1 : 0;
         }
-        Map<String, Object> first = Titles.forNewBadge("red", 0, 1);
-        check(first != null && "g1.gym1".equals(first.get("id")), "premier badge de Rouge");
-        Map<String, Object> last = Titles.forNewBadge("yellow", 0x7F, 0xFF);
-        check(last != null && "g1.gym8".equals(last.get("id")), "même titre dans un autre jeu de la génération");
-        check(Titles.forNewBadge("red", 1, 1) == null, "aucun nouveau badge");
-        check(Titles.forNewBadge("red", 1, 0) == null, "un badge perdu");
-        check(Titles.forNewBadge("red", 0, 3) == null, "deux badges d'un coup");
-        check(Titles.forNewBadge("emerald", 0, 1) == null, "un jeu sans titres pour l'instant");
-        check(Titles.forNewBadge("red", 0xFF, 0x1FF) == null, "un bit sans badge");
+        check(leagues == 1, "un titre de Ligue pour la 1re génération");
+        check(Titles.newBadge(0, 1) == 1 && Titles.newBadge(0x7F, 0xFF) == 0x80, "un badge gagné");
+        check(Titles.newBadge(1, 1) == 0 && Titles.newBadge(1, 0) == 0, "aucun badge gagné, ou un badge perdu");
+        check(Titles.newBadge(0, 3) == 0, "deux badges d'un coup : pas des combats");
+        check(Titles.knownFight("g1.gym1") && Titles.knownFight("g1.elite4"), "des combats du catalogue");
+        check(!Titles.knownFight("g9.inconnu") && !Titles.knownFight("champion") && !Titles.knownFight(null), "ni un combat inconnu, ni la fin de la Ligue");
+        check(Titles.sameAttempt("g1.elite1") && Titles.sameAttempt("champion") && !Titles.sameAttempt("g1.gym1"), "ce qu'une équipe K.O. fait recommencer");
+        check(ids(Titles.won("red", Set.of("g1.gym1"), 1, 1)).equals(Set.of("g1.gym1")), "champion : le combat et son badge");
+        check(ids(Titles.won("yellow", Set.of("g1.gym1"), 1, 1)).equals(Set.of("g1.gym1")), "même titre dans un autre jeu de la génération");
+        check(Titles.won("red", Set.of("g1.gym1"), 0, 1).isEmpty(), "le combat sans le badge vu : rien");
+        check(Titles.won("red", Set.of(), 1, 1).isEmpty(), "le badge sans le combat vu : rien");
+        check(Titles.won("emerald", Set.of("g1.gym1"), 1, 1).isEmpty(), "un jeu sans titres pour l'instant");
+        check(ids(Titles.won("red", Set.of("g1.boss1"), 0, 0)).equals(Set.of("g1.boss1")), "boss");
+        Set<String> four = Set.of("g1.elite1", "g1.elite2", "g1.elite3", "g1.elite4");
+        check(Titles.won("red", Set.of("g1.elite1", "g1.elite2", "g1.elite3"), 0, 0xFF).isEmpty(), "trois membres du Conseil 4 : rien");
+        check(ids(Titles.won("red", four, 0, 0xFF)).equals(Set.of("g1.elite")), "les quatre : le Conseil 4");
+        Set<String> league = new HashSet<>(four);
+        league.add("champion");
+        check(ids(Titles.won("red", league, 0, 0xFF)).equals(Set.of("g1.elite", "g1.champion")), "et le Maître");
+        check(ids(Titles.won("red", league, 0, 0x7F)).equals(Set.of("g1.elite")), "le Maître sans les 8 badges : pas son titre");
+    }
+
+    private static Set<String> ids(List<Map<String, Object>> titles) {
+        Set<String> out = new HashSet<>();
+        for (Map<String, Object> t : titles) {
+            out.add(Json.str(t, "id"));
+        }
+        return out;
     }
 
     private static void accounts(Path dir) {
@@ -97,6 +119,18 @@ public final class TitlesTest {
         return Json.map("type", "badges", "count", count, "mask", mask);
     }
 
+    private static Map<String, Object> fight(String id) {
+        return Json.map("type", "milestone", "id", id, "map", 54L);
+    }
+
+    private static Map<String, Object> team(long... levels) {
+        List<Object> mons = new java.util.ArrayList<>();
+        for (long level : levels) {
+            mons.add(Json.map("uid", "m" + mons.size(), "species", 4L, "level", level));
+        }
+        return Json.map("type", "team", "mons", mons);
+    }
+
     private static Room room(boolean titled) {
         Room r = new Room();
         r.id = "salle-titres";
@@ -113,20 +147,22 @@ public final class TitlesTest {
         return r;
     }
 
-    private static Map<String, Object> team(long... levels) {
-        List<Object> mons = new java.util.ArrayList<>();
-        for (long level : levels) {
-            mons.add(Json.map("uid", "m" + mons.size(), "species", 4L, "level", level));
-        }
-        return Json.map("type", "team", "mons", mons);
+    private static Room.Out send(Room r, Map<String, Object> ev) {
+        Room.Out out = new Room.Out();
+        r.event(r.members.get(0), ev, out);
+        return out;
     }
 
-    /** A new game: its first team, then the readings of its badges. */
-    private static void play(Room r, long... masks) {
-        r.event(r.members.get(0), team(5), new Room.Out());
-        for (long mask : masks) {
-            r.event(r.members.get(0), badges(Long.bitCount(mask), mask), new Room.Out());
-        }
+    /** A new game: its first team and its first reading, without any badge. */
+    private static Room started(boolean titled) {
+        Room r = room(titled);
+        send(r, team(5));
+        send(r, badges(0, 0));
+        return r;
+    }
+
+    private static boolean titleLogged(Room.Out out) {
+        return out.logs.stream().anyMatch(l -> "title".equals(l.get("type")));
     }
 
     private static void rooms(Path dir) throws IOException {
@@ -134,12 +170,17 @@ public final class TitlesTest {
         Titles titles = new Titles(sub);
         Room.titleGrant = titles::grant;
 
-        Room plain = room(false);
-        play(plain, 0, 1);
-        check(titles.of("joueur").isEmpty(), "une salle ordinaire ne donne aucun titre");
+        Room plain = started(false);
+        send(plain, fight("g1.gym1"));
+        send(plain, badges(1, 1));
+        check(titles.of("joueur").isEmpty() && plain.members.get(0).fights.isEmpty(), "une salle ordinaire ne donne aucun titre");
+        check(!Json.stringify(plain.toStore()).contains("fights") && !Json.stringify(plain.toStore()).contains("liveBadges"), "et n'en garde rien");
 
         Room old = room(true);
-        play(old, 1, 3);
+        send(old, team(5));
+        send(old, badges(1, 1));
+        send(old, fight("g1.gym2"));
+        send(old, badges(2, 3));
         check(old.members.get(0).notNewGame && titles.of("joueur").isEmpty(), "un jeu déjà avancé ne donne aucun titre");
         check(Room.fromStore(Json.parseObject(Json.stringify(old.toStore()))).members.get(0).notNewGame, "et s'en souvient");
         check(!Json.stringify(room(true).toStore()).contains("notNewGame"), "rien de plus dans une salle sans ce cas");
@@ -149,43 +190,70 @@ public final class TitlesTest {
         check(!TitleRun.newGameTeam(Json.arr(team(TitleRun.MAX_START_LEVEL + 1).get("mons"))), "un Pokémon déjà avancé");
         check(!TitleRun.newGameTeam(Json.arr(team(5, 5).get("mons"))), "plusieurs Pokémon d'emblée");
         Room strong = room(true);
-        strong.event(strong.members.get(0), badges(0, 0), new Room.Out());
-        strong.event(strong.members.get(0), team(50), new Room.Out());
-        strong.event(strong.members.get(0), badges(1, 1), new Room.Out());
+        send(strong, badges(0, 0));
+        send(strong, team(50));
+        send(strong, fight("g1.gym1"));
+        send(strong, badges(1, 1));
         check(strong.members.get(0).notNewGame && titles.of("joueur").isEmpty(), "aucun badge mais une équipe avancée : aucun titre");
         Room plainTeam = room(false);
-        plainTeam.event(plainTeam.members.get(0), team(50), new Room.Out());
+        send(plainTeam, team(50));
         check(!plainTeam.members.get(0).notNewGame && !Json.stringify(plainTeam.toStore()).contains("teamSeen"), "une salle ordinaire n'en garde rien");
         Room noTeam = room(true);
-        noTeam.event(noTeam.members.get(0), badges(0, 0), new Room.Out());
-        noTeam.event(noTeam.members.get(0), badges(1, 1), new Room.Out());
-        check(titles.of("joueur").isEmpty(), "un badge sans équipe vue : aucun titre");
-        Room grown = room(true);
-        play(grown, 0);
-        grown.event(grown.members.get(0), team(20, 15), new Room.Out());
+        send(noTeam, badges(0, 0));
+        send(noTeam, fight("g1.gym1"));
+        send(noTeam, badges(1, 1));
+        check(titles.of("joueur").isEmpty(), "un combat sans équipe vue : aucun titre");
+        Room grown = started(true);
+        send(grown, team(20, 15));
         check(!grown.members.get(0).notNewGame, "l'équipe grandit ensuite : la partie reste nouvelle");
-        check(Room.fromStore(Json.parseObject(Json.stringify(grown.toStore()))).members.get(0).teamSeen, "relu avec la salle");
+
+        // a gym: its fight and its badge, in any order
+        Room gym = started(true);
+        check(!titleLogged(send(gym, badges(1, 1))) && titles.of("joueur").isEmpty(), "le badge seul ne donne rien");
+        check(titleLogged(send(gym, fight("g1.gym1"))) && titles.owns("joueur", "g1.gym1"), "son combat donne le titre");
+        check(!titleLogged(send(gym, badges(1, 1))), "pas deux fois");
+        check(!titleLogged(send(gym, fight("g1.gym2"))) && !titles.owns("joueur", "g1.gym2"), "le combat seul ne donne rien");
+        check(titleLogged(send(gym, badges(2, 3))) && titles.owns("joueur", "g1.gym2"), "son badge donne le titre");
+        check(Room.fromStore(Json.parseObject(Json.stringify(gym.toStore()))).members.get(0).titles.size() == 2, "relu avec la salle");
+        Room jump = started(true);
+        send(jump, fight("g1.gym3"));
+        send(jump, badges(2, 0b101));
+        check(!titles.owns("joueur", "g1.gym3"), "deux badges d'un coup : pas de titre");
+        send(started(true), fight("inconnu"));
 
         // a run a check flags gives no title, from the event that flagged it on
-        Room.checks = List.of((run, ev) -> Json.num(ev, "mask", 0) == 3 ? List.of(new RunCheck.Flag("test", "test")) : List.of());
-        Room flagged = room(true);
-        play(flagged, 0, 1);
-        check(titles.owns("joueur", "g1.gym1"), "partie à titres : le badge donne son titre");
-        Room.Out out = new Room.Out();
-        flagged.event(flagged.members.get(0), badges(2, 3), out);
-        check(!titles.owns("joueur", "g1.gym2") && out.logs.stream().noneMatch(l -> "title".equals(l.get("type"))),
-                "partie signalée par ce même événement : pas de titre");
-        flagged.event(flagged.members.get(0), badges(3, 7), new Room.Out());
-        check(!titles.owns("joueur", "g1.gym3"), "partie signalée : plus aucun titre ensuite");
+        Room.checks = List.of((run, ev) -> "g1.boss1".equals(Json.str(ev, "id")) ? List.of(new RunCheck.Flag("test", "test")) : List.of());
+        Room flagged = started(true);
+        check(!titleLogged(send(flagged, fight("g1.boss1"))) && !titles.owns("joueur", "g1.boss1"), "partie signalée par ce même événement : pas de titre");
+        send(flagged, fight("g1.gym4"));
+        send(flagged, badges(1, 8));
+        check(!titles.owns("joueur", "g1.gym4"), "partie signalée : plus aucun titre ensuite");
         Room.checks = List.of();
 
         // the account already has it: no line in the journal
-        Room again = room(true);
-        play(again, 0);
-        out = new Room.Out();
-        again.event(again.members.get(0), badges(1, 1), out);
-        check(out.logs.stream().noneMatch(l -> "title".equals(l.get("type"))) && titles.of("joueur").size() == 1,
-                "titre déjà obtenu dans une autre salle : rien de plus");
+        Room again = started(true);
+        send(again, fight("g1.gym1"));
+        check(!titleLogged(send(again, badges(1, 1))) && titles.of("joueur").size() == 2, "titre déjà obtenu dans une autre salle : rien de plus");
+
+        // the Elite Four and the Champion: one attempt
+        Room league = started(true);
+        send(league, badges(8, 0xFF));
+        send(league, fight("g1.elite1"));
+        send(league, fight("g1.elite2"));
+        send(league, fight("g1.elite3"));
+        send(league, Json.map("type", "whiteout"));
+        check(!titleLogged(send(league, fight("g1.elite4"))), "une équipe K.O. entre deux : le Conseil 4 recommence");
+        send(league, fight("g1.elite1"));
+        send(league, fight("g1.elite2"));
+        check(titleLogged(send(league, fight("g1.elite3"))) && titles.owns("joueur", "g1.elite"), "les quatre d'une traite : le Conseil 4");
+        check(!titles.owns("joueur", "g1.champion"), "pas encore le Maître");
+        send(league, Json.map("type", "champion"));
+        check(titles.owns("joueur", "g1.champion"), "le Maître");
+        Room lost = started(true);
+        send(lost, badges(8, 0xFF));
+        send(lost, fight("g1.elite1"));
+        send(lost, Json.map("type", "milestone", "id", "champion"));
+        check(!lost.members.get(0).fights.contains("champion"), "la fin de la Ligue ne se déclare pas comme un combat");
     }
 
     private static void check(boolean ok, String what) {
