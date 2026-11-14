@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 /**
  * The titles: the catalogue holds together, an account earns a title once and keeps it, a room gives one only for the
- * fights and the badges seen being won in a partie à titres that started new and that no check flagged.
+ * fights and the badges seen being won in a Vanilla room that started new and that no check flagged.
  */
 public final class TitlesTest {
 
@@ -135,11 +135,10 @@ public final class TitlesTest {
         Room r = new Room();
         r.id = "salle-titres";
         r.name = "Test";
-        r.mode = "nuzlocke";
+        r.mode = titled ? "vanilla" : "nuzlocke";
         r.game = Json.map("gameId", "red", "name", "Pokémon Rouge", "gen", 1L);
         r.rules = r.spec().defaults();
         r.state = "running";
-        r.titled = titled;
         Room.Member m = new Room.Member();
         m.userId = "joueur";
         m.name = "Alice";

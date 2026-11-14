@@ -27,15 +27,14 @@ Les contrôles sont chargés au démarrage par `ServiceLoader` depuis le classpa
 aucun** : sur un serveur auto-hébergé, toute partie terminée est vérifiée. Le serveur officiel ajoute le
 sien à son classpath ; ce module n'est pas distribué (s'il l'était, la GPL s'appliquerait à lui).
 
-## Parties à titres
+## Mode Vanilla et titres
 
-Une salle peut être créée comme **partie à titres** (à ne pas confondre avec une partie vérifiée : celle-ci
-est choisie au départ, et ses conditions sont publiques, puisque le joueur doit les connaître).
-`src/slt/server/TitleRun.java` refuse la salle à sa création, tout changement qui la ferait sortir de ces
-conditions, puis le joueur qui se dit prêt et le lancement si l'une d'elles manque :
+Le mode **Vanilla** est le jeu sans aucune modification, à plusieurs et sans règle (à ne pas confondre avec
+une partie vérifiée : ses conditions sont publiques, puisque le joueur doit les connaître).
+`src/slt/server/TitleRun.java` refuse la salle à sa création, une randomisation demandée ensuite, puis le
+joueur qui se dit prêt et le lancement si l'une d'elles manque :
 
-- un mode officiel, sans randomisation, avec le taux de chromatiques du jeu ;
-- ni sauvegardes d'état, ni règle « Pas d'évolution » (écrite dans la ROM), ni échanges entre joueurs ;
+- le jeu original : sans randomisation, avec le taux de chromatiques du jeu ;
 - une ROM identique à la copie du joueur (`crc` égal à `sourceCrc`) ;
 - une copie reconnue : `web/js/data/known-roms.json`, des empreintes par jeu et par langue, rien d'autre ;
 - un client assez récent (`TitleRun.MIN_CLIENT`).
@@ -43,12 +42,13 @@ conditions, puis le joueur qui se dit prêt et le lancement si l'une d'elles man
 Les empreintes et la version sont annoncées par le client : cela écarte une ROM modifiée ou un ancien
 client, pas un client modifié.
 
-Une partie à titres donne des **titres** (`web/js/data/titles.json`, `src/slt/server/Titles.java`, un
+Une salle Vanilla donne des **titres** (`web/js/data/titles.json`, `src/slt/server/Titles.java`, un
 exemplaire par compte, dans `titres.json`) : les combats majeurs vus en cours de partie (événement
 `milestone`), avec le badge du champion, un à la fois ; les quatre membres du Conseil 4 sans que toute
 l'équipe tombe entre eux ; le Maître avec tous ses badges. Elle n'en donne qu'à une nouvelle partie : aucun badge à la première lecture,
 et une première équipe d'un seul Pokémon de bas niveau (`TitleRun.MAX_START_LEVEL`). Elle n'en donne aucun non
-plus si un contrôle a signalé la partie. Ce qui prouve un titre au-delà de cela relève des contrôles
+plus si un contrôle a signalé la partie, ni dès que les sauvegardes d'état sont permises une fois l'aventure
+lancée (une sauvegarde d'état peut défaire un combat) ; pas d'échanges entre joueurs tant qu'elle en donne. Ce qui prouve un titre au-delà de cela relève des contrôles
 ci-dessus : pas dans ce dépôt.
 
 ## Signalements et modération

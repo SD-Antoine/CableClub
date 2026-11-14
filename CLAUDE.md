@@ -19,7 +19,9 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
    - `Mode.java` : le moteur des modes — rencontres (`EncounterLogic`), captures (`CaptureLogic`),
      morts, équipe, Hardcore, démarrage et fin (`RunLogic`) — composé de trois primitives (joueurs
      liés ou non, première rencontre ou chromatiques seuls, équipe libre ou d'un seul Pokémon) ; les
-     8 combinaisons tournent sur le même `Engine`. Aucun handler de `Room` ne teste le mode.
+     8 combinaisons tournent sur le même `Engine`. Le jeu classique (rencontres `free`, mode **Vanilla** :
+     aucune règle, aucune mort, pas de fin automatique) a son propre moteur, `Classic`. Aucun handler de
+     `Room` ne teste le mode.
    - `ModeSpec.java` : un mode est un fichier déclaratif `.ccmode.json` (format : `docs/modes.md`) —
      catalogue fermé des règles (`web/js/data/modes/catalog.json`, lu aussi par l'interface),
      validateur strict (pas de code, de binaire, d'image ni d'adresse ; `honorNoEvolution`, écrite
@@ -38,8 +40,9 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
      `RunCheck` (contrôles chargés par `ServiceLoader`, aucun dans le serveur publié ; ceux du serveur
      officiel sont dans un dépôt privé, **jamais dans ce dépôt**), `RunReviews` (décisions des
      modérateurs). Ne jamais écrire de règle de détection dans le dépôt public.
-   - `TitleRun.java` : les conditions d'une **partie à titres** (option de salle, publique ; le jeu original
-     sans modification, copie reconnue dans `web/js/data/known-roms.json`, version minimale du client).
+   - `TitleRun.java` : les conditions du mode **Vanilla** (publiques ; le jeu original sans modification, copie
+     reconnue dans `web/js/data/known-roms.json`, version minimale du client, nouvelle partie pour les titres).
+     Seul le Vanilla donne des titres, tant qu'aucune sauvegarde d'état n'est permise pendant la partie.
      `Titles.java` : les titres (catalogue `web/js/data/titles.json`, identifiants neutres, aucun nom de
      personnage ; ce que chaque compte a obtenu, `/api/me/titles`) ; `Room` dit quand un titre est gagné, d'après
      l'événement `milestone` (les adaptateurs gardent leur table drapeau du jeu → identifiant) et les badges.
@@ -120,7 +123,7 @@ les seules salles enregistrées avant `shinyRam`, afin que leur ROM reste identi
 node tests/battleteam.test.mjs   # équipes des combats dans le simulateur
 node tests/capabilities.test.mjs # ce que l'interface propose pour chaque jeu (capacités)
 node tests/objectives.test.mjs   # objectifs des modes et progression des joueurs
-node tests/titles.test.mjs       # copies reconnues pour une partie à titres
+node tests/titles.test.mjs       # copies reconnues pour le mode Vanilla, affichage des titres
 node tests/assets-check.mjs      # aucune ressource tierce dans le dépôt (--package <dossier> : un paquet)
 .\tests\security\security-tests.ps1      # tests de sécurité et fuzzers (contrôle Host, JSON, sauvegardes DS, modes, galerie)
 .\tests\security\start-test-server.ps1   # instance de test locale (127.0.0.1:47399), seule cible permise des scans

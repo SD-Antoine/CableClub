@@ -156,7 +156,7 @@ export function renderProfile(container) {
       drawTitles();
     });
     if (!titles.length) {
-      mount(myTitles, h('p', { class: 'muted small' }, 'Aucun titre pour l’instant. Ils se gagnent en jouant une « Partie à titres », une option à la création d’une salle.'));
+      mount(myTitles, h('p', { class: 'muted small' }, 'Aucun titre pour l’instant. Ils se gagnent dans le mode Vanilla, en battant les grands combats du jeu.'));
       return;
     }
     mount(myTitles, titles.map((t) => h('div', { class: 'rule-row' },

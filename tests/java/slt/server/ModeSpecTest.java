@@ -69,7 +69,24 @@ public final class ModeSpecTest {
         // the official modes: the same rules as before, in the same order
         Map<String, ModeSpec> officials = ModeSpec.officials();
         check(officials.keySet().equals(new java.util.LinkedHashSet<>(List.of("soullink", "nuzlocke", "sololocke",
-                "shinylocke", "nuzlocke-hardcore"))), "les 5 modes officiels sont chargés");
+                "shinylocke", "nuzlocke-hardcore", "vanilla"))), "les 6 modes officiels sont chargés");
+        // the classic game (Vanilla): every encounter free, its only rule the save states, nothing ends it
+        ModeSpec vanilla = officials.get("vanilla");
+        check(vanilla.freePlay() && "vanilla".equals(vanilla.family()) && vanilla.defaults().keySet().equals(java.util.Set.of("saveStates"))
+                && !vanilla.wins("champion"), "vanilla : jeu classique, une seule règle, rien ne le termine");
+        for (String bad : List.of(
+                "\"links\": \"shared\", \"encounters\": \"free\", \"team\": \"free\"",
+                "\"links\": \"none\", \"encounters\": \"free\", \"team\": \"one\"")) {
+            refused("{\"schemaVersion\": 1, \"id\": \"classique\", \"name\": \"Classique\", \"author\": \"A\", \"license\": \"CC0-1.0\","
+                    + " \"players\": {\"min\": 2, \"max\": 4}, \"needs\": [], \"engine\": {" + bad + "}, \"rules\": {}, \"win\": [], \"lose\": [],"
+                    + " \"objectives\": []}", "sans liens et avec une équipe libre");
+        }
+        refused("{\"schemaVersion\": 1, \"id\": \"classique\", \"name\": \"Classique\", \"author\": \"A\", \"license\": \"CC0-1.0\","
+                + " \"players\": {\"min\": 1, \"max\": 4}, \"needs\": [], \"engine\": {\"links\": \"none\", \"encounters\": \"free\", \"team\": \"free\"},"
+                + " \"rules\": {\"dupesClause\": true}, \"win\": [], \"lose\": [], \"objectives\": []}", "seule « saveStates » est permise");
+        refused("{\"schemaVersion\": 1, \"id\": \"classique\", \"name\": \"Classique\", \"author\": \"A\", \"license\": \"CC0-1.0\","
+                + " \"players\": {\"min\": 1, \"max\": 4}, \"needs\": [], \"engine\": {\"links\": \"none\", \"encounters\": \"free\", \"team\": \"free\"},"
+                + " \"rules\": {\"autoEnd\": true}, \"win\": [\"champion\"], \"lose\": [], \"objectives\": []}", "ne se gagne ni ne se perd");
         for (Map.Entry<String, String> e : FORMER.entrySet()) {
             ModeSpec s = officials.get(e.getKey());
             check(Json.stringify(s.defaults()).equals(e.getValue()), e.getKey() + " : mêmes règles par défaut qu'avant");
@@ -82,7 +99,7 @@ public final class ModeSpecTest {
         check(officials.get("shinylocke").needs.equals(List.of("shinies")), "le Shinylocke a besoin des chromatiques");
         // the tab of each mode (the interface computes the same in modes.js)
         Map<String, String> families = Map.of("soullink", "soullink", "nuzlocke", "nuzlocke", "sololocke", "sololocke",
-                "shinylocke", "shinylocke", "nuzlocke-hardcore", "nuzlocke");
+                "shinylocke", "shinylocke", "nuzlocke-hardcore", "nuzlocke", "vanilla", "vanilla");
         for (ModeSpec s : officials.values()) {
             check(s.family().equals(families.get(s.id)), s.id + " : onglet « " + families.get(s.id) + " »");
         }

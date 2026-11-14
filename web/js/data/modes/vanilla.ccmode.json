@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "vanilla",
+  "name": "Vanilla",
+  "description": "Le jeu sans aucune modification, chacun sa partie, à plusieurs. Aucune règle : un Pokémon K.O. est seulement K.O., toutes les captures sont libres, et la partie continue après la Ligue. Se joue sur une copie reconnue du jeu ; les grands combats gagnés donnent des titres.",
+  "author": "Cable Club",
+  "license": "CC0-1.0",
+  "players": { "min": 1, "max": 10 },
+  "needs": [],
+  "engine": { "links": "none", "encounters": "free", "team": "free" },
+  "rules": { "saveStates": false },
+  "win": [],
+  "lose": [],
+  "objectives": [{ "type": "badges", "count": 8 }, { "type": "champion" }]
+}

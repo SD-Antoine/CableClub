@@ -140,9 +140,14 @@ final class ModeSpec {
         return ONE.equals(team);
     }
 
+    /** The classic game (encounters « free »): no rule but the save states, nobody dies, nothing ends the run. */
+    boolean freePlay() {
+        return FREE.equals(encounters);
+    }
+
     /**
-     * The historical mode this one is closest to, whose tab shows its rooms: the links first (Soul Link), then the
-     * shinies (Shinylocke), then the team of one (Sololocke), else the Nuzlocke.
+     * The mode this one is closest to, whose tab shows its rooms: the classic game (Vanilla), then the links (Soul Link),
+     * then the shinies (Shinylocke), then the team of one (Sololocke), else the Nuzlocke.
      */
     String family() {
         return family(links, encounters, team);
@@ -150,7 +155,7 @@ final class ModeSpec {
 
     /** The family of these primitives (also for a mode file that no longer reads: its raw "engine"). */
     static String family(String links, String encounters, String team) {
-        return SHARED.equals(links) ? "soullink" : SHINIES_ONLY.equals(encounters) ? "shinylocke"
+        return FREE.equals(encounters) ? "vanilla" : SHARED.equals(links) ? "soullink" : SHINIES_ONLY.equals(encounters) ? "shinylocke"
                 : ONE.equals(team) ? "sololocke" : "nuzlocke";
     }
 
@@ -389,10 +394,13 @@ final class ModeSpec {
 
         Map<String, Object> engine = object(m, "engine", Set.of("links", "encounters", "team"));
         b.links = oneOf(engine, "engine.links", SHARED, NONE);
-        b.encounters = oneOf(engine, "engine.encounters", FIRST_PER_ZONE, SHINIES_ONLY);
+        b.encounters = oneOf(engine, "engine.encounters", FIRST_PER_ZONE, SHINIES_ONLY, FREE);
         b.team = oneOf(engine, "engine.team", FREE, ONE);
         if (SHARED.equals(b.links) && b.minPlayers < 2) {
             throw fail("des joueurs liés sont au moins 2 (« players.min »).");
+        }
+        if (FREE.equals(b.encounters) && (!NONE.equals(b.links) || !FREE.equals(b.team))) {
+            throw fail("le jeu classique (« engine.encounters » : free) se joue sans liens et avec une équipe libre.");
         }
 
         Map<String, Object> caps = Json.obj(Capabilities.data().get("capabilities"));
@@ -408,6 +416,9 @@ final class ModeSpec {
 
         b.win.addAll(subset(m, "win", WINS));
         b.lose.addAll(subset(m, "lose", LOSES));
+        if (FREE.equals(b.encounters) && (!b.win.isEmpty() || !b.lose.isEmpty())) {
+            throw fail("le jeu classique ne se gagne ni ne se perd (« win » et « lose » vides) : la partie continue après la Ligue.");
+        }
 
         Map<String, Object> rules = Json.obj(m.get("rules"));
         if (rules == null) {
@@ -419,6 +430,9 @@ final class ModeSpec {
             RuleDef def = CATALOG.get(key);
             if (def == null) {
                 throw fail("règle inconnue « " + key + " ».");
+            }
+            if (FREE.equals(b.encounters) && !"saveStates".equals(key)) {
+                throw fail("le jeu classique n'applique aucune règle : seule « saveStates » est permise (« " + key + " »).");
             }
             if (def.officialOnly() && !official) {
                 throw fail("la règle « " + key + " » modifie la ROM de la salle : réservée aux modes officiels.");

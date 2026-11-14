@@ -1,0 +1,242 @@
+# Vanilla à deux : le jeu tel quel, aucune règle, personne ne meurt, la partie continue après la Ligue
+mode vanilla, Pokémon Rouge, génération 1, joueurs alice (chef), bob
+règles {"saveStates":false}
+
+1. alice (chef) : launch — aucune annonce de règles : il n'y en a pas
+  journal launch : L'aventure commence ! 2 joueur(s) sur Pokémon Rouge.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [bob] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : capture, party, team, badges — le Pokémon de départ
+  journal capture [alice] : Alice capture SALAMECHE (Salamèche) N.5 — Pokémon de départ  {"species":4,"speciesName":"Salamèche","level":5,"shiny":false,"bonus":true}
+
+3. alice : location, encounter start, capture, encounter start, capture, encounter start, capture — deux captures dans la même zone, et un doublon : tout est gardé
+  journal zone [alice] : Alice entre dans Route 1  {"zone":"Route 1"}
+  journal encounter [alice] : Alice rencontre Roucool N.3 (Route 1)  {"species":16,"speciesName":"Roucool","level":3,"zone":"Route 1","shiny":false,"kind":"free"}
+  journal capture [alice] : Alice capture ROUCOOL (Roucool) N.3 — Route 1  {"species":16,"speciesName":"Roucool","level":3,"shiny":false,"bonus":true}
+  journal encounter [alice] : Alice rencontre Rattata N.2 (Route 1)  {"species":19,"speciesName":"Rattata","level":2,"zone":"Route 1","shiny":false,"kind":"free"}
+  journal capture [alice] : Alice capture RATTATA (Rattata) N.2 — Route 1  {"species":19,"speciesName":"Rattata","level":2,"shiny":false,"bonus":true}
+  journal encounter [alice] : Alice rencontre Roucool N.4 (Route 1)  {"species":16,"speciesName":"Roucool","level":4,"zone":"Route 1","shiny":false,"kind":"free"}
+  journal capture [alice] : Alice capture ROUCOOL (Roucool) N.4 — Route 1  {"species":16,"speciesName":"Roucool","level":4,"shiny":false,"bonus":true}
+
+4. bob : capture, encounter start, encounter end, encounter start, encounter end — un combat sauvage fui, puis un autre gagné
+  journal capture [bob] : Bob capture CARAPUCE (Carapuce) N.5 — Pokémon de départ  {"species":7,"speciesName":"Carapuce","level":5,"shiny":false,"bonus":true}
+  journal encounter [bob] : Bob rencontre Roucool N.3 (Route 1)  {"species":16,"speciesName":"Roucool","level":3,"zone":"Route 1","shiny":false,"kind":"free"}
+  journal flee [bob] : Bob quitte le combat contre Roucool (Route 1)  {"zone":"Route 1"}
+  journal encounter [bob] : Bob rencontre Roucool N.2 (Route 1)  {"species":16,"speciesName":"Roucool","level":2,"zone":"Route 1","shiny":false,"kind":"free"}
+  journal kill [bob] : Bob met K.O. Roucool (Route 1)  {"zone":"Route 1"}
+
+5. alice : faint — un K.O. n'est qu'un K.O.
+  journal faint [alice] : ROUCOOL (Roucool) de Alice est K.O.
+
+6. bob : faint, whiteout — toute l'équipe K.O. : le jeu ramène au Centre Pokémon, rien de plus
+  journal faint [bob] : CARAPUCE (Carapuce) de Bob est K.O.
+  journal whiteout [bob] : L'équipe de Bob est entièrement K.O.
+
+7. alice : badges, champion — le Maître battu (sans titre : ses combats n'ont pas été vus) : la partie continue
+  journal badge [alice] : Alice obtient son 8e badge  {"count":8}
+  journal champion [alice] : 🏆 Alice bat le Maître de la Ligue !
+
+8. alice : capture — une capture après la Ligue
+  journal capture [alice] : Alice capture ROUCOOL (Roucool) N.40 — Route 1  {"species":16,"speciesName":"Roucool","level":40,"shiny":false,"bonus":true}
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla à deux : le jeu tel quel, aucune règle, personne ne meurt, la partie continue après la Ligue",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"red","name":"Pokémon Rouge","gen":1},
+    "maxPlayers": 2,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "champion",
+        "mons": {
+          "1001": {
+            "uid": "1001",
+            "species": 4,
+            "speciesName": "Salamèche",
+            "level": 5,
+            "nickname": "SALAMECHE",
+            "zoneKey": null,
+            "zone": "Départ",
+            "origin": "new",
+            "shiny": false,
+            "bonus": true,
+            "status": "alive",
+            "reason": null,
+            "at": 0,
+            "hm": false,
+            "hmExp": -1
+          },
+          "1002": {
+            "uid": "1002",
+            "species": 16,
+            "speciesName": "Roucool",
+            "level": 3,
+            "nickname": "ROUCOOL",
+            "zoneKey": null,
+            "zone": "Route 1",
+            "origin": "wild",
+            "shiny": false,
+            "bonus": true,
+            "status": "alive",
+            "reason": null,
+            "at": 0,
+            "hm": false,
+            "hmExp": -1
+          },
+          "1003": {
+            "uid": "1003",
+            "species": 19,
+            "speciesName": "Rattata",
+            "level": 2,
+            "nickname": "RATTATA",
+            "zoneKey": null,
+            "zone": "Route 1",
+            "origin": "wild",
+            "shiny": false,
+            "bonus": true,
+            "status": "alive",
+            "reason": null,
+            "at": 0,
+            "hm": false,
+            "hmExp": -1
+          },
+          "1004": {
+            "uid": "1004",
+            "species": 16,
+            "speciesName": "Roucool",
+            "level": 4,
+            "nickname": "ROUCOOL",
+            "zoneKey": null,
+            "zone": "Route 1",
+            "origin": "wild",
+            "shiny": false,
+            "bonus": true,
+            "status": "alive",
+            "reason": null,
+            "at": 0,
+            "hm": false,
+            "hmExp": -1
+          },
+          "1005": {
+            "uid": "1005",
+            "species": 16,
+            "speciesName": "Roucool",
+            "level": 40,
+            "nickname": "ROUCOOL",
+            "zoneKey": null,
+            "zone": "Route 1",
+            "origin": "wild",
+            "shiny": false,
+            "bonus": true,
+            "status": "alive",
+            "reason": null,
+            "at": 0,
+            "hm": false,
+            "hmExp": -1
+          }
+        },
+        "refunds": [],
+        "stats": {
+          "captures": 5,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 3,
+          "trainersBeaten": 0,
+          "badges": 8,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 255
+        },
+        "lastZone": "Route 1",
+        "hasBalls": true,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": ["champion"]
+      },
+      {
+        "userId": "bob",
+        "name": "Bob",
+        "joinedAt": 0,
+        "slot": 2,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {
+          "2001": {
+            "uid": "2001",
+            "species": 7,
+            "speciesName": "Carapuce",
+            "level": 5,
+            "nickname": "CARAPUCE",
+            "zoneKey": null,
+            "zone": "Départ",
+            "origin": "new",
+            "shiny": false,
+            "bonus": true,
+            "status": "alive",
+            "reason": null,
+            "at": 0,
+            "hm": false,
+            "hmExp": -1
+          }
+        },
+        "refunds": [],
+        "stats": {
+          "captures": 1,
+          "deaths": 0,
+          "wildKills": 1,
+          "shinies": 0,
+          "encounters": 2,
+          "trainersBeaten": 0,
+          "badges": 0,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {}
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"party":["1001"],"at":0,"team":[{"uid":"1001","species":4,"level":5}],"zone":"Route 1"}
+Vue en direct [bob] {}

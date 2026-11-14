@@ -338,10 +338,10 @@ public final class Room {
         /** The run checked (point 3e): the flags the checks raised, and their memory of this run. */
         final List<Map<String, Object>> flags = new ArrayList<>();
         final Map<String, Object> checkState = new LinkedHashMap<>();
-        /** A partie à titres: the first team was seen; the game had badges or a team at its first reading, so no title. */
+        /** The mode Vanilla: the first team was seen; the game had badges or a team at its first reading, so no title. */
         boolean teamSeen;
         boolean notNewGame;
-        /** A partie à titres: the major fights and the badges seen being won, the titles this run already gave. */
+        /** The mode Vanilla: the major fights and the badges seen being won, the titles this run already gave. */
         final Set<String> fights = new TreeSet<>();
         long liveBadges;
         final Set<String> titles = new TreeSet<>();
@@ -494,8 +494,8 @@ public final class Room {
     Map<String, Object> unreadMode;   // an imported mode this version cannot read (the room follows its family)
     /** "public": listed in the public rooms, anybody may join while it is a lobby; "private": invitation or code. */
     String visibility = "private";
-    /** A « partie à titres »: chosen when the room is created, its conditions are in {@link TitleRun}. */
-    boolean titled;
+    /** The mode Vanilla: save states were allowed during the run, so the room gives no more titles. */
+    boolean noTitles;
     long createdAt;
     long launchedAt;
     Map<String, Object> game = new LinkedHashMap<>();
@@ -594,8 +594,27 @@ public final class Room {
         }
         if (!changed.isEmpty() && !"lobby".equals(state)) {
             out.log(leader, "rules", leaderName + " modifie les règles : " + String.join(", ", changed), null);
+            statesEndTitles(out);
         }
         return changed;
+    }
+
+    /** The official mode Vanilla: the classic game, played on recognized copies; it gives titles ({@link TitleRun}). */
+    boolean vanilla() {
+        return "vanilla".equals(mode) && customSpec == null;
+    }
+
+    /** The room gives titles: the mode Vanilla, as long as no save state was allowed during the run. */
+    boolean titled() {
+        return vanilla() && !noTitles;
+    }
+
+    /** Save states allowed once the adventure is launched: a save state may undo a fight, so no more titles. */
+    private void statesEndTitles(Out out) {
+        if (titled() && rule("saveStates")) {
+            noTitles = true;
+            out.log(null, "info", "Les sauvegardes d'état sont permises : cette salle ne donne plus de titres.", null);
+        }
     }
 
     /** The adventure starts (the leader launched it; {@link Rooms} checked the players and their ROMs). */
@@ -608,6 +627,7 @@ public final class Room {
         if (rule("startWithBalls")) {
             out.log(null, "info", Mode.forRoom(this).run().launchNotice(this), null);
         }
+        statesEndTitles(out);
         checkStart(out);
     }
 
@@ -632,13 +652,13 @@ public final class Room {
             check(m, ev);
         }
         // after the checks: a run they just flagged gives no title
-        if (titled) {
+        if (titled()) {
             firstTeam(m, ev, out);
             titleEvent(m, ev, badgesBefore, out);
         }
     }
 
-    /** A partie à titres: what this event says of the fights won, and the titles that follow. */
+    /** A room that gives titles: what this event says of the fights won, and the titles that follow. */
     private void titleEvent(Member m, Map<String, Object> ev, long badgesBefore, Out out) {
         if (m.stats.badgeMask != badgesBefore) {
             if (badgesBefore < 0) {
@@ -663,7 +683,7 @@ public final class Room {
         grantTitles(m, out);
     }
 
-    /** A partie à titres: the first team seen says whether this is a new game. */
+    /** A room that gives titles: the first team seen says whether this is a new game. */
     private void firstTeam(Member m, Map<String, Object> ev, Out out) {
         List<Object> mons = "team".equals(Json.str(ev, "type")) ? Json.arr(ev.get("mons")) : null;
         if (m.teamSeen || mons == null || mons.isEmpty()) {
@@ -683,7 +703,7 @@ public final class Room {
     }
 
     /**
-     * A partie à titres: the fights seen being won give their titles. Only in a new game: a save that already has badges
+     * A room that gives titles: the fights seen being won give their titles. Only in a new game: a save that already has badges
      * or a team gives none, not even for the next ones; nor does a run a check flagged.
      */
     private void grantTitles(Member m, Out out) {
@@ -917,6 +937,7 @@ public final class Room {
         }
         switch (kind) {
             case "zone" -> link(m, r, zone(zoneKey(r.zone), r.zone), enc, out);
+            case "free" -> bonus(m, r, r.zone, out);
             case "shiny" -> bonus(m, r, "chromatique", out);
             case "legendary" -> release(m, r, "interdit : légendaire", out);
             case "dupe" -> release(m, r, "interdit : doublon", out);
@@ -1113,6 +1134,10 @@ public final class Room {
             return;
         }
         Mode.RunLogic run = Mode.forRoom(this).run();
+        if (!run.deaths()) {
+            out.log(m, "faint", r.label() + " de " + m.name + " est K.O.", null);
+            return;
+        }
         if (!started(m)) {
             out.log(m, "faint", r.label() + " de " + m.name + " est K.O., sans conséquence : le " + runName() + " n'a pas encore commencé.", null);
             out.notice(m, "info", r.label() + " est K.O. mais ne meurt pas : le " + runName() + " commence " + run.startsWhen());
@@ -1625,8 +1650,8 @@ public final class Room {
 
     /** A player offers one of their Pokémon to a partner. */
     void offerTrade(Member m, String toUserId, String uid, Out out) {
-        if (titled) {
-            throw new Http.Fail(409, "Une partie à titres se joue sans échanges entre joueurs.");
+        if (titled()) {
+            throw new Http.Fail(409, "Une salle qui donne des titres se joue sans échanges entre joueurs.");
         }
         if (!TRADES) {
             throw new Http.Fail(409, "Les échanges sont désactivés pour le moment.");
@@ -1841,8 +1866,8 @@ public final class Room {
                 "adventureOpen", adventureOpen, "members", ms, "ended", ended, "linkStarted", linkStarted);
         v.put("modeName", runName());
         v.put("family", spec().family());
-        if (titled) {
-            v.put("titled", true);
+        if (vanilla()) {
+            v.put("titles", !noTitles);
         }
         if (full) {
             v.put("code", code);
@@ -1888,8 +1913,8 @@ public final class Room {
                 "invites", new ArrayList<Object>(invites), "history", new ArrayList<Object>(history), "zones", zs,
                 "namingQueue", new ArrayList<Object>(namingQueue), "ended", ended, "logSeq", logSeq,
                 "refundSeq", refundSeq, "trades", storedTrades());
-        if (titled) {
-            store.put("titled", true);
+        if (noTitles) {
+            store.put("noTitles", true);
         }
         if (customSpec != null) {
             store.put("modeFile", customSpec.toJson()); // the room keeps its own copy of an imported mode
@@ -1919,7 +1944,7 @@ public final class Room {
             }
         }
         r.visibility = "public".equals(Json.str(m, "visibility")) ? "public" : "private";
-        r.titled = Json.bool(m, "titled", false);
+        r.noTitles = Json.bool(m, "noTitles", false);
         r.createdAt = Json.num(m, "createdAt", 0);
         r.launchedAt = Json.num(m, "launchedAt", 0);
         Map<String, Object> game = Json.obj(m.get("game"));

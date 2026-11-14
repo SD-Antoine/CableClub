@@ -1,14 +1,13 @@
-# Partie à titres : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement
-mode nuzlocke, Pokémon Rouge, génération 1, joueurs alice (chef), bob, carol, dan
-règles {"shinyClause":false,"dupesClause":false,"giftPokemon":true,"legendaries":true,"naming":"free","pauseForNaming":false,"deathBox":true,"refundCancelled":false,"wipeEndsRun":true,"endWhen":"all","autoEnd":true,"startWithBalls":true,"saveStates":false,"honorNoHealItems":false,"honorNoHeldItems":false,"honorNoMultiExp":false,"honorNoMasterBall":false,"honorNoEvolution":false,"honorNoFly":false,"honorNoRepel":false,"honorSetMode":false,"honorCsException":false,"honorNotepad":false,"hardcore":false,"hardcoreItems":"report"}
+# Vanilla : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement
+mode vanilla, Pokémon Rouge, génération 1, joueurs alice (chef), bob, carol, dan
+règles {"saveStates":false}
 
 1. alice (chef) : launch
   journal launch : L'aventure commence ! 4 joueur(s) sur Pokémon Rouge.
-  journal info : Le Nuzlocke de chaque joueur commence à sa première Poké Ball : d'ici là, un Pokémon K.O. ne meurt pas.
-  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=true, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
-  directives [bob] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=true, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
-  directives [carol] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=true, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
-  directives [dan] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=true, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [bob] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [carol] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [dan] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
 
 2. alice : team, team, badges — nouvelle partie : une équipe vide ne compte pas, puis le premier Pokémon, aucun badge
 
@@ -79,8 +78,8 @@ règles {"shinyClause":false,"dupesClause":false,"giftPokemon":true,"legendaries
     "version": 1,
     "id": "salle",
     "code": "CODE01",
-    "name": "Partie à titres : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement",
-    "mode": "nuzlocke",
+    "name": "Vanilla : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement",
+    "mode": "vanilla",
     "visibility": "private",
     "leaderId": "alice",
     "createdAt": 0,
@@ -89,34 +88,8 @@ règles {"shinyClause":false,"dupesClause":false,"giftPokemon":true,"legendaries
     "maxPlayers": 4,
     "state": "running",
     "adventureOpen": true,
-    "linkStarted": true,
-    "rules": {
-      "shinyClause": false,
-      "dupesClause": false,
-      "giftPokemon": true,
-      "legendaries": true,
-      "naming": "free",
-      "pauseForNaming": false,
-      "deathBox": true,
-      "refundCancelled": false,
-      "wipeEndsRun": true,
-      "endWhen": "all",
-      "autoEnd": true,
-      "startWithBalls": true,
-      "saveStates": false,
-      "honorNoHealItems": false,
-      "honorNoHeldItems": false,
-      "honorNoMultiExp": false,
-      "honorNoMasterBall": false,
-      "honorNoEvolution": false,
-      "honorNoFly": false,
-      "honorNoRepel": false,
-      "honorSetMode": false,
-      "honorCsException": false,
-      "honorNotepad": false,
-      "hardcore": false,
-      "hardcoreItems": "report"
-    },
+    "linkStarted": false,
+    "rules": {"saveStates":false},
     "rando": {},
     "members": [
       {
@@ -271,8 +244,7 @@ règles {"shinyClause":false,"dupesClause":false,"giftPokemon":true,"legendaries
     "ended": null,
     "logSeq": 0,
     "refundSeq": 0,
-    "trades": [],
-    "titled": true
+    "trades": []
   }
 Vue en direct [alice] {"team":[{"uid":"1","species":5,"level":20},{"uid":"6","species":16,"level":15}],"at":0}
 Vue en direct [bob] {"team":[{"uid":"2","species":4,"level":5}],"at":0}

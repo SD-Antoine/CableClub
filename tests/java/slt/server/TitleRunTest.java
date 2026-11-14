@@ -12,8 +12,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * A « partie à titres »: what the server asks of the room and of each player's copy, when the room is created, changed
- * and launched. A room that is not one stores and shows nothing more (the golden references stay).
+ * The mode Vanilla: the original game on a recognized copy, checked when the room is created, changed and launched;
+ * save states allowed during the run end its titles. The other modes store and show nothing more (the golden
+ * references stay).
  */
 public final class TitleRunTest {
 
@@ -22,7 +23,7 @@ public final class TitleRunTest {
     private static int failed;
 
     public static void main(String[] args) throws IOException {
-        Path dir = Files.createTempDirectory("cableclub-titres-test");
+        Path dir = Files.createTempDirectory("cableclub-vanilla-test");
         try {
             run(dir);
         } finally {
@@ -30,18 +31,14 @@ public final class TitleRunTest {
                 files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             }
         }
-        System.out.println(failed == 0 ? "ok     parties à titres" : "ÉCHEC  parties à titres : " + failed + " cas");
+        System.out.println(failed == 0 ? "ok     mode Vanilla" : "ÉCHEC  mode Vanilla : " + failed + " cas");
         System.exit(failed == 0 ? 0 : 1);
     }
 
-    private static Map<String, Object> body(boolean titled, boolean randomized, Map<String, Object> rules) {
-        Map<String, Object> b = Json.map("name", "Test", "mode", "nuzlocke", "maxPlayers", 1L,
-                "game", Json.map("gameId", "red", "name", "Rouge", "gen", 1L, "platform", "gb", "lang", "fr", "crc", RED_FR),
-                "rules", rules, "rando", Json.map("enabled", randomized));
-        if (titled) {
-            b.put("titled", true);
-        }
-        return b;
+    private static Map<String, Object> body(String mode, String crc, boolean randomized, Map<String, Object> rules) {
+        return Json.map("name", "Test", "mode", mode, "maxPlayers", 1L,
+                "game", Json.map("gameId", "red", "name", "Rouge", "gen", 1L, "platform", "gb", "lang", "fr", "crc", crc),
+                "rules", rules, "rando", Json.map("enabled", randomized, "shinyNum", 8L));
     }
 
     private static Map<String, Object> rom(String crc, String sourceCrc, String client) {
@@ -50,18 +47,15 @@ public final class TitleRunTest {
 
     private static void run(Path dir) throws IOException {
         Accounts accounts = new Accounts(dir);
-        Accounts.User alice = accounts.register("test_titres_a", "mot-de-passe-de-test", "Alice", true);
+        Accounts.User alice = accounts.register("test_vanilla_a", "mot-de-passe-de-test", "Alice", true);
         Rooms rooms = new Rooms(dir, accounts, new Hub());
 
-        // the settings of the room
-        check(TitleRun.refusal(true, Map.of(), Json.map("enabled", false)) == null, "jeu original, mode officiel : accepté");
-        check(TitleRun.refusal(false, Map.of(), Json.map("enabled", false)) != null, "mode importé : refusé");
-        check(TitleRun.refusal(true, Map.of(), Json.map("enabled", true)) != null, "randomisation : refusée");
-        check(TitleRun.refusal(true, Map.of(), Map.of()) != null, "randomisation non précisée (active par défaut) : refusée");
-        check(TitleRun.refusal(true, Map.of(), Json.map("enabled", false, "shinyNum", 8L)) != null, "taux de chromatiques changé : refusé");
-        check(TitleRun.refusal(true, Map.of(), Json.map("enabled", false, "shinyRate", 512L)) != null, "ancien format du taux : refusé");
-        check(TitleRun.refusal(true, Json.map("saveStates", true), Json.map("enabled", false)) != null, "sauvegardes d'état : refusées");
-        check(TitleRun.refusal(true, Json.map("honorNoEvolution", true), Json.map("enabled", false)) != null, "« Pas d'évolution » : refusée");
+        // the randomization a Vanilla room may be given
+        check(TitleRun.randoRefusal(Json.map("enabled", false)) == null, "jeu original : accepté");
+        check(TitleRun.randoRefusal(Json.map("enabled", true)) != null, "randomisation : refusée");
+        check(TitleRun.randoRefusal(Map.of()) != null, "randomisation non précisée (active par défaut) : refusée");
+        check(TitleRun.randoRefusal(Json.map("enabled", false, "shinyNum", 8L)) != null, "taux de chromatiques changé : refusé");
+        check(TitleRun.randoRefusal(Json.map("enabled", false, "shinyRate", 512L)) != null, "ancien format du taux : refusé");
 
         // the versions and the copies
         check(TitleRun.atLeast("0.11.2", "0.11.2") && TitleRun.atLeast("0.12", "0.11.2") && TitleRun.atLeast("1.0.0", "0.11.2"), "versions égales ou plus récentes");
@@ -72,26 +66,26 @@ public final class TitleRunTest {
                 && !TitleRun.known(null, null, null), "autre langue, autre jeu, autre copie");
 
         // created
-        expectRefused(() -> rooms.create(alice, body(true, true, Map.of())), "création avec randomisation refusée");
-        expectRefused(() -> rooms.create(alice, body(true, false, Json.map("saveStates", true))), "création avec sauvegardes d'état refusée");
-        Map<String, Object> plainBody = body(false, true, Map.of());
-        Room plain = rooms.get(Json.str(rooms.create(alice, plainBody), "id"));
-        check(!plain.titled && !Json.stringify(plain.toStore()).contains("titled") && !Json.stringify(plain.view(new Hub(), true)).contains("titled"),
-                "une salle ordinaire ne stocke ni ne montre rien de plus");
-        rooms.delete(plain.id, alice);
+        expectRefused(() -> rooms.create(alice, body("vanilla", "00000000", false, Map.of())), "copie non reconnue : refusée");
+        Room other = rooms.get(Json.str(rooms.create(alice, body("nuzlocke", "00000000", true, Map.of())), "id"));
+        check(!other.vanilla() && Json.bool(other.rando, "enabled", false), "un autre mode garde sa randomisation, sur n'importe quelle copie");
+        check(!Json.stringify(other.toStore()).contains("noTitles") && !Json.stringify(other.view(new Hub(), true)).contains("\"titles\""),
+                "et ne stocke ni ne montre rien de plus");
+        rooms.delete(other.id, alice);
 
-        Room r = rooms.get(Json.str(rooms.create(alice, body(true, false, Map.of())), "id"));
-        check(r.titled && Json.bool(r.view(new Hub(), false), "titled", false), "la salle est une partie à titres et le montre");
-        check(Room.fromStore(Json.parseObject(Json.stringify(r.toStore()))).titled, "relue avec la salle");
+        Room r = rooms.get(Json.str(rooms.create(alice, body("vanilla", RED_FR, true, Map.of())), "id"));
+        check(r.vanilla() && r.titled(), "salle Vanilla : elle donne des titres");
+        check(!Json.bool(r.rando, "enabled", true) && slt.ShinyOdds.numerator(r.rando) == 0, "le jeu original, quoi qu'on demande");
+        check(Json.bool(r.view(new Hub(), false), "titles", false), "elle le montre");
+        check(r.rules.keySet().equals(java.util.Set.of("saveStates")), "une seule règle : les sauvegardes d'état");
 
         // changed: refused, and nothing else of the request is applied
         String name = r.name;
         expectRefused(() -> rooms.settings(r.id, alice, Json.map("name", "Autre", "rando", Json.map("enabled", true))), "randomisation refusée ensuite");
         check(name.equals(r.name) && !Json.bool(r.rando, "enabled", true), "un changement refusé ne change rien");
-        expectRefused(() -> rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", true))), "sauvegardes d'état refusées ensuite");
-        check(!r.rule("saveStates"), "les sauvegardes d'état restent coupées");
-        rooms.settings(r.id, alice, Json.map("name", "Autre"));
-        check("Autre".equals(r.name), "le reste peut changer");
+        rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", true)));
+        rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", false)));
+        check(r.titled(), "dans le salon, les sauvegardes d'état vont et viennent sans rien couper");
 
         // the player's copy, when they are ready
         rooms.rom(r.id, alice, rom("12345678", RED_FR, slt.Version.VERSION));
@@ -112,9 +106,22 @@ public final class TitleRunTest {
         check("lobby".equals(r.state), "la salle n'est pas lancée");
         r.members.get(0).rom = new LinkedHashMap<>(rom(RED_FR, RED_FR, slt.Version.VERSION));
         rooms.launch(r.id, alice);
-        check("running".equals(r.state), "lancement accepté");
-        expectRefused(() -> rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", true))), "pas de sauvegardes d'état en cours de partie");
-        expectRefused(() -> r.offerTrade(r.members.get(0), "x", "1", new Room.Out()), "pas d'échanges");
+        check("running".equals(r.state) && r.titled(), "lancement accepté, toujours des titres");
+        expectRefused(() -> r.offerTrade(r.members.get(0), "x", "1", new Room.Out()), "pas d'échanges tant qu'elle donne des titres");
+
+        // save states allowed during the run: no more titles, for good
+        rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", true)));
+        check(!r.titled() && r.noTitles, "sauvegardes d'état permises en cours de partie : plus de titres");
+        rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", false)));
+        check(!r.titled(), "les couper ensuite ne rend pas les titres");
+        check(Room.fromStore(Json.parseObject(Json.stringify(r.toStore()))).noTitles, "relu avec la salle");
+        check(!Json.bool(r.view(new Hub(), false), "titles", true), "elle le montre");
+
+        // save states allowed at the launch: no titles from the start
+        Room states = rooms.get(Json.str(rooms.create(alice, body("vanilla", RED_FR, false, Json.map("saveStates", true))), "id"));
+        Room.Out out = new Room.Out();
+        states.launch(out);
+        check(!states.titled() && out.logs.stream().anyMatch(l -> String.valueOf(l.get("text")).contains("titres")), "lancée avec les sauvegardes d'état : pas de titres, et le journal le dit");
     }
 
     private static void expectRefused(Runnable action, String what) {

@@ -1,8 +1,6 @@
 {
-  "title": "Partie à titres : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement",
-  "mode": "nuzlocke",
-  "titled": true,
-  "rules": {"endWhen": "all"},
+  "title": "Vanilla : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement",
+  "mode": "vanilla",
   "game": {"id": "red", "name": "Pokémon Rouge", "gen": 1},
   "players": [
     {"id": "alice", "name": "Alice", "families": {"4": 4}},

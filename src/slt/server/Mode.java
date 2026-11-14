@@ -151,13 +151,20 @@ final class Mode {
 
         /** The player beat the Champion and the run ends by itself: does the room end? */
         void champion(Room r, Room.Member m, Room.Out out);
+
+        /** Whether a Pokémon knocked out may die (never in the classic game). */
+        boolean deaths();
+    }
+
+    /** The whole behaviour of a mode: its encounters, its captures, its runs. */
+    interface Logic extends EncounterLogic, CaptureLogic, RunLogic {
     }
 
     private final ModeSpec spec;
-    private final Engine engine;
+    private final Logic engine;
     private final List<Rule> rules;
 
-    private Mode(ModeSpec spec, Engine engine) {
+    private Mode(ModeSpec spec, Logic engine) {
         this.spec = spec;
         this.engine = engine;
         this.rules = List.of(new EncounterRule(engine), new LegacyDispatch());
@@ -199,9 +206,15 @@ final class Mode {
         }
     }
 
+    /** The classic game: every encounter free, no death (the mode « Vanilla »). */
+    private static final Logic CLASSIC = new Classic();
+
     /** The mode of a room: its file, run by the engine of its primitives. */
     static Mode forRoom(Room room) {
         ModeSpec spec = room.spec();
+        if (spec.freePlay()) {
+            return new Mode(spec, CLASSIC);
+        }
         int i = (spec.shared() ? 1 : 0) | (spec.shiniesOnly() ? 2 : 0) | (spec.solo() ? 4 : 0);
         return new Mode(spec, ENGINES[i]);
     }
@@ -243,7 +256,7 @@ final class Mode {
      * otherwise the first wild Pokémon of each zone counts. {@code solo}: one living Pokémon in the team (Sololocke).
      * The historical modes are four of the eight combinations; the others combine the same pieces.
      */
-    private static final class Engine implements EncounterLogic, CaptureLogic, RunLogic {
+    private static final class Engine implements Logic {
 
         private final boolean shared;
         private final boolean shinies;
@@ -651,6 +664,147 @@ final class Mode {
             } else {
                 r.endWhenAllDone(out);
             }
+        }
+
+        @Override
+        public boolean deaths() {
+            return true;
+        }
+    }
+
+    // ============================================================= classic
+
+    /**
+     * The classic game, played together (encounters « free »): every Pokémon caught is kept, none counts for a zone, a
+     * Pokémon knocked out is only knocked out, no rule is applied in the games and the run never ends by itself (the
+     * game goes on after the League; the leader ends the room).
+     */
+    private static final class Classic implements Logic {
+
+        @Override
+        public String classify(Room r, Room.Member m, String key, int species, boolean shiny) {
+            return "free";
+        }
+
+        @Override
+        public String zoneHint(Room r, Room.Zone z, Room.Entry mine) {
+            return "";
+        }
+
+        @Override
+        public void start(Ctx ctx, Map<String, Object> ev) {
+            String zone = Room.zoneName(Json.str(ev, "zone"));
+            EncounterLogic.open(ctx, ev, zone, Room.zoneKey(zone), "free");
+        }
+
+        @Override
+        public void end(Ctx ctx, Map<String, Object> ev) {
+            Room.Encounter e = EncounterLogic.closing(ctx, ev);
+            if (e == null) {
+                return;
+            }
+            boolean killed = Json.bool(ev, "wildFainted", false);
+            if (killed) {
+                ctx.member.stats.wildKills++;
+            }
+            String who = e.speciesName == null ? "#" + e.species : e.speciesName;
+            ctx.out.log(ctx.member, killed ? "kill" : "flee", ctx.member.name + (killed ? " met K.O. " : " quitte le combat contre ")
+                    + who + " (" + e.zone + ")", Json.map("zone", e.zone));
+        }
+
+        @Override
+        public void starter(Room r, Room.Member m, Room.MonRec rec, Room.Out out) {
+            r.bonus(m, rec, "Pokémon de départ", out);
+        }
+
+        @Override
+        public void gift(Room r, Room.Member m, Room.MonRec rec, String zone, Room.Out out) {
+            r.bonus(m, rec, "Pokémon offert", out);
+        }
+
+        @Override
+        public boolean notepad(Room r) {
+            return false;
+        }
+
+        @Override
+        public boolean hmException(Room r) {
+            return false;
+        }
+
+        @Override
+        public void linked(Room r, Room.Member m, Room.MonRec rec, Room.Zone z, Room.Out out) {
+            // nothing is linked in the classic game
+        }
+
+        @Override
+        public String bonusSuffix() {
+            return "";
+        }
+
+        @Override
+        public String startsWhen() {
+            return "";
+        }
+
+        @Override
+        public void died(Room r, Room.Member m, Room.MonRec rec, Room.Out out) {
+            // nobody dies in the classic game
+        }
+
+        @Override
+        public void whiteout(Room r, Room.Member m, Room.Out out) {
+            // the game sends the player back to the last Pokémon Center: nothing more
+        }
+
+        @Override
+        public void playerLost(Room r, Room.Member m, Room.Out out) {
+            // nobody loses the classic game
+        }
+
+        @Override
+        public boolean parksTeam() {
+            return false;
+        }
+
+        @Override
+        public boolean soloTeam(Room r) {
+            return false;
+        }
+
+        @Override
+        public boolean hardcore(Room r) {
+            return false;
+        }
+
+        @Override
+        public boolean classicRules() {
+            return false;
+        }
+
+        @Override
+        public String launchNotice(Room r) {
+            return "";
+        }
+
+        @Override
+        public boolean started(Room r, Room.Member m) {
+            return false;
+        }
+
+        @Override
+        public void checkStart(Room r, Room.Out out) {
+            // nothing starts: there are no rules
+        }
+
+        @Override
+        public void champion(Room r, Room.Member m, Room.Out out) {
+            // the game goes on after the League
+        }
+
+        @Override
+        public boolean deaths() {
+            return false;
         }
     }
 }

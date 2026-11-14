@@ -1,7 +1,7 @@
 // Supported games (generations 1 to 5).
 
 import { has, deathBoxText } from './capabilities.js';
-import { linked as isLinked, soloTeam } from './modes.js';
+import { linked as isLinked, soloTeam, freePlay } from './modes.js';
 
 export const GAMES = {
   red: { gen: 1, name: 'Rouge' },
@@ -35,6 +35,14 @@ export const gameName = (id) => (GAMES[id] ? `Pokémon ${GAMES[id].name}` : 'Jeu
 
 /** What Cable Club applies inside a game for a game mode (an id or a mode file; shown to the players). */
 export function support(gen, mode = 'soullink', gameId) {
+  if (freePlay(mode)) {
+    // the classic game: nothing is applied in it, the room follows it
+    const held = has(gameId, gen, 'heldItems');
+    return [has(gameId, gen, 'presence') && (gen >= 4 ? 'Partenaires visibles dans le jeu (3D)' : 'Partenaires visibles dans le jeu'),
+      'suivi', has(gameId, gen, 'trainerBattles') && 'combats de dresseurs',
+      held ? 'combats entre joueurs (avec les objets tenus)' : 'combats entre joueurs', 'titres des grands combats',
+      'aucune règle appliquée dans le jeu'].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase());
+  }
   const linked = isLinked(mode);
   const shinies = has(gameId, gen, 'shinies');
   const held = has(gameId, gen, 'heldItems');

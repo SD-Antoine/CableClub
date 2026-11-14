@@ -8,11 +8,11 @@ export async function loadKnownRoms() {
     const res = await fetch(new URL('./known-roms.json', import.meta.url));
     if (res.ok) GAMES = (await res.json()).games || {};
   } catch {
-    // unreadable: no copy is offered for a partie à titres (the server decides anyway)
+    // unreadable: no copy is offered for the mode Vanilla (the server decides anyway)
   }
 }
 
-/** Whether this file is an official copy of the game in this language: it may play a partie à titres. */
+/** Whether this file is an official copy of the game in this language: it may play the mode Vanilla. */
 export function isKnownRom(gameId, lang, crc) {
   const crcs = GAMES[gameId]?.[lang];
   return !!crc && !!crcs && crcs.some((c) => c.toUpperCase() === String(crc).toUpperCase());

@@ -152,7 +152,7 @@ export async function renderRoom(container, roomId, { history = false } = {}) {
     const m = mine();
     return h('div', { class: 'room-head' },
       h('div', null,
-        h('h1', null, room.name, stateChip(room), room.mode && room.mode !== 'soullink' ? chip(modeName(room)) : null, room.rules?.hardcore && !/Hardcore/.test(modeName(room)) ? chip('Hardcore', 'danger') : null, room.titled ? chip('Partie à titres', 'accent') : null, room.visibility === 'public' ? chip('Publique', 'accent') : null),
+        h('h1', null, room.name, stateChip(room), room.mode && room.mode !== 'soullink' ? chip(modeName(room)) : null, room.rules?.hardcore && !/Hardcore/.test(modeName(room)) ? chip('Hardcore', 'danger') : null, room.titles === true ? chip('Titres', 'accent') : room.titles === false ? chip('Sans titres') : null, room.visibility === 'public' ? chip('Publique', 'accent') : null),
         h('div', { class: 'meta' },
           h('span', null, gameName(room.game?.gameId)),
           h('span', null, '·'), h('span', null, room.maxPlayers === 1 ? 'Solo' : `${room.members.length}/${room.maxPlayers} joueur(s)`),
@@ -247,7 +247,7 @@ export async function renderRoom(container, roomId, { history = false } = {}) {
       h('div', { class: 'grid2 mt-l' },
         h('div', { class: 'stack' }, (drawRomOnly(), romBox),
           h('div', { class: 'card' }, h('div', { class: 'row between' }, h('h3', null, 'Randomisation'),
-            isLeader() ? btn('Modifier', editRando, { kind: 'small ghost', iconName: 'edit' }) : null),
+            isLeader() && room.mode !== 'vanilla' ? btn('Modifier', editRando, { kind: 'small ghost', iconName: 'edit' }) : null),
           h('ul', { class: 'muted small', style: { margin: '10px 0 0', paddingLeft: '18px' } }, randoLines(room.rando, gen()).map((l) => h('li', null, l))),
           h('p', { class: 'tiny faint mt-s' }, 'Seed ', h('span', { class: 'mono' }, room.rando?.seed || '—')))),
         h('div', { class: 'card' }, h('h3', null, 'Règles'), h('p', { class: 'tiny faint mt-s' }, isLeader() ? 'Modifiables à tout moment, même en cours de partie.' : 'Fixées par le chef de salle.'),

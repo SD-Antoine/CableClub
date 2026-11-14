@@ -121,7 +121,7 @@ premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'u
 | `map` | nombre | optionnel — carte au moment de la victoire |
 
 Émis quand le drapeau « dresseur battu » du jeu se lève pendant la partie : ni pour ce que trouve la première
-lecture, ni quand plusieurs se lèvent d'un coup (une sauvegarde relue). Consommé dans une partie à titres.
+lecture, ni quand plusieurs se lèvent d'un coup (une sauvegarde relue). Consommé dans une salle du mode Vanilla.
 Origine : Rouge et Bleu pour l'instant ; chaque adaptateur garde sa table drapeau → identifiant, le serveur
 ne voit jamais d'adresse.
 

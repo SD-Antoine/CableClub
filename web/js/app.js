@@ -264,7 +264,7 @@ async function refreshAll() {
 async function boot() {
   document.documentElement.classList.toggle('mobile', mobile);
   await loadCapabilities(); // what each game can do (rules and modes offered), before any screen
-  await loadKnownRoms(); // the official copies, for a partie à titres
+  await loadKnownRoms(); // the official copies, for the mode Vanilla
   await loadModes(); // the official modes and the catalog of rules (the files the server reads too)
   try {
     await refreshState();

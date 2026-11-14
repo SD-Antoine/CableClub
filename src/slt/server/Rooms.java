@@ -395,12 +395,12 @@ public final class Rooms {
         } else {
             r.rando.put("seed", String.valueOf(Json.num(r.rando, "seed", 0)));
         }
-        if (Json.bool(body, "titled", false)) {
-            String refused = TitleRun.refusal(r.customSpec == null, r.rules, r.rando);
-            if (refused != null) {
-                throw new Http.Fail(400, refused);
+        if (r.vanilla()) {
+            // the original game, on a copy the server knows: never randomized, whatever was asked
+            r.rando = Json.map("enabled", false, "seed", r.rando.get("seed"));
+            if (!TitleRun.known(gameId, Json.str(game, "lang"), Json.str(game, "crc"))) {
+                throw new Http.Fail(400, TitleRun.UNKNOWN_COPY);
             }
-            r.titled = true;
         }
         Room.Member m = newMember(user, 1);
         r.members.add(m);
@@ -436,15 +436,9 @@ public final class Rooms {
         Room r = memberRoom(id, user);
         synchronized (r) {
             leaderOnly(r, user);
-            if (r.titled) {
-                // before anything changes: the room stays a partie à titres, whatever is asked
-                Map<String, Object> rules = new LinkedHashMap<>(r.rules);
-                Map<String, Object> asked = Json.obj(body.get("rules"));
-                if (asked != null) {
-                    rules.putAll(asked);
-                }
-                Map<String, Object> rando = Json.obj(body.get("rando"));
-                String refused = TitleRun.refusal(r.customSpec == null, rules, rando == null ? r.rando : rando);
+            if (r.vanilla() && body.get("rando") != null) {
+                // before anything changes: the mode Vanilla stays the original game
+                String refused = TitleRun.randoRefusal(Json.obj(body.get("rando")));
                 if (refused != null) {
                     throw new Http.Fail(409, refused);
                 }
@@ -662,7 +656,7 @@ public final class Rooms {
             if (ready && !"ready".equals(Json.str(m.rom, "status"))) {
                 throw new Http.Fail(409, "Votre ROM n'est pas encore prête.");
             }
-            if (ready && r.titled) {
+            if (ready && r.vanilla()) {
                 String refused = TitleRun.refusal(r, m);
                 if (refused != null) {
                     throw new Http.Fail(409, refused);
@@ -692,7 +686,7 @@ public final class Rooms {
             if (!waiting.isEmpty()) {
                 throw new Http.Fail(409, "En attente de : " + String.join(", ", waiting) + ".");
             }
-            if (r.titled) {
+            if (r.vanilla()) {
                 // a ROM may have been prepared again since its player said they were ready
                 for (Room.Member m : r.members) {
                     String refused = TitleRun.refusal(r, m);

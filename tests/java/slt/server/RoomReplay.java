@@ -158,7 +158,6 @@ public final class RoomReplay {
         }
         Map<String, Object> rando = Json.obj(sc.get("rando"));
         r.rando = rando == null ? new LinkedHashMap<>() : rando;
-        r.titled = Json.bool(sc, "titled", false);
         List<Object> players = Json.arr(sc.get("players"));
         if (players == null || players.isEmpty()) {
             throw new Bad("aucun joueur");

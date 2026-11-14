@@ -35,14 +35,18 @@ export function specOf(x) {
 }
 
 /**
- * The historical mode a mode is closest to, whose tab shows its rooms (as ModeSpec.family on the server): the links
- * first (Soul Link), then the shinies (Shinylocke), then the team of one (Sololocke), else the Nuzlocke.
+ * The mode a mode is closest to, whose tab shows its rooms (as ModeSpec.family on the server): the classic game first
+ * (Vanilla), then the links (Soul Link), then the shinies (Shinylocke), then the team of one (Sololocke), else the Nuzlocke.
  */
 export function familyOf(x) {
   if (x && typeof x === 'object' && !x.schemaVersion && x.family) return x.family; // a room: the server says
   const e = specOf(x).engine || {};
-  return e.links === 'shared' ? 'soullink' : e.encounters === 'shiniesOnly' ? 'shinylocke' : e.team === 'one' ? 'sololocke' : 'nuzlocke';
+  return e.encounters === 'free' ? 'vanilla' : e.links === 'shared' ? 'soullink' : e.encounters === 'shiniesOnly' ? 'shinylocke'
+    : e.team === 'one' ? 'sololocke' : 'nuzlocke';
 }
+
+/** The classic game played together (encounters « free »): no rule, the original game on a recognized copy. */
+export const freePlay = (x) => specOf(x).engine?.encounters === 'free';
 
 /** The official modes shown in a tab (the Nuzlocke and the Nuzlocke Hardcore…). */
 export const modesOfFamily = (family) => officialModes().filter((s) => familyOf(s) === family);
