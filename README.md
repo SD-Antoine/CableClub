@@ -145,6 +145,8 @@ sur PC), les mises à jour (APK confié à l'installateur d'Android).
   signature est lue dans `%USERPROFILE%\.cableclub\android-signing.properties`,
   jamais dans le dépôt).
 - Pas d'hébergement de serveur sur téléphone.
+- Interface : une barre en bas (Salles, Amis, Chat, ROMs, Mon compte). « Mon compte », l'onglet
+  de la photo de profil, mène aux réglages, d'où l'on ouvre son profil.
 
 ## Randomisation
 

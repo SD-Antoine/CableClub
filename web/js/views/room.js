@@ -2,7 +2,7 @@
 // players live, journal, rules) and the summary once the Soul Link is over.
 
 import {
-  h, mount, icon, btn, avatar, chip, modal, act, toast, errorToast, confirmDialog, clock, dateTime, seg, colorFor,
+  h, mount, icon, btn, avatar, chip, modal, act, toast, errorToast, confirmDialog, clock, dateTime, seg, colorFor, scrollTabs,
 } from '../ui.js';
 import { local, srv, pollJob } from '../api.js';
 import { store, on, loadRoom, loadLogs, refreshFriends, me } from '../store.js';
@@ -435,7 +435,7 @@ export async function renderRoom(container, roomId, { history = false } = {}) {
       default: content = zonesTab(); break;
     }
     return h('div', { class: 'mt-l' },
-      h('div', { class: 'tabs' }, list.map(([id, label]) => h('button', { class: ui.tab === id ? 'active' : '', onclick: () => { ui.tab = id; draw(); } }, label))),
+      scrollTabs(h('div', { class: 'tabs' }, list.map(([id, label]) => h('button', { class: ui.tab === id ? 'active' : '', onclick: () => { ui.tab = id; draw(); } }, label)))),
       content);
   }
 

@@ -732,6 +732,13 @@ html.mobile .page { padding: 18px 16px 28px; }
 html.mobile h1 { font-size: 21px; }
 html.mobile .page-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 16px; }
 html.mobile .page-head .row { flex-wrap: wrap; }
+/* the back arrow of a page (settings, profile) always stays beside its title, however long the text under it */
+html.mobile .page-head .row.top { flex-wrap: nowrap; }
+html.mobile .page-head .row.top > div { min-width: 0; }
+html.mobile .page-head .row.top > .btn { flex: none; }
+/* a text and its button side by side on the PC: the text above, the button under it on the phone */
+html.mobile .stack-phone { flex-direction: column; align-items: flex-start; }
+html.mobile .stack-phone > .grow { width: 100%; }
 html.mobile .btn { height: 40px; }
 html.mobile .btn.small { height: 34px; }
 html.mobile .btn.icon-only { width: 40px; }
@@ -742,10 +749,17 @@ html.mobile textarea.input { height: auto; }
 html.mobile .card { padding: 14px 16px; }
 html.mobile .room-head { flex-direction: column; gap: 12px; }
 html.mobile .room-head > .row { flex-wrap: wrap; }
+/* the room's name gets the width it needs, its labels go under it when they do not fit beside */
+html.mobile .room-head h1 { flex-wrap: wrap; gap: 6px 10px; overflow-wrap: anywhere; }
 html.mobile .action-bar { flex-wrap: wrap; gap: 10px; }
 /* the text on its own line, the buttons under it */
 html.mobile .action-bar > .grow { flex-basis: 100%; }
 html.mobile .action-bar > .btn { flex: 1 1 auto; }
+/* kept low: the bar stays over the page while it scrolls */
+html.mobile .action-bar { margin-top: 18px; padding: 10px 12px; gap: 8px; }
+html.mobile .action-bar b { font-size: 14px; }
+/* a message waits above that bar rather than over its buttons */
+html.mobile:has(.main .action-bar) .toasts { bottom: 190px; }
 html.mobile .slot { min-height: 0; }
 html.mobile .slot.empty { padding: 10px 16px; }
 html.mobile .table { font-size: 13px; }
@@ -755,7 +769,13 @@ html.mobile .rule-row:has(> .switch) { flex-wrap: nowrap; align-items: flex-star
 html.mobile .rule-row:has(> .switch) > .grow { flex-basis: auto; }
 html.mobile .rule-row:has(> .switch) > .switch { margin-top: 2px; }
 html.mobile .rule-row .seg { flex-wrap: wrap; }
-html.mobile .keymap { grid-template-columns: 1fr; }
+/* two keys per line: the whole keyboard in half the height */
+html.mobile .keymap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+html.mobile .key-row { padding: 5px 6px 5px 10px; gap: 6px; }
+html.mobile .key-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.mobile .kbd { min-width: 54px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+/* the profile's picture smaller, so its text beside it keeps some width */
+html.mobile .profile-photo .avatar.xl { width: 64px; height: 64px; font-size: 26px; flex: none; }
 html.mobile .toasts { left: 10px; right: 10px; bottom: 74px; }
 html.mobile .toast { min-width: 0; max-width: none; }
 html.mobile .modal-back { padding: 10px; align-items: end; }
@@ -778,6 +798,7 @@ html.mobile ::-webkit-scrollbar { width: 0; height: 0; }
 }
 .tab-item:hover { text-decoration: none; }
 .tab-item .icon { width: 22px; height: 22px; }
+.tab-item > span:not(.count):not(.avatar) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab-item .avatar.s { width: 22px; height: 22px; font-size: 11px; }
 .tab-item .avatar .presence { display: none; }
 .tab-item.active { color: var(--accent); }
@@ -809,13 +830,22 @@ html.mobile .mode-head { gap: 12px; margin-bottom: 12px; }
 html.mobile .mode-head img { width: 40px; height: 40px; }
 html.mobile .mode-head p { font-size: 13px; }
 /* many tabs (a room) scroll sideways rather than overflow */
-html.mobile .tabs { overflow-x: auto; scrollbar-width: none; }
-html.mobile .tabs button { padding: 10px 8px; flex: 1 0 auto; white-space: nowrap; }
+html.mobile .tabs { overflow-x: auto; scrollbar-width: none; gap: 2px; }
+html.mobile .tabs button { padding: 10px 6px; flex: 1 0 auto; white-space: nowrap; }
+/* an edge fades where more tabs are hidden (scrollTabs in ui.js) */
+html.mobile .tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+html.mobile .tabs.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+html.mobile .tabs.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
 
-/* « Moi »: the profile and the settings */
+/* « Mon compte »: the settings, and the profile from them */
 .me-card { display: flex; align-items: center; gap: 14px; color: var(--text); }
 .me-card:hover { text-decoration: none; }
-.me-card b { display: block; font-size: 16px; }
+.me-card > .grow { min-width: 0; }
+.me-card b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-card > .small { flex: none; }
 .list-card { padding: 2px 16px; }
 .list-link { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--text); }
 .list-link:last-child { border-bottom: 0; }

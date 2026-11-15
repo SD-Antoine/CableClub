@@ -1,5 +1,5 @@
-// « Moi » on the phone: what the PC keeps in its side rail (the profile, the settings, the new version), as one
-// page reached from the bottom bar.
+// « Mon compte » on the phone: what the PC keeps in its side rail (the settings, the profile, the new version), as
+// one page reached from the bottom bar.
 
 import { h, mount, avatar, icon, btn } from '../ui.js';
 import { store, on, me } from '../store.js';
@@ -16,8 +16,10 @@ export function renderMe(container) {
     const upd = store.state?.update;
     const entries = SETTINGS_MENU.flatMap((m) => m.children || [m]);
     mount(page,
+      h('div', { class: 'page-head' }, h('h1', null, 'Mon compte')),
+      // one target: the picture leads to « Mon profil » as the rest of the card does
       h('a', { class: 'card click me-card', href: '#/profil' },
-        avatar(u.name, 1, { size: 'l', id: u.avatar ? u.id : null, pic: u.avatar || 0 }),
+        avatar(u.name, 1, { size: 'l', id: u.avatar ? u.id : null, pic: u.avatar || 0, opens: false }),
         h('div', { class: 'grow' }, h('b', null, u.name || '—'),
           h('div', { class: 'small muted' }, h('span', { class: ['status-dot', link.connected && 'on'] }), ' ',
             link.connected ? 'Connecté' : 'Hors ligne', ` · @${u.username || '?'}`)),

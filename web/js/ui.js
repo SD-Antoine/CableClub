@@ -130,6 +130,26 @@ export function seg(options, value, onChange, { disabled = false } = {}) {
     h('button', { type: 'button', class: v === value ? 'active' : '', disabled, onclick: () => onChange(v) }, label)));
 }
 
+/**
+ * A row of tabs that may be wider than the screen (the phone): it scrolls sideways, the chosen tab is brought into
+ * view (the row is drawn again at each change) and an edge fades where more tabs are hidden.
+ */
+export function scrollTabs(el) {
+  const edges = () => {
+    el.classList.toggle('more-left', el.scrollLeft > 2);
+    el.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+  el.addEventListener('scroll', edges, { passive: true });
+  requestAnimationFrame(() => {
+    const active = el.querySelector('.active');
+    if (active && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft += active.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - active.offsetWidth) / 2;
+    }
+    edges();
+  });
+  return el;
+}
+
 export function field(label, control, hint) {
   return h('label', { class: 'field' }, h('span', null, label), control, hint ? h('small', null, hint) : null);
 }
@@ -151,11 +171,12 @@ export function setProfileOpener(fn) { profileOpener = fn; }
 
 /**
  * A player's round picture: their profile picture when they have one ({@code id} + {@code pic}, its version),
- * else the first letter of their name on their colour. With an id, a click shows their profile.
+ * else the first letter of their name on their colour. With an id, a click shows their profile, unless
+ * {@code opens} is false (a picture inside a link: the whole link is then one target).
  */
-export function avatar(name, slot, { size = '', online = null, id = null, pic = 0 } = {}) {
+export function avatar(name, slot, { size = '', online = null, id = null, pic = 0, opens = true } = {}) {
   const letter = (name || '?').trim().charAt(0).toUpperCase() || '?';
-  const open = id && profileOpener ? (e) => { e.preventDefault(); e.stopPropagation(); profileOpener(id); } : null;
+  const open = opens && id && profileOpener ?(e) => { e.preventDefault(); e.stopPropagation(); profileOpener(id); } : null;
   return h('span', { class: ['avatar', size, open && 'click'], style: { background: colorFor(slot) }, title: name, onclick: open },
     pic && id ? h('img', { src: `/api/avatar/${encodeURIComponent(id)}?v=${pic}`, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : null,
     pic && id ? null : letter,
