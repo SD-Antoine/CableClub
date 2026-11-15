@@ -44,7 +44,7 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 59, "les titres des générations 1 à 4 sont au catalogue");
+        check(all.size() >= 72, "les titres des générations 1 à 5 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
         Map<Object, Integer> leagues = new java.util.HashMap<>();
@@ -143,6 +143,17 @@ public final class TitlesTest {
                 && ids(Titles.won("crystal", Set.of("g2.gym5"), 1 << 4, 0x1F)).equals(Set.of("g2.gym5"))
                 && ids(Titles.won("soulsilver", Set.of("g2.gym6"), 1 << 4, 0x1F)).equals(Set.of("g2.gym6")), "le badge d'un titre à sa place dans le remake");
         check(Titles.won("soulsilver", Set.of("g4.gym1"), 1, 1).isEmpty(), "pas de titre de Sinnoh à Johto");
+
+        // generation 5: Black 2 and White 2 (the leader of the dragons there with the 7th badge)
+        check(ids(Titles.won("black2", Set.of("g5.gym1b"), 1, 1)).equals(Set.of("g5.gym1b"))
+                && ids(Titles.won("white2", Set.of("g5.gym8a"), 1 << 6, 0x7F)).equals(Set.of("g5.gym8a"))
+                && Titles.won("white2", Set.of("g5.gym8a"), 1 << 7, 0xFF).isEmpty(), "les champions d'Unys, par badge");
+        Set<String> unova = new HashSet<>(Set.of("g5.elite1", "g5.elite2", "g5.elite3", "g5.elite4", "champion"));
+        check(ids(Titles.won("black2", unova, 0, 0xFF)).equals(Set.of("g5.elite", "g5.champion2")), "la Ligue d'Unys, deux ans plus tard");
+        check(ids(Titles.won("white2", Set.of("g5.plasma3", "g5.plasma5"), 0, 0)).equals(Set.of("g5.boss3", "g5.boss5")), "le chef, le savant et le sage");
+        check("base".equals(Titles.variant(Titles.byId("g5.gym3"), "black2")), "une suite, pas un remake : pas de v2");
+        check(Titles.won("black2", Set.of("g4.gym1", "g2.gym1"), 1, 1).isEmpty()
+                && Titles.won("platinum", Set.of("g5.gym1b"), 1, 1).isEmpty(), "ni Sinnoh ni Johto à Unys, ni l'inverse");
     }
 
     private static Set<String> ids(List<Map<String, Object>> titles) {
