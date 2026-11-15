@@ -2,8 +2,10 @@ package slt.player.track;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Generation 3 (Game Boy Advance): Ruby, Sapphire, Emerald, FireRed, LeafGreen.
@@ -15,7 +17,7 @@ import java.util.Map;
  *   The first 80 bytes are the PC form of the Pokémon; the nickname is outside the checksum.
  * The party and the enemy party are two arrays of 6 next to each other (enemy first in FireRed/LeafGreen).
  * Save blocks: SaveBlock2 = player name, trainer ID, encryption key (Emerald 0xAC, FireRed/LeafGreen 0xF20);
- *   SaveBlock1 = location, money, bag pockets, flags (badges, game clear);
+ *   SaveBlock1 = location, money, bag pockets, flags (badges, game clear, from 0x500 one per trainer beaten);
  *   Emerald/FireRed/LeafGreen move them in memory and keep pointers in IWRAM
  *   (SaveBlock1, SaveBlock2, PC storage); Ruby/Sapphire use fixed addresses.
  * gMain (IWRAM): callbacks at 0x00-0x18, frame counter at 0x24, "in battle" = bit 1 of 0x439
@@ -47,6 +49,51 @@ public final class Gen3Reader implements GameReader {
 
     /** gMain of the known versions (English, French), tried before any other candidate. */
     private static final java.util.Set<Long> KNOWN_MAIN = java.util.Set.of(0x03001770L, 0x030022C0L, 0x030030F0L, 0x03003040L);
+
+    /** The first flag of the trainers: flag 0x500 + trainer id goes up once that trainer is beaten (the three families). */
+    private static int trainer(int id) {
+        return 0x500 + id;
+    }
+
+    /**
+     * Ruby and Sapphire: flag of the major fights -> neutral id (docs/events.md). The gym leaders in the order of their
+     * badges, the executives of the two organisations (the boss first; each fight of a character gives the same id, its
+     * first one counts): the flags of these trainers. The Elite Four: the game's own flags, dropped again when the whole
+     * team is lost there (those of the trainers stay up). The Champion is the game clear flag (event « champion »).
+     */
+    private static final Map<Integer, String> RS_FIGHTS = Map.ofEntries(
+            Map.entry(trainer(265), "g3.gym1"), Map.entry(trainer(266), "g3.gym2"), Map.entry(trainer(267), "g3.gym3"),
+            Map.entry(trainer(268), "g3.gym4"), Map.entry(trainer(269), "g3.gym5"), Map.entry(trainer(270), "g3.gym6"),
+            Map.entry(trainer(271), "g3.gym7"), Map.entry(trainer(272), "g3.gym8"),
+            Map.entry(0x4DD, "g3.elite1"), Map.entry(0x4DE, "g3.elite2"), Map.entry(0x4DF, "g3.elite3"), Map.entry(0x4E0, "g3.elite4"),
+            Map.entry(trainer(566), "g3.magma1"), Map.entry(trainer(601), "g3.magma1"), Map.entry(trainer(602), "g3.magma1"),
+            Map.entry(trainer(596), "g3.magma2"), Map.entry(trainer(597), "g3.magma2"),
+            Map.entry(trainer(599), "g3.magma3"), Map.entry(trainer(600), "g3.magma3"),
+            Map.entry(trainer(1), "g3.aqua1"), Map.entry(trainer(34), "g3.aqua1"), Map.entry(trainer(35), "g3.aqua1"),
+            Map.entry(trainer(30), "g3.aqua2"), Map.entry(trainer(31), "g3.aqua2"),
+            Map.entry(trainer(32), "g3.aqua3"), Map.entry(trainer(33), "g3.aqua3"));
+
+    /** Emerald: the same, its own ids and flags (its 8th gym leader is another character, the same flag). */
+    private static final Map<Integer, String> E_FIGHTS = Map.ofEntries(
+            Map.entry(trainer(265), "g3.gym1"), Map.entry(trainer(266), "g3.gym2"), Map.entry(trainer(267), "g3.gym3"),
+            Map.entry(trainer(268), "g3.gym4"), Map.entry(trainer(269), "g3.gym5"), Map.entry(trainer(270), "g3.gym6"),
+            Map.entry(trainer(271), "g3.gym7"), Map.entry(trainer(272), "g3.gym8"),
+            Map.entry(0x4FB, "g3.elite1"), Map.entry(0x4FC, "g3.elite2"), Map.entry(0x4FD, "g3.elite3"), Map.entry(0x4FE, "g3.elite4"),
+            Map.entry(trainer(601), "g3.magma1"), Map.entry(trainer(602), "g3.magma1"), Map.entry(trainer(734), "g3.magma1"),
+            Map.entry(trainer(514), "g3.magma2"), Map.entry(trainer(597), "g3.magma2"), Map.entry(trainer(732), "g3.magma2"),
+            Map.entry(trainer(34), "g3.aqua1"), Map.entry(trainer(30), "g3.aqua2"),
+            Map.entry(trainer(32), "g3.aqua3"), Map.entry(trainer(33), "g3.aqua3"));
+
+    /**
+     * FireRed and LeafGreen, the remakes of generation 1: the ids of generation 1 (their titles are its v2). The gym
+     * leaders in the order of their badges and the boss at the headquarters of the company (flags of these trainers),
+     * the Elite Four (the game's own flags, as in Hoenn).
+     */
+    private static final Map<Integer, String> FRLG_FIGHTS = Map.ofEntries(
+            Map.entry(trainer(414), "g1.gym1"), Map.entry(trainer(415), "g1.gym2"), Map.entry(trainer(416), "g1.gym3"),
+            Map.entry(trainer(417), "g1.gym4"), Map.entry(trainer(418), "g1.gym5"), Map.entry(trainer(420), "g1.gym6"),
+            Map.entry(trainer(419), "g1.gym7"), Map.entry(trainer(350), "g1.gym8"), Map.entry(trainer(349), "g1.boss1"),
+            Map.entry(0x4B8, "g1.elite1"), Map.entry(0x4B9, "g1.elite2"), Map.entry(0x4BA, "g1.elite3"), Map.entry(0x4BB, "g1.elite4"));
 
     /** A bag pocket: offset in SaveBlock1, number of slots. */
     private record Pocket(int offset, int slots) {
@@ -387,6 +434,7 @@ public final class Gen3Reader implements GameReader {
         int cleared = -1;
         long money = -1;
         Map<Integer, Integer> bag = null;
+        Set<String> milestones = null;
         if (sb2 >= 0) {
             trainerId = u32(ew.data, (int) (sb2 - EWRAM) + 0xA);
             ot = (int) (trainerId & 0xFFFF);
@@ -402,6 +450,12 @@ public final class Gen3Reader implements GameReader {
             }
             badges = Integer.bitCount(badgeMask);
             cleared = flag(ew.data, s1, gameClearFlag) ? 1 : 0;
+            milestones = new HashSet<>();
+            for (Map.Entry<Integer, String> e : (kind == Kind.RS ? RS_FIGHTS : kind == Kind.E ? E_FIGHTS : FRLG_FIGHTS).entrySet()) {
+                if (flag(ew.data, s1, e.getKey())) {
+                    milestones.add(e.getValue());
+                }
+            }
             long key = encryptionKey(ew);
             if (key >= 0) {
                 money = u32(ew.data, s1 + moneyOffset) ^ key;
@@ -444,7 +498,7 @@ public final class Gen3Reader implements GameReader {
                 battle = e != null && e.otId() != playerOt ? 2 : 1;
             }
         }
-        return new Snapshot(mons, badges, map, ot, wild, battle, ballsFlag, bag, money, cleared, enemy, badgeMask);
+        return new Snapshot(mons, badges, map, ot, wild, battle, ballsFlag, bag, money, cleared, enemy, badgeMask, milestones);
     }
 
     /**

@@ -1,0 +1,118 @@
+# Vanilla, 3e génération : Émeraude (son 8e champion et son Maître), les deux organisations, le Conseil 4 après une défaite
+mode vanilla, Pokémon Émeraude, génération 3, joueurs alice (chef)
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 1 joueur(s) sur Pokémon Émeraude.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, badges — nouvelle partie
+
+3. alice : milestone, badges — le 1er champion et son badge : son titre
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Leçon de roc »  {"title":"g3.gym1"}
+  avis [alice] info : Nouveau titre : « Leçon de roc ».
+
+4. alice : milestone, milestone, milestone — la lieutenante puis le chef d'une organisation, le lieutenant de l'autre
+  journal title [alice] : Alice obtient le titre « Refroidi »  {"title":"g3.boss3"}
+  journal title [alice] : Alice obtient le titre « Terre brûlée »  {"title":"g3.boss1"}
+  journal title [alice] : Alice obtient le titre « Gros bras à l'eau »  {"title":"g3.boss5"}
+  avis [alice] info : Nouveau titre : « Refroidi ».
+  avis [alice] info : Nouveau titre : « Terre brûlée ».
+  avis [alice] info : Nouveau titre : « Gros bras à l'eau ».
+
+5. alice : badges — les badges suivants relus d'un coup : pas de titre
+  journal badge [alice] : Alice obtient son 7e badge  {"count":7}
+
+6. alice : milestone, badges — le 8e champion d'Émeraude : son propre titre
+  journal badge [alice] : Alice obtient son 8e badge  {"count":8}
+  journal title [alice] : Alice obtient le titre « Le maître du maître »  {"title":"g3.gym8b"}
+  avis [alice] info : Nouveau titre : « Le maître du maître ».
+
+7. alice : milestone, milestone, whiteout — deux membres du Conseil 4, puis l'équipe K.O. : à recommencer
+  journal whiteout [alice] : L'équipe de Alice est entièrement K.O.
+
+8. alice : milestone, milestone, milestone, milestone, champion — les quatre d'une traite, puis le Maître d'Émeraude
+  journal title [alice] : Alice obtient le titre « Quatuor dompté »  {"title":"g3.elite"}
+  journal champion [alice] : 🏆 Alice bat le Maître de la Ligue !
+  journal title [alice] : Alice obtient le titre « Un Maître peut en cacher un autre »  {"title":"g3.champion2"}
+  avis [alice] info : Nouveau titre : « Quatuor dompté ».
+  avis [alice] info : Nouveau titre : « Un Maître peut en cacher un autre ».
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, 3e génération : Émeraude (son 8e champion et son Maître), les deux organisations, le Conseil 4 après une défaite",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"emerald","name":"Pokémon Émeraude","gen":3},
+    "maxPlayers": 1,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "champion",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 8,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 255
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": [
+          "champion",
+          "g3.aqua2",
+          "g3.elite1",
+          "g3.elite2",
+          "g3.elite3",
+          "g3.elite4",
+          "g3.gym1",
+          "g3.gym8",
+          "g3.magma1",
+          "g3.magma2"
+        ],
+        "liveBadges": 129,
+        "titles": ["g3.boss1","g3.boss3","g3.boss5","g3.champion2","g3.elite","g3.gym1","g3.gym8b"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":252,"level":5}],"at":0}

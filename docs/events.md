@@ -122,8 +122,8 @@ premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'u
 
 Émis quand le drapeau « dresseur battu » du jeu se lève pendant la partie : ni pour ce que trouve la première
 lecture, ni quand plusieurs se lèvent d'un coup (une sauvegarde relue). Consommé dans une salle du mode Vanilla.
-Origine : Rouge, Bleu, Or, Argent et Cristal pour l'instant ; chaque adaptateur garde sa table drapeau → identifiant, le serveur
-ne voit jamais d'adresse.
+Origine : Rouge, Bleu, Or, Argent, Cristal et la 3e génération pour l'instant (Rouge Feu et Vert Feuille émettent les identifiants
+de la 1re génération, `g1.*`) ; chaque adaptateur garde sa table drapeau → identifiant, le serveur ne voit jamais d'adresse.
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).

@@ -29,9 +29,11 @@ public final class TitlesTest {
             catalogue();
             accounts(dir);
             rooms(dir);
+            remake(dir);
         } finally {
             Room.checks = List.of();
             Room.titleGrant = (userId, titleId, gameId, roomId) -> true;
+            Room.titleHeld = (userId, titleId) -> true;
             try (Stream<Path> files = Files.walk(dir)) {
                 files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             }
@@ -42,13 +44,14 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 27, "les titres des générations 1 et 2 sont au catalogue");
+        check(all.size() >= 45, "les titres des générations 1 à 3 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
-        Map<Long, Integer> leagues = new java.util.HashMap<>();
+        Map<Object, Integer> leagues = new java.util.HashMap<>();
+        Set<Object> games = new HashSet<>();
         for (Map<String, Object> t : all) {
             String id = String.valueOf(t.get("id"));
-            check(id.matches("g[1-5]\\.[a-z]+[0-9]*"), id + " : identifiant neutre");
+            check(id.matches("g[1-5]\\.[a-z]+[0-9]*[a-z]?"), id + " : identifiant neutre");
             check(ids.add(id), id + " : en double");
             check(names.add(String.valueOf(t.get("name"))), id + " : nom en double");
             check(KINDS.contains(Json.str(t, "kind")), id + " : sorte inconnue");
@@ -58,11 +61,19 @@ public final class TitlesTest {
             List<Object> any = Json.arr(t.get("anyOf"));
             check((needs != null && !needs.isEmpty()) != (any != null && !any.isEmpty()), id + " : des combats, « needs » ou « anyOf », pas les deux");
             check(!t.containsKey("proof"), id + " : ce qui prouve un titre n'est pas dans le dépôt public");
+            games.addAll(Json.arr(t.get("games")));
             if (Json.bool(t, "league", false)) {
-                leagues.merge(Json.num(t, "gen", 0), 1, Integer::sum);
+                for (Object g : Json.arr(t.get("games"))) {
+                    leagues.merge(g, 1, Integer::sum);
+                }
+            }
+            if (t.get("v2") != null) {
+                check(java.util.Collections.disjoint(Json.arr(t.get("v2")), Json.arr(t.get("games"))), id + " : un remake n'est pas un jeu du titre");
             }
         }
-        check(leagues.equals(Map.of(1L, 1, 2L, 1)), "un titre de Ligue par génération (1 et 2 pour l'instant)");
+        for (Object g : games) {
+            check(leagues.getOrDefault(g, 0) == 1, g + " : un titre de Ligue par jeu (celui de sa génération, le Maître peut changer)");
+        }
         check(Titles.newBadge(0, 1) == 1 && Titles.newBadge(0x7F, 0xFF) == 0x80, "un badge gagné");
         check(Titles.newBadge(1, 1) == 0 && Titles.newBadge(1, 0) == 0, "aucun badge gagné, ou un badge perdu");
         check(Titles.newBadge(0, 3) == 0, "deux badges d'un coup : pas des combats");
@@ -73,7 +84,7 @@ public final class TitlesTest {
         check(ids(Titles.won("yellow", Set.of("g1.gym1"), 1, 1)).equals(Set.of("g1.gym1")), "même titre dans un autre jeu de la génération");
         check(Titles.won("red", Set.of("g1.gym1"), 0, 1).isEmpty(), "le combat sans le badge vu : rien");
         check(Titles.won("red", Set.of(), 1, 1).isEmpty(), "le badge sans le combat vu : rien");
-        check(Titles.won("emerald", Set.of("g1.gym1"), 1, 1).isEmpty(), "un jeu sans titres pour l'instant");
+        check(Titles.won("emerald", Set.of("g1.gym1"), 1, 1).isEmpty(), "pas de titre de la 1re génération en Hoenn");
         check(ids(Titles.won("red", Set.of("g1.boss1"), 0, 0)).equals(Set.of("g1.boss1")), "boss");
         Set<String> four = Set.of("g1.elite1", "g1.elite2", "g1.elite3", "g1.elite4");
         check(Titles.won("red", Set.of("g1.elite1", "g1.elite2", "g1.elite3"), 0, 0xFF).isEmpty(), "trois membres du Conseil 4 : rien");
@@ -100,6 +111,22 @@ public final class TitlesTest {
         check(Titles.knownFight("g2.rocket6") && Titles.knownFight("g2.red"), "les combats de « anyOf » et de l'après-Ligue sont connus");
         check(ids(Titles.won("crystal", Set.of("g2.red"), 0, 0xFFFF)).equals(Set.of("g2.postgame1")), "Red");
         check(Titles.won("red", Set.of("g2.red", "g2.rocket1"), 0, 0).isEmpty(), "pas de titre de la 2e génération dans un jeu de la 1re");
+
+        // generation 3: Hoenn (the 8th gym leader and the Champion change in Emerald), then the remakes of generation 1
+        check(ids(Titles.won("ruby", Set.of("g3.gym1"), 1, 1)).equals(Set.of("g3.gym1"))
+                && ids(Titles.won("emerald", Set.of("g3.gym1"), 1, 1)).equals(Set.of("g3.gym1")), "le 1er champion de Hoenn");
+        check(ids(Titles.won("sapphire", Set.of("g3.gym8"), 1 << 7, 0xFF)).equals(Set.of("g3.gym8"))
+                && ids(Titles.won("emerald", Set.of("g3.gym8"), 1 << 7, 0xFF)).equals(Set.of("g3.gym8b")), "le 8e champion : un autre en Émeraude");
+        Set<String> hoenn = new HashSet<>(Set.of("g3.elite1", "g3.elite2", "g3.elite3", "g3.elite4", "champion"));
+        check(ids(Titles.won("ruby", hoenn, 0, 0xFF)).equals(Set.of("g3.elite", "g3.champion"))
+                && ids(Titles.won("emerald", hoenn, 0, 0xFF)).equals(Set.of("g3.elite", "g3.champion2")), "le Maître : un autre en Émeraude");
+        check(ids(Titles.won("emerald", Set.of("g3.magma1", "g3.aqua3"), 0, 0)).equals(Set.of("g3.boss1", "g3.boss6")), "les chefs et lieutenants des deux organisations");
+        check(Titles.won("emerald", Set.of("g2.gym1", "g1.gym1"), 1, 1).isEmpty(), "ni Johto ni Kanto en Hoenn");
+        check(ids(Titles.won("firered", Set.of("g1.gym6"), 1 << 5, 1 << 5)).equals(Set.of("g1.gym6"))
+                && ids(Titles.won("leafgreen", Set.of("g1.boss1"), 0, 0)).equals(Set.of("g1.boss1")), "Rouge Feu et Vert Feuille : les titres de Kanto");
+        check("v2".equals(Titles.variant(Titles.byId("g1.gym1"), "firered")) && "base".equals(Titles.variant(Titles.byId("g1.gym1"), "red"))
+                && "base".equals(Titles.variant(Titles.byId("g3.gym1"), "emerald")), "en v2 dans un remake seulement");
+        check(Titles.won("firered", Set.of("g3.gym1", "g2.kanto1"), 1, 1).isEmpty(), "pas de titre de Hoenn ni de Johto à Kanto");
     }
 
     private static Set<String> ids(List<Map<String, Object>> titles) {
@@ -131,6 +158,22 @@ public final class TitlesTest {
         } catch (Http.Fail e) {
             check(e.getMessage() != null, "refus expliqué");
         }
+
+        // a v2: once each, kept before the title itself, shown with it
+        check(titles.grant("u3", "g1.gym2", "firered", "salle"), "la v2 gagnée avant le titre : gardée");
+        check(!titles.grant("u3", "g1.gym2", "leafgreen", "autre"), "la v2 ne s'obtient qu'une fois");
+        check(titles.of("u3").isEmpty() && !titles.owns("u3", "g1.gym2") && titles.owns("u3", "g1.gym2", "v2"), "pas encore montrée");
+        try {
+            titles.checkFeatured("u3", "g1.gym2");
+            check(false, "une v2 sans son titre ne se met pas en avant");
+        } catch (Http.Fail e) {
+            check(true, "refus");
+        }
+        check(titles.grant("u3", "g1.gym2", "red", "plus-tard"), "puis le titre lui-même");
+        List<Object> both = new Titles(dir).of("u3");
+        check(both.size() == 2 && both.stream().anyMatch(o -> "v2".equals(Json.obj(o).get("variant")))
+                && both.stream().anyMatch(o -> "base".equals(Json.obj(o).get("variant"))), "les deux montrés, la v2 avec sa mention");
+        check(!titles.grant("u3", "g1.gym2", "blue", "encore"), "le titre une seule fois");
 
         titles.forget("u1");
         check(titles.of("u1").isEmpty() && !new Titles(dir).owns("u1", "g1.gym1"), "compte supprimé : titres effacés");
@@ -184,6 +227,25 @@ public final class TitlesTest {
 
     private static boolean titleLogged(Room.Out out) {
         return out.logs.stream().anyMatch(l -> "title".equals(l.get("type")));
+    }
+
+    /** A remake: its fights give the titles of generation 1 as their v2, which wait for the titles themselves. */
+    private static void remake(Path dir) throws IOException {
+        Titles titles = new Titles(Files.createDirectories(dir.resolve("remake")));
+        Room.titleGrant = titles::grant;
+        Room.titleHeld = titles::owns;
+        Room r = room(true);
+        r.game = Json.map("gameId", "firered", "name", "Pokémon Rouge Feu", "gen", 3L);
+        send(r, team(5));
+        send(r, badges(0, 0));
+        Room.Out out = send(r, fight("g1.boss1"));
+        check(titleLogged(out) && titles.owns("joueur", "g1.boss1", "v2") && !titles.owns("joueur", "g1.boss1"), "Rouge Feu : la v2 du titre");
+        check(out.notices.get("joueur").stream().anyMatch(n -> String.valueOf(n.get("text")).contains("jeu d'origine")), "qui attend le titre du jeu d'origine : le joueur le sait");
+        titles.grant("joueur", "g1.gym1", "red", "avant");
+        send(r, badges(1, 1));
+        Room.Out next = send(r, fight("g1.gym1"));
+        check(titleLogged(next) && titles.owns("joueur", "g1.gym1", "v2"), "le titre déjà gagné dans le jeu d'origine : sa v2");
+        check(next.notices.values().stream().flatMap(List::stream).noneMatch(n -> String.valueOf(n.get("text")).contains("jeu d'origine")), "sans message d'attente");
     }
 
     private static void rooms(Path dir) throws IOException {

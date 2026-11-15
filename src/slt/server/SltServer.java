@@ -58,6 +58,7 @@ public final class SltServer {
         this.reviews = new RunReviews(dataDir);
         this.titles = new Titles(dataDir);
         Room.titleGrant = titles::grant;
+        Room.titleHeld = titles::owns;
         // the checks of the runs: none on a server published with Cable Club, the official server adds its own jar
         Room.checks = RunCheck.load();
         if (!Room.checks.isEmpty()) {

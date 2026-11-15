@@ -491,6 +491,8 @@ public final class Room {
     }
 
     static volatile TitleGrant titleGrant = (userId, titleId, gameId, roomId) -> true;
+    /** Whether an account holds a title itself, which its v2 waits for. Set by the server ({@link Titles#owns}). */
+    static volatile java.util.function.BiPredicate<String, String> titleHeld = (userId, titleId) -> true;
     Map<String, Object> unreadMode;   // an imported mode this version cannot read (the room follows its family)
     /** "public": listed in the public rooms, anybody may join while it is a lobby; "private": invitation or code. */
     String visibility = "private";
@@ -714,9 +716,12 @@ public final class Room {
         for (Map<String, Object> title : Titles.won(gameId, m.fights, m.liveBadges, m.stats.badgeMask)) {
             String titleId = Json.str(title, "id");
             if (m.titles.add(titleId) && titleGrant.grant(m.userId, titleId, gameId, id)) {
-                String name = Json.str(title, "name");
-                out.log(m, "title", m.name + " obtient le titre « " + name + " »", Json.map("title", titleId));
-                out.notice(m, "info", "Nouveau titre : « " + name + " ».");
+                boolean v2 = "v2".equals(Titles.variant(title, gameId));
+                String name = "« " + Json.str(title, "name") + " »" + (v2 ? " (v2)" : "");
+                out.log(m, "title", m.name + " obtient le titre " + name, v2 ? Json.map("title", titleId, "variant", "v2")
+                        : Json.map("title", titleId));
+                out.notice(m, "info", "Nouveau titre : " + name + "." + (v2 && !titleHeld.test(m.userId, titleId)
+                        ? " Il s'affichera sur le profil avec le même titre gagné dans le jeu d'origine." : ""));
             }
         }
     }

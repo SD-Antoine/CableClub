@@ -16,7 +16,8 @@ import java.util.Set;
 
 /**
  * The titles of the players: the catalogue (web/js/data/titles.json, the same file the interface reads) and what each
- * account earned, once each, kept in titres.json. {@link Room} says when a title is won, this class only keeps it.
+ * account earned, once each, kept in titres.json. {@link Room} says when a title is won, this class only keeps it. A title
+ * won again in a remake is its v2 (variant "v2"): kept as soon as it is won, shown once the account holds the title itself.
  */
 final class Titles {
 
@@ -105,20 +106,27 @@ final class Titles {
         return false;
     }
 
+    /** The variant a title is won as in this game: "v2" in a remake of its games, "base" otherwise. */
+    static String variant(Map<String, Object> title, String gameId) {
+        List<Object> v2 = title == null ? null : Json.arr(title.get("v2"));
+        return v2 != null && v2.contains(gameId) ? "v2" : "base";
+    }
+
     /**
-     * The titles of this game this run has won: its fights (all those of « needs », one of those of « anyOf »: a
+     * The titles of this game (or of a remake of it) this run has won: its fights (all those of « needs », one of those of « anyOf »: a
      * character fought twice), the badges seen being won, the badges it holds.
      */
     static List<Map<String, Object>> won(String gameId, Set<String> fights, long liveBadges, long badgeMask) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> t : catalogue()) {
             List<Object> games = Json.arr(t.get("games"));
+            List<Object> v2 = Json.arr(t.get("v2"));
             List<Object> needs = Json.arr(t.get("needs"));
             List<Object> any = Json.arr(t.get("anyOf"));
             boolean fought = (needs != null && !needs.isEmpty() && fights.containsAll(needs))
                     || (needs == null && any != null && any.stream().anyMatch(fights::contains));
             long badge = Json.num(t, "badge", -1);
-            if (games != null && games.contains(gameId) && fought
+            if (((games != null && games.contains(gameId)) || (v2 != null && v2.contains(gameId))) && fought
                     && (badge < 0 || (liveBadges & (1L << badge)) != 0)
                     && Long.bitCount(Math.max(badgeMask, 0)) >= Json.num(t, "minBadges", 0)) {
                 out.add(t);
@@ -129,33 +137,42 @@ final class Titles {
 
     // --------------------------------------------------------------- the accounts
 
-    /** The account earns this title: false when it already has it (a title is earned once). */
+    /**
+     * The account earns this title, as its variant in this game (its v2 in a remake): false when it already has it (a
+     * title is earned once, its v2 once too). A v2 won before the title itself is kept, and shown once that one is won.
+     */
     synchronized boolean grant(String userId, String titleId, String gameId, String roomId) {
-        if (owns(userId, titleId)) {
+        String variant = variant(byId(titleId), gameId);
+        if (owns(userId, titleId, variant)) {
             return false;
         }
-        byUser.computeIfAbsent(userId, k -> new ArrayList<>()).add(Json.map("id", titleId, "variant", "base", "game", gameId,
+        byUser.computeIfAbsent(userId, k -> new ArrayList<>()).add(Json.map("id", titleId, "variant", variant, "game", gameId,
                 "room", roomId, "at", System.currentTimeMillis()));
         save();
-        Log.info("Serveur : titre " + titleId + " pour " + userId + " (salle " + roomId + ")");
+        Log.info("Serveur : titre " + titleId + ("v2".equals(variant) ? " (v2)" : "") + " pour " + userId + " (salle " + roomId + ")");
         return true;
     }
 
+    /** Whether the account holds this title itself (won in one of its games, not in a remake). */
     synchronized boolean owns(String userId, String titleId) {
+        return owns(userId, titleId, "base");
+    }
+
+    synchronized boolean owns(String userId, String titleId, String variant) {
         for (Map<String, Object> e : byUser.getOrDefault(userId, List.of())) {
-            if (titleId.equals(Json.str(e, "id"))) {
+            if (titleId.equals(Json.str(e, "id")) && variant.equals(e.get("variant") == null ? "base" : Json.str(e, "variant"))) {
                 return true;
             }
         }
         return false;
     }
 
-    /** The titles of an account, as anybody may see them: with their words, without the room. */
+    /** The titles of an account, as anybody may see them: with their words, without the room; a v2 once the title is held. */
     synchronized List<Object> of(String userId) {
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> e : byUser.getOrDefault(userId, List.of())) {
             Map<String, Object> t = byId(Json.str(e, "id"));
-            if (t != null) {
+            if (t != null && (!"v2".equals(e.get("variant")) || owns(userId, Json.str(e, "id")))) {
                 out.add(Json.map("id", t.get("id"), "kind", t.get("kind"), "gen", t.get("gen"), "name", t.get("name"),
                         "text", t.get("text"), "variant", e.get("variant"), "game", e.get("game"), "at", e.get("at")));
             }

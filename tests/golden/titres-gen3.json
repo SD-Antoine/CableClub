@@ -1,0 +1,36 @@
+{
+  "title": "Vanilla, 3e génération : Émeraude (son 8e champion et son Maître), les deux organisations, le Conseil 4 après une défaite",
+  "mode": "vanilla",
+  "game": {"id": "emerald", "name": "Pokémon Émeraude", "gen": 3},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"252": 252}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 252, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le 1er champion et son badge : son titre", "events": [
+      {"type": "milestone", "id": "g3.gym1", "map": 2819},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "la lieutenante puis le chef d'une organisation, le lieutenant de l'autre", "events": [
+      {"type": "milestone", "id": "g3.magma2"},
+      {"type": "milestone", "id": "g3.magma1"},
+      {"type": "milestone", "id": "g3.aqua2"}]},
+    {"by": "alice", "note": "les badges suivants relus d'un coup : pas de titre", "events": [
+      {"type": "badges", "count": 7, "mask": 127}]},
+    {"by": "alice", "note": "le 8e champion d'Émeraude : son propre titre", "events": [
+      {"type": "milestone", "id": "g3.gym8"},
+      {"type": "badges", "count": 8, "mask": 255}]},
+    {"by": "alice", "note": "deux membres du Conseil 4, puis l'équipe K.O. : à recommencer", "events": [
+      {"type": "milestone", "id": "g3.elite1"},
+      {"type": "milestone", "id": "g3.elite2"},
+      {"type": "whiteout"}]},
+    {"by": "alice", "note": "les quatre d'une traite, puis le Maître d'Émeraude", "events": [
+      {"type": "milestone", "id": "g3.elite1"},
+      {"type": "milestone", "id": "g3.elite2"},
+      {"type": "milestone", "id": "g3.elite3"},
+      {"type": "milestone", "id": "g3.elite4"},
+      {"type": "champion"}]}
+  ]
+}
