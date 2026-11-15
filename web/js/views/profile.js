@@ -195,7 +195,7 @@ export function renderProfile(container) {
       h('div', { class: 'page-head' }, h('div', { class: mobile ? 'row top' : null },
         mobile ? h('a', { class: 'btn ghost icon-only', href: '#/moi', title: 'Retour' }, icon('back')) : null,
         h('div', null, h('h1', null, 'Mon profil'), h('p', null, 'Ce que les autres joueurs voient en cliquant sur votre nom ou votre photo.')))),
-      h('div', { class: 'card' }, h('div', { class: 'row' },
+      h('div', { class: 'card profile-photo' }, h('div', { class: 'row' },
         avatar(u.name, 1, { size: 'xl', id: u.id, pic: u.avatar }),
         h('div', { class: 'grow stack s' }, h('b', null, 'Photo de profil'),
           h('small', { class: 'muted' }, 'Une image carrée de préférence ; elle est recadrée et réduite. Visible par tous les joueurs du serveur.'),
@@ -234,7 +234,7 @@ export function renderProfile(container) {
       h('div', { class: 'card stack' },
         h('p', { class: 'muted small' }, `Connecté en tant que @${u.username || '?'} sur ${store.state?.link?.server || 'le serveur'}.`),
         h('div', { class: 'grid2' }, field('Mot de passe actuel', oldPw), field('Nouveau mot de passe', newPw, '8 caractères minimum.')),
-        h('div', { class: 'row' }, btn('Changer le mot de passe', (e) => act(e.currentTarget, async () => {
+        h('div', { class: 'row wrap' }, btn('Changer le mot de passe', (e) => act(e.currentTarget, async () => {
           await local.post('/api/me/password', { old: oldPw.value, new: newPw.value });
           oldPw.value = ''; newPw.value = '';
           toast('Mot de passe changé. Vos autres appareils devront se reconnecter.', 'ok');
@@ -243,7 +243,7 @@ export function renderProfile(container) {
           const b = e.currentTarget;
           if (await confirmDialog('Se déconnecter', 'Le jeu en cours sera fermé.')) act(b, async () => { await local.post('/api/auth/logout'); location.hash = '#/'; location.reload(); });
         }, { kind: 'ghost danger', iconName: 'logout' })),
-        h('div', { class: 'row top danger-zone' },
+        h('div', { class: 'row top danger-zone stack-phone' },
           h('div', { class: 'grow' }, h('b', null, 'Supprimer mon compte'),
             h('div', { class: 'tiny muted' }, 'Définitif : profil, amis, messages et sauvegardes du serveur.')),
           btn('Supprimer…', () => openDeleteAccount(), { kind: 'ghost danger small', iconName: 'trash' }))),

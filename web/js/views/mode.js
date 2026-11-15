@@ -2,7 +2,7 @@
 // (Vanilla, Soul Link, Nuzlocke, Sololocke, Shinylocke); the other modes (the Nuzlocke Hardcore, the player's own)
 // show in the tab of the mode they are closest to (modes.js, familyOf).
 
-import { h, mount, btn } from '../ui.js';
+import { h, mount, btn, scrollTabs } from '../ui.js';
 import { renderHome } from './home.js';
 import { renderPublic } from './public.js';
 import { renderHistory } from './history.js';
@@ -62,8 +62,8 @@ export function renderMode(container, mode, tab) {
       h('div', { class: 'grow' }, h('h1', null, m.name), h('p', { class: 'muted' }, m.blurb))),
     // the player's own modes: the rooms of a mode close to this one also show here
     mobile ? h('div', { class: 'row mb' }, btn('Mes modes', () => { location.hash = '#/modes'; }, { kind: 'small ghost', iconName: 'edit' })) : null,
-    h('div', { class: 'tabs' }, tabs.map(([id, label]) => h('button', { class: current === id ? 'active' : '',
-      onclick: () => { location.hash = id === 'salles' ? m.hash : `${m.hash}/${id}`; } }, label))),
+    scrollTabs(h('div', { class: 'tabs' }, tabs.map(([id, label]) => h('button', { class: current === id ? 'active' : '',
+      onclick: () => { location.hash = id === 'salles' ? m.hash : `${m.hash}/${id}`; } }, label)))),
     body);
   container.appendChild(page);
   const opts = { mode: MODES[mode]?.soon ? 'soullink' : MODES[mode] ? mode : 'soullink' };

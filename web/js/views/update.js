@@ -140,7 +140,7 @@ export function updateSettings(switchEl, save) {
     else toast(s.state === 'uptodate' ? `Cable Club ${s.current} est à jour.` : (s.error || 'Vérification impossible.'), s.state === 'uptodate' ? 'ok' : 'warn');
   }), { iconName: 'refresh' });
   return h('div', { class: 'stack' },
-    h('div', { class: 'row' },
+    h('div', { class: 'row stack-phone' },
       h('div', { class: 'grow' }, h('b', null, `Version installée : ${store.state?.version || '?'}`),
         h('div', { class: 'small muted' }, line, when ? ` (vérifié le ${when})` : '')),
       u.state === 'available' ? btn('Voir la mise à jour', () => openUpdate(), { kind: 'primary', iconName: 'download' }) : check),

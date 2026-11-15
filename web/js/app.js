@@ -98,7 +98,7 @@ function rail(active, route) {
     h('div', { class: 'spacer' }),
     updateLink(),
     h('a', { class: ['me', active === 'profile' && 'active'], href: '#/profil', title: `Mon profil · ${link.server || ''}` },
-      avatar(user?.name, 1, { size: 's', online: !!link.connected, id: user?.avatar ? user.id : null, pic: user?.avatar || 0 }),
+      avatar(user?.name, 1, { size: 's', online: !!link.connected, id: user?.avatar ? user.id : null, pic: user?.avatar || 0, opens: false }),
       h('div', { class: 'me-text' }, h('b', null, user?.name || '—'),
         h('small', null, link.connected ? 'Connecté' : 'Hors ligne'))));
 }
@@ -126,7 +126,8 @@ function settingsMenu(route) {
 
 /**
  * The phone's bottom bar (on the side when the phone is held sideways): the rooms of the game modes, the friends,
- * the chat, the ROMs and « Moi » (profile and settings).
+ * the chat, the ROMs and « Mon compte » (the settings, and the profile from them). The account's tab is one target:
+ * its picture does not open the player's profile card.
  */
 function tabBar(active) {
   const user = me();
@@ -135,14 +136,14 @@ function tabBar(active) {
   const invites = pendingInvites().length;
   const upd = store.state?.update?.state === 'available';
   const tab = (id, hash, label, iconName, count) => h('a', { class: ['tab-item', active === id && 'active'], href: hash },
-    iconName === 'me' ? avatar(user?.name, 1, { size: 's', id: user?.avatar ? user.id : null, pic: user?.avatar || 0 }) : icon(iconName),
+    iconName === 'me' ? avatar(user?.name, 1, { size: 's', id: user?.avatar ? user.id : null, pic: user?.avatar || 0, opens: false }) : icon(iconName),
     h('span', null, label), count ? h('span', { class: 'count' }, count > 99 ? '99+' : count) : null);
   return h('nav', { class: 'tabbar' },
     tab('rooms', '#/', 'Salles', 'rooms', invites),
     tab('friends', '#/amis', 'Amis', 'friends', friendsCount),
     tab('chat', '#/chat', 'Chat', 'chat', unread),
     tab('library', '#/roms', 'ROMs', 'rom', 0),
-    tab('me', '#/moi', 'Moi', 'me', upd ? '1' : 0));
+    tab('me', '#/moi', 'Mon compte', 'me', upd ? '1' : 0));
 }
 
 function activeTab(r) {
