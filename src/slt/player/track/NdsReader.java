@@ -1,7 +1,10 @@
 package slt.player.track;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Generations 4 and 5 (Nintendo DS). The games keep the whole save in main
@@ -81,6 +84,68 @@ public final class NdsReader implements GameReader {
         {0xBEC, 64}, {0xCEC, 15}, {0xD28, 30}};
     private static final int[][] POCKETS_HGSS = {{0x644, 165}, {0x8D8, 50}, {0x9A4, 100}, {0xB34, 12}, {0xB64, 40},
         {0xC04, 64}, {0xD04, 24}, {0xD64, 30}};
+
+    /**
+     * Generation 4: where the event flags start in the save buffer (Diamond / Pearl, Platinum, HeartGold / SoulSilver:
+     * offsets of PKHeX; those of HeartGold / SoulSilver checked on a save of the French SoulSilver, flags of the start
+     * of the game). The flag of a trainer is 0x550 + its id (decompilations of Platinum and HeartGold / SoulSilver).
+     */
+    private static int flags(Layout layout) {
+        return layout == DP ? 0xFDC : layout == PT ? 0xFEC : layout == HGSS ? 0x10C4 : -1;
+    }
+
+    private static int trainer(int id) {
+        return 0x550 + id;
+    }
+
+    /**
+     * Diamond and Pearl: flag of the major fights -> neutral id (docs/events.md). The gym leaders in the order of their
+     * badges (the same in Platinum, where the gyms come in another order), the boss of the organisation and its three
+     * commanders (each fight of a character gives the same id, its first one counts; those after the Champion are left
+     * out). The Elite Four: the game's own flags, dropped again on entering the League's Pokémon Center, where a lost
+     * team comes back (those of the trainers stay up; same flags in the three games, seen in their scripts). The
+     * Champion: the Hall of Fame (event « champion »).
+     */
+    private static final Map<Integer, String> DP_FIGHTS = Map.ofEntries(
+            Map.entry(trainer(246), "g4.gym1"), Map.entry(trainer(315), "g4.gym2"), Map.entry(trainer(317), "g4.gym3"),
+            Map.entry(trainer(316), "g4.gym4"), Map.entry(trainer(318), "g4.gym5"), Map.entry(trainer(250), "g4.gym6"),
+            Map.entry(trainer(319), "g4.gym7"), Map.entry(trainer(320), "g4.gym8"),
+            Map.entry(0xB0, "g4.elite1"), Map.entry(0xB1, "g4.elite2"), Map.entry(0xB2, "g4.elite3"), Map.entry(0xB3, "g4.elite4"),
+            Map.entry(trainer(403), "g4.galactic1"), Map.entry(trainer(404), "g4.galactic1"),
+            Map.entry(trainer(295), "g4.galactic2"), Map.entry(trainer(405), "g4.galactic2"), Map.entry(trainer(528), "g4.galactic2"),
+            Map.entry(trainer(406), "g4.galactic3"), Map.entry(trainer(407), "g4.galactic3"),
+            Map.entry(trainer(408), "g4.galactic4"), Map.entry(trainer(409), "g4.galactic4"));
+
+    /** Platinum: as Diamond and Pearl (the same trainer ids), with one more fight of the boss, in the ruins of Celestic. */
+    private static final Map<Integer, String> PT_FIGHTS;
+
+    static {
+        Map<Integer, String> pt = new java.util.HashMap<>(DP_FIGHTS);
+        pt.put(trainer(913), "g4.galactic1");
+        PT_FIGHTS = Map.copyOf(pt);
+    }
+
+    /**
+     * HeartGold and SoulSilver: the fights of Gold, Silver and Crystal, with their ids (generation 2: these titles are
+     * won again as their v2). The gym leaders of Johto in the order of the titles (that of the badges of Gold, Silver and
+     * Crystal) and of Kanto, the executives (the boss; the executive of the Radio Tower there only, his first fight
+     * elsewhere is not the one of his title), Red, and the game's flags of the Elite Four (as in Sinnoh).
+     */
+    private static final Map<Integer, String> HGSS_FIGHTS = Map.ofEntries(
+            Map.entry(trainer(20), "g2.gym1"), Map.entry(trainer(21), "g2.gym2"), Map.entry(trainer(30), "g2.gym3"),
+            Map.entry(trainer(31), "g2.gym4"), Map.entry(trainer(33), "g2.gym5"), Map.entry(trainer(34), "g2.gym6"),
+            Map.entry(trainer(32), "g2.gym7"), Map.entry(trainer(35), "g2.gym8"),
+            Map.entry(trainer(253), "g2.kanto1"), Map.entry(trainer(254), "g2.kanto2"), Map.entry(trainer(255), "g2.kanto3"),
+            Map.entry(trainer(256), "g2.kanto4"), Map.entry(trainer(257), "g2.kanto5"), Map.entry(trainer(258), "g2.kanto6"),
+            Map.entry(trainer(259), "g2.kanto7"), Map.entry(trainer(261), "g2.kanto8"),
+            Map.entry(trainer(485), "g2.rocket1"), Map.entry(trainer(478), "g2.rocket2"), Map.entry(trainer(479), "g2.rocket3"),
+            Map.entry(trainer(706), "g2.rocket4"), Map.entry(trainer(487), "g2.rocket5"), Map.entry(trainer(488), "g2.rocket6"),
+            Map.entry(0xE4, "g2.elite1"), Map.entry(0xE5, "g2.elite2"), Map.entry(0xE6, "g2.elite3"), Map.entry(0xE7, "g2.elite4"),
+            Map.entry(trainer(260), "g2.red"));
+
+    private static Map<Integer, String> fights(Layout layout) {
+        return layout == DP ? DP_FIGHTS : layout == PT ? PT_FIGHTS : layout == HGSS ? HGSS_FIGHTS : null;
+    }
 
     /**
      * Maps only reached after beating the Champion (map headers of the decompilations: Platinum and
@@ -258,7 +323,19 @@ public final class NdsReader implements GameReader {
                 }
             }
         }
-        return new Snapshot(party, badges, map, ot, lastWild, -1, balls(d, b), bag(d, b), money, cleared, List.of(), badgeMask);
+        Set<String> milestones = null;
+        Map<Integer, String> fights = fights(layout);
+        if (fights != null && b + flags(layout) + 2912 / 8 <= d.length) {
+            milestones = new HashSet<>();
+            for (Map.Entry<Integer, String> e : fights.entrySet()) {
+                int f = e.getKey();
+                if ((d[b + flags(layout) + (f >> 3)] & (1 << (f & 7))) != 0) {
+                    milestones.add(e.getValue());
+                }
+            }
+        }
+        return new Snapshot(party, badges, map, ot, lastWild, -1, balls(d, b), bag(d, b), money, cleared, List.of(), badgeMask,
+                milestones);
     }
 
     private int[][] pockets() {

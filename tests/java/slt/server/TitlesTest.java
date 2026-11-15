@@ -44,7 +44,7 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 45, "les titres des générations 1 à 3 sont au catalogue");
+        check(all.size() >= 59, "les titres des générations 1 à 4 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
         Map<Object, Integer> leagues = new java.util.HashMap<>();
@@ -127,6 +127,22 @@ public final class TitlesTest {
         check("v2".equals(Titles.variant(Titles.byId("g1.gym1"), "firered")) && "base".equals(Titles.variant(Titles.byId("g1.gym1"), "red"))
                 && "base".equals(Titles.variant(Titles.byId("g3.gym1"), "emerald")), "en v2 dans un remake seulement");
         check(Titles.won("firered", Set.of("g3.gym1", "g2.kanto1"), 1, 1).isEmpty(), "pas de titre de Hoenn ni de Johto à Kanto");
+
+        // generation 4: Sinnoh (the badges in the same order in Platinum, its gyms in another), then the remakes of generation 2
+        check(ids(Titles.won("diamond", Set.of("g4.gym1"), 1, 1)).equals(Set.of("g4.gym1"))
+                && ids(Titles.won("platinum", Set.of("g4.gym5"), 1 << 4, 0b10111)).equals(Set.of("g4.gym5")), "les champions de Sinnoh, par badge");
+        Set<String> sinnoh = new HashSet<>(Set.of("g4.elite1", "g4.elite2", "g4.elite3", "g4.elite4", "champion"));
+        check(ids(Titles.won("pearl", sinnoh, 0, 0xFF)).equals(Set.of("g4.elite", "g4.champion"))
+                && ids(Titles.won("platinum", sinnoh, 0, 0xFF)).equals(Set.of("g4.elite", "g4.champion")), "la Ligue de Sinnoh");
+        check(ids(Titles.won("platinum", Set.of("g4.galactic1", "g4.galactic4"), 0, 0)).equals(Set.of("g4.boss1", "g4.boss4")), "le chef et les commandants");
+        check(Titles.won("diamond", Set.of("g3.gym1", "g2.gym1"), 1, 1).isEmpty(), "ni Hoenn ni Johto à Sinnoh");
+        check(ids(Titles.won("soulsilver", Set.of("g2.gym1", "g2.red"), 1, 1)).equals(Set.of("g2.gym1", "g2.postgame1"))
+                && "v2".equals(Titles.variant(Titles.byId("g2.gym1"), "heartgold")), "HeartGold et SoulSilver : les titres de Johto en v2");
+        check(ids(Titles.won("heartgold", Set.of("g2.gym5"), 1 << 5, 0x3F)).equals(Set.of("g2.gym5"))
+                && Titles.won("heartgold", Set.of("g2.gym5"), 1 << 4, 0x3F).isEmpty()
+                && ids(Titles.won("crystal", Set.of("g2.gym5"), 1 << 4, 0x1F)).equals(Set.of("g2.gym5"))
+                && ids(Titles.won("soulsilver", Set.of("g2.gym6"), 1 << 4, 0x1F)).equals(Set.of("g2.gym6")), "le badge d'un titre à sa place dans le remake");
+        check(Titles.won("soulsilver", Set.of("g4.gym1"), 1, 1).isEmpty(), "pas de titre de Sinnoh à Johto");
     }
 
     private static Set<String> ids(List<Map<String, Object>> titles) {
