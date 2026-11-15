@@ -1,6 +1,25 @@
 {
-  "about": "The checksums (CRC32) of the official copies of the games, by game and language: what the mode Vanilla is played with. Read by the server (slt.server.TitleRun) and by the interface (web/js/data/known-roms.js): one source for both. Checksums only, never anything of a game. A game or a language that is not here cannot play the mode Vanilla yet.",
+  "about": "The checksums (CRC32) of the official copies of the games, by game and language: what the mode Vanilla is played with. Read by the server (slt.server.TitleRun) and by the interface (web/js/data/known-roms.js): one source for both. Checksums only, never anything of a game. A game or a language that is not here cannot play the mode Vanilla yet. Source: the No-Intro lists of libretro-database (metadat/no-intro, version 2026.11.14), every revision of a game; a checksum is only written here when No-Intro gives it for that game and that language.",
   "games": {
-    "red": { "fr": ["337FCE11"] }
+    "red": { "fr": ["337FCE11"] },
+    "blue": { "fr": ["50E2FC1D"] },
+    "yellow": { "fr": ["D03426E9"] },
+    "gold": { "fr": ["37A70702"] },
+    "silver": { "fr": ["E0C216EA"] },
+    "crystal": { "fr": ["878B2AA7"] },
+    "ruby": { "fr": ["690FD310", "9F981F72"] },
+    "sapphire": { "fr": ["3581A05F", "2AE49146"] },
+    "firered": { "fr": ["5DC668F6"] },
+    "leafgreen": { "fr": ["BA3285E3"] },
+    "emerald": { "fr": ["A3FDCCB1"] },
+    "diamond": { "fr": ["2E6901A8"] },
+    "pearl": { "fr": ["3B0F21C6"] },
+    "platinum": { "fr": ["A54A9984"] },
+    "heartgold": { "fr": ["533A6E55"] },
+    "soulsilver": { "fr": ["36D0A539"] },
+    "black": { "fr": ["308F9D56"] },
+    "white": { "fr": ["8B4CBA44"] },
+    "black2": { "fr": ["99AFB52F"] },
+    "white2": { "fr": ["27F31411"] }
   }
 }
