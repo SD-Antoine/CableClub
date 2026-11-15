@@ -44,7 +44,7 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 72, "les titres des générations 1 à 5 sont au catalogue");
+        check(all.size() >= 79, "les titres des générations 1 à 5 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
         Map<Object, Integer> leagues = new java.util.HashMap<>();
@@ -154,6 +154,22 @@ public final class TitlesTest {
         check("base".equals(Titles.variant(Titles.byId("g5.gym3"), "black2")), "une suite, pas un remake : pas de v2");
         check(Titles.won("black2", Set.of("g4.gym1", "g2.gym1"), 1, 1).isEmpty()
                 && Titles.won("platinum", Set.of("g5.gym1b"), 1, 1).isEmpty(), "ni Sinnoh ni Johto à Unys, ni l'inverse");
+
+        // Black and White: the titles met again two years later, the 8th gym leader of each version, the League ended by the boss
+        check(ids(Titles.won("white", Set.of("g5.gym3"), 1 << 2, 0b111)).equals(Set.of("g5.gym3"))
+                && ids(Titles.won("black2", Set.of("g5.gym3"), 1 << 2, 0b111)).equals(Set.of("g5.gym3")), "un champion des deux paires de jeux, même titre");
+        check(ids(Titles.won("black", Set.of("g5.gym8a"), 1 << 7, 0xFF)).equals(Set.of("g5.gym8a"))
+                && Titles.won("black", Set.of("g5.gym8a"), 1 << 6, 0x7F).isEmpty(), "le champion des dragons : 8e badge en Noir, 7e deux ans plus tard");
+        check(ids(Titles.won("white", Set.of("g5.gym8b"), 1 << 7, 0xFF)).equals(Set.of("g5.gym8b"))
+                && Titles.won("black", Set.of("g5.gym8b"), 1 << 7, 0xFF).isEmpty()
+                && Titles.won("white", Set.of("g5.gym8a"), 1 << 7, 0xFF).isEmpty(), "le 8e champion de chaque version");
+        Set<String> castle = new HashSet<>(Set.of("g5.elite1", "g5.elite2", "g5.elite3", "g5.elite4", "g5.plasma2"));
+        check(ids(Titles.won("black", castle, 0, 0xFF)).equals(Set.of("g5.elite", "g5.champion", "g5.boss2")), "la Ligue de Noir et Blanc : le Conseil 4, puis le chef");
+        check(Titles.sameAttempt("g5.plasma2") && !Titles.sameAttempt("g5.plasma1"), "une défaite contre le chef fait recommencer le Conseil 4");
+        check(ids(Titles.won("white", unova, 0, 0xFF)).equals(Set.of("g5.elite"))
+                && Titles.won("black2", Set.of("g5.gym1", "g5.plasma1"), 1, 1).isEmpty(), "chaque paire de jeux ses propres titres");
+        check(ids(Titles.won("heartgold", Set.of("g2.gym6"), 1 << 4, 0x1F)).equals(Set.of("g2.gym6"))
+                && ids(Titles.won("gold", Set.of("g2.gym6"), 1 << 5, 0x3F)).equals(Set.of("g2.gym6")), "« badgeIn » pour un remake aussi");
     }
 
     private static Set<String> ids(List<Map<String, Object>> titles) {

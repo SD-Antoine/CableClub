@@ -114,8 +114,8 @@ final class Titles {
 
     /**
      * The titles of this game (or of a remake of it) this run has won: its fights (all those of « needs », one of those of « anyOf »: a
-     * character fought twice), the badges seen being won, the badges it holds. A remake may order the badges otherwise:
-     * « v2Badge » is then the badge of the title there.
+     * character fought twice), the badges seen being won, the badges it holds. A game may order the badges otherwise (a
+     * remake, a sequel): « badgeIn » then gives the badge of the title there.
      */
     static List<Map<String, Object>> won(String gameId, Set<String> fights, long liveBadges, long badgeMask) {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -127,7 +127,8 @@ final class Titles {
             boolean fought = (needs != null && !needs.isEmpty() && fights.containsAll(needs))
                     || (needs == null && any != null && any.stream().anyMatch(fights::contains));
             boolean remake = v2 != null && v2.contains(gameId);
-            long badge = remake && t.get("v2Badge") != null ? Json.num(t, "v2Badge", -1) : Json.num(t, "badge", -1);
+            Map<String, Object> in = Json.obj(t.get("badgeIn"));
+            long badge = in != null && in.get(gameId) != null ? Json.num(in, gameId, -1) : Json.num(t, "badge", -1);
             if (((games != null && games.contains(gameId)) || remake) && fought
                     && (badge < 0 || (liveBadges & (1L << badge)) != 0)
                     && Long.bitCount(Math.max(badgeMask, 0)) >= Json.num(t, "minBadges", 0)) {

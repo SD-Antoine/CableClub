@@ -89,15 +89,17 @@ public final class NdsReader implements GameReader {
      * Generation 4: where the event flags start in the save buffer (Diamond / Pearl, Platinum, HeartGold / SoulSilver:
      * offsets of PKHeX; those of HeartGold / SoulSilver checked on a save of the French SoulSilver, flags of the start
      * of the game). The flag of a trainer is 0x550 + its id (decompilations of Platinum and HeartGold / SoulSilver).
-     * Black 2 / White 2: after the event work of the game (PKHeX), not read yet in Black / White.
+     * Generation 5: after the event work of the game (PKHeX), checked in the memory of a new game of the French White 2
+     * and White (nearly all the flags raised are those the game's scripts drop again).
      */
     private static int flags(Layout layout) {
-        return layout == DP ? 0xFDC : layout == PT ? 0xFEC : layout == HGSS ? 0x10C4 : layout == GEN5 ? 0x2025E : -1;
+        return layout == DP ? 0xFDC : layout == PT ? 0xFEC : layout == HGSS ? 0x10C4 : layout == GEN5 ? 0x2025E
+                : layout == BW ? 0x2037C : -1;
     }
 
-    /** How many event flags the family has (generation 4: 2912; Black 2 / White 2: 3064, PKHeX). */
+    /** How many event flags the family has (generation 4: 2912; Black / White: 2912, Black 2 / White 2: 3064, PKHeX). */
     private static int flagCount(Layout layout) {
-        return layout == GEN5 ? 0xBF8 : 2912;
+        return layout == GEN5 ? 0xBF8 : layout == BW ? 0xB60 : 2912;
     }
 
     private static int trainer(int id) {
@@ -108,6 +110,36 @@ public final class NdsReader implements GameReader {
     private static int trainer5(int id) {
         return 0x5F0 + id;
     }
+
+    /**
+     * Black / White: the flag of a trainer is 0x58C + its id (the names of the trainers of the French Black and White
+     * against the trainer flags of the checklist of PKHeX).
+     */
+    private static int trainerBW(int id) {
+        return 0x58C + id;
+    }
+
+    /**
+     * Black and White: the gym leaders (the three brothers of the first gym, one of them fought: « g5.gym1 »; the 8th,
+     * one in Black, « g5.gym8a », another in White, « g5.gym8b »), the king of the organisation (all his fights, his first
+     * one counts) and its boss, fought only in the castle, after the Elite Four (read from the scripts of the French Black
+     * and White).
+     */
+    private static final Map<Integer, String> BW_FIGHTS = Map.ofEntries(
+            Map.entry(trainerBW(11), "g5.gym1"), Map.entry(trainerBW(12), "g5.gym1"), Map.entry(trainerBW(13), "g5.gym1"),
+            Map.entry(trainerBW(21), "g5.gym2"), Map.entry(trainerBW(22), "g5.gym3"), Map.entry(trainerBW(23), "g5.gym4"),
+            Map.entry(trainerBW(24), "g5.gym5"), Map.entry(trainerBW(25), "g5.gym6"), Map.entry(trainerBW(131), "g5.gym7"),
+            Map.entry(trainerBW(133), "g5.gym8a"), Map.entry(trainerBW(132), "g5.gym8b"),
+            Map.entry(trainerBW(64), "g5.plasma1"), Map.entry(trainerBW(65), "g5.plasma1"), Map.entry(trainerBW(89), "g5.plasma1"),
+            Map.entry(trainerBW(218), "g5.plasma1"), Map.entry(trainerBW(586), "g5.plasma1"), Map.entry(trainerBW(587), "g5.plasma1"),
+            Map.entry(trainerBW(232), "g5.plasma2"));
+
+    /** Black and White, the Elite Four: as in Black 2 and White 2 (the same scripts, other flags; two trainers each). */
+    private static final Map<int[], String> BW_ELITES = Map.of(
+            new int[]{0x969, trainerBW(228), trainerBW(563)}, "g5.elite1",
+            new int[]{0x96A, trainerBW(230), trainerBW(565)}, "g5.elite2",
+            new int[]{0x96B, trainerBW(229), trainerBW(564)}, "g5.elite3",
+            new int[]{0x96C, trainerBW(231), trainerBW(566)}, "g5.elite4");
 
     /**
      * Diamond and Pearl: flag of the major fights -> neutral id (docs/events.md). The gym leaders in the order of their
@@ -188,7 +220,12 @@ public final class NdsReader implements GameReader {
 
     private static Map<Integer, String> fights(Layout layout) {
         return layout == DP ? DP_FIGHTS : layout == PT ? PT_FIGHTS : layout == HGSS ? HGSS_FIGHTS
-                : layout == GEN5 ? B2W2_FIGHTS : null;
+                : layout == GEN5 ? B2W2_FIGHTS : layout == BW ? BW_FIGHTS : null;
+    }
+
+    /** Generation 5: the Elite Four, a flag of the game and the trainer flags of each member. */
+    private static Map<int[], String> elites(Layout layout) {
+        return layout == GEN5 ? B2W2_ELITES : layout == BW ? BW_ELITES : Map.of();
     }
 
     /**
@@ -377,16 +414,14 @@ public final class NdsReader implements GameReader {
                     milestones.add(e.getValue());
                 }
             }
-            if (layout == GEN5) {
-                for (Map.Entry<int[], String> e : B2W2_ELITES.entrySet()) {
-                    int[] f = e.getKey();
-                    boolean won = false;
-                    for (int i = 1; i < f.length; i++) {
-                        won |= flag(d, at, f[i]);
-                    }
-                    if (won && flag(d, at, f[0])) {
-                        milestones.add(e.getValue());
-                    }
+            for (Map.Entry<int[], String> e : elites(layout).entrySet()) {
+                int[] f = e.getKey();
+                boolean won = false;
+                for (int i = 1; i < f.length; i++) {
+                    won |= flag(d, at, f[i]);
+                }
+                if (won && flag(d, at, f[0])) {
+                    milestones.add(e.getValue());
                 }
             }
         }
