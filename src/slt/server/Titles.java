@@ -86,7 +86,8 @@ final class Titles {
     static boolean knownFight(String id) {
         for (Map<String, Object> t : catalogue()) {
             List<Object> needs = Json.arr(t.get("needs"));
-            if (id != null && !"champion".equals(id) && needs != null && needs.contains(id)) {
+            List<Object> any = Json.arr(t.get("anyOf"));
+            if (id != null && !"champion".equals(id) && ((needs != null && needs.contains(id)) || (any != null && any.contains(id)))) {
                 return true;
             }
         }
@@ -104,14 +105,20 @@ final class Titles {
         return false;
     }
 
-    /** The titles of this game this run has won: its fights, the badges seen being won, the badges it holds. */
+    /**
+     * The titles of this game this run has won: its fights (all those of « needs », one of those of « anyOf »: a
+     * character fought twice), the badges seen being won, the badges it holds.
+     */
     static List<Map<String, Object>> won(String gameId, Set<String> fights, long liveBadges, long badgeMask) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> t : catalogue()) {
             List<Object> games = Json.arr(t.get("games"));
             List<Object> needs = Json.arr(t.get("needs"));
+            List<Object> any = Json.arr(t.get("anyOf"));
+            boolean fought = (needs != null && !needs.isEmpty() && fights.containsAll(needs))
+                    || (needs == null && any != null && any.stream().anyMatch(fights::contains));
             long badge = Json.num(t, "badge", -1);
-            if (games != null && games.contains(gameId) && needs != null && !needs.isEmpty() && fights.containsAll(needs)
+            if (games != null && games.contains(gameId) && fought
                     && (badge < 0 || (liveBadges & (1L << badge)) != 0)
                     && Long.bitCount(Math.max(badgeMask, 0)) >= Json.num(t, "minBadges", 0)) {
                 out.add(t);

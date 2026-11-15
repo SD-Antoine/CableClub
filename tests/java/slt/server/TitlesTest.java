@@ -42,10 +42,10 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 11, "les titres de Rouge sont au catalogue");
+        check(all.size() >= 27, "les titres des générations 1 et 2 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
-        int leagues = 0;
+        Map<Long, Integer> leagues = new java.util.HashMap<>();
         for (Map<String, Object> t : all) {
             String id = String.valueOf(t.get("id"));
             check(id.matches("g[1-5]\\.[a-z]+[0-9]*"), id + " : identifiant neutre");
@@ -54,11 +54,15 @@ public final class TitlesTest {
             check(KINDS.contains(Json.str(t, "kind")), id + " : sorte inconnue");
             check(Json.str(t, "name") != null && !Json.str(t, "name").isBlank() && Json.str(t, "text") != null, id + " : sans texte");
             check(Json.arr(t.get("games")) != null && !Json.arr(t.get("games")).isEmpty(), id + " : sans jeu");
-            check(Json.arr(t.get("needs")) != null && !Json.arr(t.get("needs")).isEmpty(), id + " : sans combat");
+            List<Object> needs = Json.arr(t.get("needs"));
+            List<Object> any = Json.arr(t.get("anyOf"));
+            check((needs != null && !needs.isEmpty()) != (any != null && !any.isEmpty()), id + " : des combats, « needs » ou « anyOf », pas les deux");
             check(!t.containsKey("proof"), id + " : ce qui prouve un titre n'est pas dans le dépôt public");
-            leagues += Json.bool(t, "league", false) ? 1 : 0;
+            if (Json.bool(t, "league", false)) {
+                leagues.merge(Json.num(t, "gen", 0), 1, Integer::sum);
+            }
         }
-        check(leagues == 1, "un titre de Ligue pour la 1re génération");
+        check(leagues.equals(Map.of(1L, 1, 2L, 1)), "un titre de Ligue par génération (1 et 2 pour l'instant)");
         check(Titles.newBadge(0, 1) == 1 && Titles.newBadge(0x7F, 0xFF) == 0x80, "un badge gagné");
         check(Titles.newBadge(1, 1) == 0 && Titles.newBadge(1, 0) == 0, "aucun badge gagné, ou un badge perdu");
         check(Titles.newBadge(0, 3) == 0, "deux badges d'un coup : pas des combats");
@@ -78,6 +82,24 @@ public final class TitlesTest {
         league.add("champion");
         check(ids(Titles.won("red", league, 0, 0xFF)).equals(Set.of("g1.elite", "g1.champion")), "et le Maître");
         check(ids(Titles.won("red", league, 0, 0x7F)).equals(Set.of("g1.elite")), "le Maître sans les 8 badges : pas son titre");
+
+        // generation 2: the gyms of Johto (badges in the order of their leaders), Kanto all together, the executives, Red
+        check(ids(Titles.won("crystal", Set.of("g2.gym5"), 1 << 4, 1 << 4)).equals(Set.of("g2.gym5"))
+                && ids(Titles.won("gold", Set.of("g2.gym6"), 1 << 5, 1 << 5)).equals(Set.of("g2.gym6")), "les 5e et 6e champions de Johto et leurs badges");
+        check(Titles.won("silver", Set.of("g2.gym5"), 1 << 5, 1 << 5).isEmpty(), "un badge qui n'est pas le sien : rien");
+        Set<String> kanto = new HashSet<>();
+        for (int i = 1; i <= 7; i++) {
+            kanto.add("g2.kanto" + i);
+        }
+        check(Titles.won("crystal", kanto, 0, 0x7FFF).isEmpty(), "sept arènes de Kanto : rien");
+        kanto.add("g2.kanto8");
+        check(ids(Titles.won("crystal", kanto, 0, 0xFFFF)).equals(Set.of("g2.kanto")), "les huit : « Here we go again »");
+        check(ids(Titles.won("gold", Set.of("g2.rocket1"), 0, 0)).equals(Set.of("g2.boss1")), "le chef de l'organisation");
+        check(ids(Titles.won("gold", Set.of("g2.rocket3"), 0, 0)).equals(Set.of("g2.boss2"))
+                && ids(Titles.won("crystal", Set.of("g2.rocket5"), 0, 0)).equals(Set.of("g2.boss4")), "un lieutenant combattu deux fois : l'un des combats suffit");
+        check(Titles.knownFight("g2.rocket6") && Titles.knownFight("g2.red"), "les combats de « anyOf » et de l'après-Ligue sont connus");
+        check(ids(Titles.won("crystal", Set.of("g2.red"), 0, 0xFFFF)).equals(Set.of("g2.postgame1")), "Red");
+        check(Titles.won("red", Set.of("g2.red", "g2.rocket1"), 0, 0).isEmpty(), "pas de titre de la 2e génération dans un jeu de la 1re");
     }
 
     private static Set<String> ids(List<Map<String, Object>> titles) {
