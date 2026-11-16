@@ -107,6 +107,7 @@ final class ServerApi {
         gallery.forget(u.id);
         reviews.forget(u.id);
         titles.forget(u.id);
+        server.playTimes.forget(u.id);
         avatars.delete(u.id);
         accounts.delete(u);
         for (String f : told) {
@@ -132,6 +133,7 @@ final class ServerApi {
 
     private Map<String, Object> me(Accounts.User u) {
         Map<String, Object> m = u.profile();
+        m.put("playTime", server.playTimes.total(u.id));
         m.put("ranked", u.ranked); // only the user sees whether they appear in the leaderboards
         boolean admin = chat.admin(u);
         m.put("admin", admin);
@@ -195,7 +197,8 @@ final class ServerApi {
         // a player's history on their profile: by mode, then by version
         r.on("GET", "/api/users/{id}/history", (ex, p) -> {
             user(ex);
-            Http.json(ex, 200, rooms.history(other(p.get("id")).id));
+            String id = other(p.get("id")).id;
+            Http.json(ex, 200, server.playTimes.intoHistory(id, rooms.history(id)));
         });
         // profile picture: any image (base64), stored as a 128 x 128 PNG
         r.on("POST", "/api/me/avatar", (ex, p) -> {
@@ -222,6 +225,7 @@ final class ServerApi {
             Accounts.User u = user(ex);
             Accounts.User o = other(p.get("id"));
             Map<String, Object> m = o.profile();
+            m.put("playTime", server.playTimes.total(o.id));
             m.put("online", hub.online(o.id));
             m.put("friend", u.friends.contains(o.id) ? "friends" : u.outgoing.contains(o.id) ? "sent"
                     : u.incoming.contains(o.id) ? "received" : o.id.equals(u.id) ? "me" : "none");

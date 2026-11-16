@@ -36,6 +36,7 @@ public final class SltServer {
     final ModeGallery gallery;
     final RunReviews reviews;
     final Titles titles;
+    final PlayTimes playTimes;
     final String name;
     private final java.util.concurrent.ScheduledExecutorService timer =
             Executors.newSingleThreadScheduledExecutor(r -> {
@@ -57,6 +58,8 @@ public final class SltServer {
         this.gallery = new ModeGallery(dataDir, accounts);
         this.reviews = new RunReviews(dataDir);
         this.titles = new Titles(dataDir);
+        this.playTimes = new PlayTimes(dataDir);
+        Room.playTimeSink = playTimes::add;
         Room.titleGrant = titles::grant;
         Room.titleHeld = titles::owns;
         // the checks of the runs: none on a server published with Cable Club, the official server adds its own jar
@@ -83,6 +86,14 @@ public final class SltServer {
                 Log.warn("Serveur : " + e.getMessage());
             }
         }, 5, 5, java.util.concurrent.TimeUnit.SECONDS);
+        // the time played changes about every minute for each player in game: written once a minute at most
+        timer.scheduleWithFixedDelay(() -> {
+            try {
+                playTimes.flush();
+            } catch (RuntimeException e) {
+                Log.warn("Serveur : " + e.getMessage());
+            }
+        }, 60, 60, java.util.concurrent.TimeUnit.SECONDS);
         hub.onPresence((userId, online) -> {
             Accounts.User u = accounts.get(userId);
             if (u != null) {
@@ -133,6 +144,7 @@ public final class SltServer {
 
     public void stop() {
         chat.flush();
+        playTimes.flush();
         if (http != null) {
             http.stop(1);
             http = null;

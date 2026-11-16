@@ -69,6 +69,18 @@ public final class ProfileTest {
             String[] history = call(http, base, "GET", "/api/users/" + aliceId + "/history", bob, null);
             check("200".equals(history[0]) && Json.obj(Json.parseObject(history[1]).get("modes")).isEmpty(), "l'historique d'un joueur sans partie : vide");
 
+            // the time played: the total on the profile, by mode and version in the history, rooms gone or not
+            server.playTimes.add(aliceId, "nuzlocke", "emerald", 90_000);
+            server.playTimes.add(aliceId, "nuzlocke", "emerald", 30_000);
+            server.playTimes.add(aliceId, "vanilla", "red", 60_000);
+            Map<String, Object> timed = Json.parseObject(call(http, base, "GET", "/api/users/" + aliceId, bob, null)[1]);
+            Map<String, Object> modes = Json.obj(Json.parseObject(call(http, base, "GET", "/api/users/" + aliceId + "/history", bob, null)[1]).get("modes"));
+            Map<String, Object> emerald = Json.obj(Json.obj(modes.get("nuzlocke")).get("emerald"));
+            check(Json.num(timed, "playTime", -1) == 180_000, "le temps de jeu total sur le profil");
+            check(Json.num(emerald, "time", -1) == 120_000 && Json.num(emerald, "played", -1) == 0
+                    && Json.num(Json.obj(Json.obj(modes.get("vanilla")).get("red")), "time", -1) == 60_000, "le temps par mode et par version, même sans salle");
+            check(Json.num(Json.parseObject(call(http, base, "GET", "/api/me", alice, null)[1]), "playTime", -1) == 180_000, "son propre temps de jeu");
+
             // the share of the players who hold a title (1 of the 2 accounts), the mode it was won in
             server.titles.grant(aliceId, "g1.gym1", "red", "salle");
             List<Object> titles = Json.arr(Json.parseObject(call(http, base, "GET", "/api/users/" + aliceId + "/titles", bob, null)[1]).get("titles"));
@@ -78,6 +90,9 @@ public final class ProfileTest {
             server.stop();
         }
 
+        // the time played, written when the server stops, read again
+        check(new PlayTimes(dir).total("personne") == 0 && totalOf(dir, "alice") == 180_000, "le temps de jeu relu au redémarrage");
+
         // read again after a restart; an account saved before the favourite versions
         Accounts accounts = new Accounts(dir);
         Accounts.User alice = accounts.byUsername("alice");
@@ -85,6 +100,11 @@ public final class ProfileTest {
         Map<String, Object> old = Json.map("id", "ancien", "username", "ancien", "display", "Ancien", "createdAt", 1L, "favGame", "gold");
         Accounts.User former = Accounts.User.fromJson(old);
         check(List.of("gold").equals(former.favGames) && former.favModes.isEmpty(), "un compte d'avant : son jeu favori devient sa version préférée");
+    }
+
+    private static long totalOf(Path dir, String username) throws IOException {
+        Accounts.User u = new Accounts(dir).byUsername(username);
+        return u == null ? -1 : new PlayTimes(dir).total(u.id);
     }
 
     private static String register(HttpClient http, String base, String name) throws IOException, InterruptedException {

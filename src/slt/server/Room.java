@@ -267,6 +267,7 @@ public final class Room {
         int trainersBeaten;
         int badges;
         long badgeMask = -1; // which badges, as the last reading gave them; -1: the game never told
+        long playTime;       // the time played in this room (ms), as the player's game tells it
         int fouls;           // Hardcore: items used in battle
         final Map<String, Integer> itemsBattle = new TreeMap<>();
         final Map<String, Integer> itemsField = new TreeMap<>();
@@ -279,6 +280,9 @@ public final class Room {
                     "itemsField", intMap(itemsField), "bought", intMap(bought));
             if (badgeMask >= 0) {
                 j.put("badgeMask", badgeMask);
+            }
+            if (playTime > 0) {
+                j.put("playTime", playTime);
             }
             return j;
         }
@@ -296,6 +300,7 @@ public final class Room {
             s.trainersBeaten = (int) Json.num(m, "trainersBeaten", 0);
             s.badges = (int) Json.num(m, "badges", 0);
             s.badgeMask = Json.num(m, "badgeMask", -1);
+            s.playTime = Json.num(m, "playTime", 0);
             s.fouls = (int) Json.num(m, "fouls", 0);
             readInts(m.get("itemsBattle"), s.itemsBattle);
             readInts(m.get("itemsField"), s.itemsField);
@@ -491,6 +496,14 @@ public final class Room {
     }
 
     static volatile TitleGrant titleGrant = (userId, titleId, gameId, roomId) -> true;
+    /** Adds time played to an account, by mode and version. Set by the server ({@link PlayTimes#add}). */
+    interface PlayTimeSink {
+        void add(String userId, String mode, String gameId, long ms);
+    }
+
+    static volatile PlayTimeSink playTimeSink = (userId, mode, gameId, ms) -> { };
+    /** The most one « playtime » event adds (ms): the game sends one about every minute, more is not believed. */
+    static final long PLAY_MAX_MS = 120_000;
     /** Whether an account holds a title itself, which its v2 waits for. Set by the server ({@link Titles#owns}). */
     static volatile java.util.function.BiPredicate<String, String> titleHeld = (userId, titleId) -> true;
     Map<String, Object> unreadMode;   // an imported mode this version cannot read (the room follows its family)
@@ -648,6 +661,10 @@ public final class Room {
         if (Json.str(ev, "type") == null) {
             return;
         }
+        if ("playtime".equals(Json.str(ev, "type"))) {
+            playTime(m, ev);
+            return;
+        }
         long badgesBefore = m.stats.badgeMask;
         Mode.forRoom(this).handle(new Mode.Ctx(this, m, out), ev);
         if (!checks.isEmpty()) {
@@ -658,6 +675,16 @@ public final class Room {
             firstTeam(m, ev, out);
             titleEvent(m, ev, badgesBefore, out);
         }
+    }
+
+    /** Time played in this room (event « playtime »): the room's total for the player, and their account's. */
+    private void playTime(Member m, Map<String, Object> ev) {
+        long ms = Math.max(0, Math.min(PLAY_MAX_MS, Json.num(ev, "ms", 0)));
+        if (ms == 0) {
+            return;
+        }
+        m.stats.playTime += ms;
+        playTimeSink.add(m.userId, spec().family(), Json.str(game, "gameId"), ms);
     }
 
     /** A room that gives titles: what this event says of the fights won, and the titles that follow. */

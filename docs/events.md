@@ -157,6 +157,16 @@ Consommé par `items()` (statistiques, remboursements, Hardcore : objet en comba
 ### `champion` — le Maître de la Ligue est battu
 Aucun champ. Consommé par `champion()` (fin automatique selon `endWhen`/`autoEnd`).
 
+### `playtime` — du temps passé en jeu
+| champ | type | |
+|---|---|---|
+| `ms` | nombre | obligatoire — temps réel écoulé pendant que le jeu tourne (hors pause), depuis le précédent |
+
+Émis par la session de jeu (`Session`, pas un adaptateur) environ chaque minute, et à la fermeture du jeu. Consommé
+par `playTime()` : le total de la salle pour ce joueur (`stats.playTime`) et le temps de son compte, par mode et par
+version (`PlayTimes`, montré sur le profil). Un événement compte 2 minutes au plus ; une salle qui n'est pas en cours
+n'en compte aucun. Origine : tous.
+
 ### `balls` — le sac contient (ou non) des Poké Balls
 | champ | type | |
 |---|---|---|

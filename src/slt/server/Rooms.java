@@ -179,7 +179,7 @@ public final class Rooms {
 
     /**
      * A player's history on their profile: by mode (the tab of each mode), then by version, the rooms launched (in
-     * progress or ended), those won and those in progress, and the time played (not measured yet: 0).
+     * progress or ended), those won and those in progress; the time played comes from {@link PlayTimes#intoHistory}.
      * {"modes": {family: {gameId: {played, won, running, time}}}}
      */
     Map<String, Object> history(String userId) {

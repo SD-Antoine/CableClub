@@ -58,6 +58,7 @@ public final class EventSchema {
         m.put("battle/end", List.of(req("kind", T.STR), opt("outcome", T.STR), opt("trainer", T.STR)));
         m.put("items", List.of(req("changes", T.ARR), opt("money", T.NUM), opt("battle", T.BOOL), opt("fight", T.BOOL)));
         m.put("champion", List.of());
+        m.put("playtime", List.of(req("ms", T.NUM)));
         m.put("balls", List.of(req("has", T.BOOL)));
         m.put("caps", List.of(req("gyms", T.ARR), opt("league", T.NUM)));
         m.put("removed", List.of(req("item", T.NUM), opt("name", T.STR), opt("qty", T.NUM), opt("rule", T.STR)));

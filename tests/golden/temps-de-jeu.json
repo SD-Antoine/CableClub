@@ -1,0 +1,23 @@
+{
+  "title": "Temps de jeu : compté pendant la partie seulement, 2 minutes au plus par envoi, chaque joueur le sien",
+  "mode": "nuzlocke",
+  "game": {"id": "emerald", "name": "Pokémon Émeraude", "gen": 3},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"252": 252}},
+    {"id": "bob", "name": "Bob", "families": {"255": 255}}
+  ],
+  "steps": [
+    {"by": "alice", "note": "avant le lancement : rien n'est compté", "events": [
+      {"type": "playtime", "ms": 60000}]},
+    {"do": "launch"},
+    {"by": "alice", "note": "une minute, puis une autre", "events": [
+      {"type": "playtime", "ms": 60000},
+      {"type": "playtime", "ms": 60000}]},
+    {"by": "alice", "note": "un envoi trop long compte 2 minutes ; un envoi nul ou négatif, rien", "events": [
+      {"type": "playtime", "ms": 900000},
+      {"type": "playtime", "ms": 0},
+      {"type": "playtime", "ms": -5000}]},
+    {"by": "bob", "note": "le temps de Bob est à lui", "events": [
+      {"type": "playtime", "ms": 30000}]}
+  ]
+}

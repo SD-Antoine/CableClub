@@ -52,6 +52,11 @@ final class Session {
     private volatile boolean running = true;
     private volatile boolean userPaused;
     private volatile boolean roomPaused;
+    /** The time played and not sent yet (ms), and when the loop last counted it (nanoseconds, 0: paused). */
+    private long playMs;
+    private long playClock;
+    /** The time played goes to the server about every minute (event « playtime »), the rest when the game closes. */
+    static final long PLAY_SEND_MS = 60_000;
     private volatile boolean statesAllowed;
     private volatile boolean fastHeld;
     private volatile boolean fastToggled;
@@ -168,10 +173,12 @@ final class Session {
                     break;
                 }
                 if (userPaused || roomPaused) {
+                    playClock = 0; // a pause is not time played
                     LockSupport.parkNanos(30_000_000L);
                     next = System.nanoTime();
                     continue;
                 }
+                countPlay();
                 boolean fast = fastHeld || fastToggled || controls.padWantsFastForward();
                 int speed = controls.fastSpeed(); // 0 = no limit
                 core.fastForwarding = fast;
@@ -486,6 +493,7 @@ final class Session {
         if (audio != null) {
             audio.close();
         }
+        sendPlay(1_000);
         bridge.status("stopped", core.libraryName, 0);
         bridge.saved();
         bridge.flush();
@@ -495,6 +503,28 @@ final class Session {
         Log.info(String.format(java.util.Locale.ROOT, "Lecteur fermé : %d images en %.1f s (%.1f i/s)", frameCount, secs,
                 secs > 0 ? frameCount / secs : 0));
         System.exit(0);
+    }
+
+    /**
+     * The time played, real time while the game runs (fast-forward included: it is the time spent in the game, not the
+     * game's own clock), sent about every minute. A step longer than a second (the computer asleep, a debugger) counts as
+     * a second.
+     */
+    private void countPlay() {
+        long now = System.nanoTime();
+        if (playClock != 0) {
+            playMs += Math.min(1_000, (now - playClock) / 1_000_000);
+        }
+        playClock = now;
+        sendPlay(PLAY_SEND_MS);
+    }
+
+    /** Sends the time played once it reaches {@code atLeast} ms. */
+    private void sendPlay(long atLeast) {
+        if (playMs >= atLeast) {
+            bridge.event(Json.map("type", "playtime", "ms", playMs));
+            playMs = 0;
+        }
     }
 
     // ------------------------------------------------------------ commands
