@@ -60,3 +60,6 @@ ci-dessus : pas dans ce dépôt.
   d'un joueur), avec ce que les contrôles ont relevé.
 - Décision : « Vérifiée » ou « Retirer des classements » (`POST /api/admin/runs/review`), gardée dans
   `parties-verifiees.json` ; un compte supprimé emporte les décisions qui le concernent.
+- Titres : depuis la fiche d'un joueur (« Titres (modération) »), tous ses titres, v2 pas encore montrée comprise
+  (`GET /api/admin/users/{id}/titles`), et le retrait d'un titre ou de sa seule v2
+  (`POST /api/admin/titles/revoke` avec `userId`, `titleId`, `variant`), noté dans le journal du serveur.

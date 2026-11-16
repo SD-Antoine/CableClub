@@ -205,6 +205,10 @@ public final class TitlesTest {
         check(titles.secret("u") == null, "un texte vide : rien non plus");
         Files.writeString(dir.resolve("secret.txt"), "Une énigme.\n");
         check("Une énigme.".equals(titles.secret("u")) && titles.secret("v") == null, "le texte, au seul compte qui a ouvert l'accès");
+        check(titles.revoke("u", "g4.champion", "base", "modo") && !titles.unlocked("u") && titles.secret("u") == null,
+                "un titre de Ligue retiré : l'accès se referme");
+        titles.grant("u", "g4.champion", "pearl", "s7");
+        check(titles.unlocked("u"), "puis regagné : rouvert");
         titles.forget("u");
         check(!titles.unlocked("u") && titles.secret("u") == null, "les titres partis, l'accès se referme");
     }
@@ -229,6 +233,17 @@ public final class TitlesTest {
             check("200".equals(mine[0]) && "Le message.".equals(Json.str(Json.parseObject(mine[1]), "text")), "la route : le texte au compte qui a ouvert l'accès");
             check("404".equals(other[0]) && other[1].equals(none[1].replace("/api/me/rien", "/api/me/secret")),
                     "les autres comptes : la même réponse qu'une adresse qui n'existe pas");
+            // the moderators: the titles of a player, then one taken back (the secret access closes)
+            String modo = token(http, base, "modo");
+            Files.writeString(dir.resolve("admins.txt"), "modo\n");
+            String openId = userId(http, base, open);
+            String[] list = get(http, base + "/api/admin/users/" + openId + "/titles", modo);
+            String[] refused = post(http, base + "/api/admin/titles/revoke", closed, Json.map("userId", openId, "titleId", "g4.champion"));
+            String[] taken = post(http, base + "/api/admin/titles/revoke", modo, Json.map("userId", openId, "titleId", "g4.champion"));
+            String[] again = post(http, base + "/api/admin/titles/revoke", modo, Json.map("userId", openId, "titleId", "g4.champion"));
+            check("200".equals(list[0]) && Json.arr(Json.parseObject(list[1]).get("titles")).size() == 5, "les modérateurs voient les titres d'un joueur");
+            check("403".equals(refused[0]) && "200".equals(taken[0]) && "404".equals(again[0]), "seul un modérateur retire un titre, une fois");
+            check("404".equals(get(http, base + "/api/me/secret", open)[0]), "le titre de Ligue retiré : l'accès secret se referme");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             check(false, "requête interrompue");
@@ -249,6 +264,14 @@ public final class TitlesTest {
 
     private static String userId(java.net.http.HttpClient http, String base, String token) throws IOException, InterruptedException {
         return Json.str(Json.parseObject(get(http, base + "/api/me", token)[1]), "id");
+    }
+
+    private static String[] post(java.net.http.HttpClient http, String url, String token, Map<String, Object> body)
+            throws IOException, InterruptedException {
+        var res = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json").POST(java.net.http.HttpRequest.BodyPublishers.ofString(Json.stringify(body))).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString());
+        return new String[]{String.valueOf(res.statusCode()), res.body()};
     }
 
     private static String[] get(java.net.http.HttpClient http, String url, String token) throws IOException, InterruptedException {
@@ -303,6 +326,14 @@ public final class TitlesTest {
                 && both.stream().anyMatch(o -> "base".equals(Json.obj(o).get("variant"))), "les deux montrés, la v2 avec sa mention");
         check(!titles.grant("u3", "g1.gym2", "blue", "encore"), "le titre une seule fois");
 
+        // a moderator takes a title back: the title itself, or its v2 only
+        check(!titles.revoke("u3", "g1.gym1", "base", "modo"), "un titre que le compte n'a pas : rien à retirer");
+        check(titles.revoke("u3", "g1.gym2", "v2", "modo") && titles.owns("u3", "g1.gym2") && !titles.owns("u3", "g1.gym2", "v2"),
+                "la v2 seule retirée, le titre reste");
+        check(titles.revoke("u3", "g1.gym2", null, "modo") && !new Titles(dir).owns("u3", "g1.gym2"), "le titre retiré, relu au redémarrage");
+        check(titles.grant("u3", "g1.gym2", "red", "rejoue"), "regagné dans une nouvelle partie");
+        check(titles.forModeration("u2").size() == 1 && "salle".equals(Json.str(Json.obj(titles.forModeration("u2").get(0)), "room")),
+                "les modérateurs voient la salle de chaque titre");
         titles.forget("u1");
         check(titles.of("u1").isEmpty() && !new Titles(dir).owns("u1", "g1.gym1"), "compte supprimé : titres effacés");
         check(titles.owns("u2", "g1.gym1"), "les autres comptes gardent les leurs");

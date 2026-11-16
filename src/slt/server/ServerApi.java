@@ -362,6 +362,20 @@ final class ServerApi {
             reviews.decide(roomId, userId, Json.str(b, "verdict"), u);
             Http.ok(ex);
         });
+        // the titles of a player for the moderators (its v2 not shown yet included), and taking one back
+        r.on("GET", "/api/admin/users/{id}/titles", (ex, p) -> {
+            admin(ex);
+            Http.json(ex, 200, Json.map("titles", titles.forModeration(other(p.get("id")).id)));
+        });
+        r.on("POST", "/api/admin/titles/revoke", (ex, p) -> {
+            Accounts.User u = admin(ex);
+            Map<String, Object> b = Http.readJson(ex);
+            Accounts.User target = other(Json.str(b, "userId"));
+            if (!titles.revoke(target.id, Json.str(b, "titleId"), Json.str(b, "variant"), u.id)) {
+                throw new Http.Fail(404, "Ce joueur n'a pas ce titre.");
+            }
+            Http.ok(ex);
+        });
         // a moderator takes a mode out of the gallery (its rooms keep their copy, but are no longer listed)
         r.on("POST", "/api/admin/modes/{id}/hide", (ex, p) -> {
             gallery.hide(admin(ex), p.get("id"));

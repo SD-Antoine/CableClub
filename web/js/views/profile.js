@@ -7,7 +7,7 @@ import { store, refreshState, refreshFriends, me } from '../store.js';
 import { GAMES, gameName } from '../data/games.js';
 import { mobile } from '../platform.js';
 import { isV2, sortTitles, featuredOf, titleKindLabel } from '../data/titles.js';
-import { openReport, openDeleteAccount, adminDeleteAccount, reportsCard, flaggedRunsCard, legalLinks } from './moderation.js';
+import { openReport, openDeleteAccount, adminDeleteAccount, openTitlesModeration, reportsCard, flaggedRunsCard, legalLinks } from './moderation.js';
 
 const BIO_MAX = 160;
 
@@ -107,6 +107,7 @@ export async function openProfile(userId) {
       out.push(btn('Rendre la parole', (e) => act(e.currentTarget, async () => {
         await srv.post('/chat/mute', { userId: p.id, minutes: 0 }); toast(`${p.name} peut de nouveau écrire.`, 'ok');
       }), { kind: 'ghost small' }));
+      out.push(btn('Titres (modération)', () => openTitlesModeration(p), { kind: 'ghost small' }));
       out.push(btn('Supprimer le compte', () => adminDeleteAccount(p, () => dlg.close()), { kind: 'ghost small danger', iconName: 'trash' }));
     }
     return out;

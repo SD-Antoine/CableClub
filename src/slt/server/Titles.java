@@ -235,6 +235,37 @@ final class Titles {
         return out;
     }
 
+    /**
+     * Every title an account holds, for the moderators: its v2 not shown yet included, with the game, the room and the
+     * date of each.
+     */
+    synchronized List<Object> forModeration(String userId) {
+        List<Object> out = new ArrayList<>();
+        for (Map<String, Object> e : byUser.getOrDefault(userId, List.of())) {
+            Map<String, Object> t = byId(Json.str(e, "id"));
+            out.add(Json.map("id", e.get("id"), "variant", e.get("variant") == null ? "base" : e.get("variant"),
+                    "name", t == null ? e.get("id") : t.get("name"), "kind", t == null ? null : t.get("kind"),
+                    "game", e.get("game"), "room", e.get("room"), "at", e.get("at")));
+        }
+        return out;
+    }
+
+    /**
+     * A moderator takes a title back (the title itself, « base », or its v2): false when the account does not hold it.
+     * What depended on it goes with it (the secret access is worked out from the titles).
+     */
+    synchronized boolean revoke(String userId, String titleId, String variant, String by) {
+        String v = variant == null || variant.isEmpty() ? "base" : variant;
+        List<Map<String, Object>> earned = byUser.get(userId);
+        if (earned == null || titleId == null || !earned.removeIf(e -> titleId.equals(Json.str(e, "id"))
+                && v.equals(e.get("variant") == null ? "base" : Json.str(e, "variant")))) {
+            return false;
+        }
+        save();
+        Log.info("Serveur : titre " + titleId + ("v2".equals(v) ? " (v2)" : "") + " retiré à " + userId + " par " + by);
+        return true;
+    }
+
     /** The title an account may show on its profile: one it earned, or nothing (null or empty). */
     synchronized void checkFeatured(String userId, String titleId) {
         if (titleId != null && !titleId.isEmpty() && !owns(userId, titleId)) {
