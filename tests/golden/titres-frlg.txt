@@ -14,8 +14,8 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Dur comme la pierre » (v2).
 
 4. alice : milestone — le chef de l'organisation : en v2 aussi
-  journal title [alice] : Alice obtient le titre « Parrain détrôné » (v2)  {"title":"g1.boss1","variant":"v2"}
-  avis [alice] info : Nouveau titre : « Parrain détrôné » (v2).
+  journal title [alice] : Alice obtient le titre « Le parrain » (v2)  {"title":"g1.boss1","variant":"v2"}
+  avis [alice] info : Nouveau titre : « Le parrain » (v2).
 
 5. alice : milestone — un combat de Hoenn : aucun titre ici
 

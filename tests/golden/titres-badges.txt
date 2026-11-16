@@ -48,13 +48,13 @@ règles {"saveStates":false}
 14. alice : milestone — un combat inconnu du catalogue est ignoré
 
 15. alice : milestone — le chef de l'organisation : son titre
-  journal title [alice] : Alice obtient le titre « Parrain détrôné »  {"title":"g1.boss1"}
-  avis [alice] info : Nouveau titre : « Parrain détrôné ».
+  journal title [alice] : Alice obtient le titre « Le parrain »  {"title":"g1.boss1"}
+  avis [alice] info : Nouveau titre : « Le parrain ».
 
 16. alice : milestone, badges — le cinquième champion : son titre
   journal badge [alice] : Alice obtient son 5e badge  {"count":5}
-  journal title [alice] : Alice obtient le titre « Nin nin ! »  {"title":"g1.gym5"}
-  avis [alice] info : Nouveau titre : « Nin nin ! ».
+  journal title [alice] : Alice obtient le titre « Nin ! Nin ! »  {"title":"g1.gym5"}
+  avis [alice] info : Nouveau titre : « Nin ! Nin ! ».
 
 17. alice : badges — tous les badges (un à un dans le jeu), pour la Ligue
   journal badge [alice] : Alice obtient son 8e badge  {"count":8}

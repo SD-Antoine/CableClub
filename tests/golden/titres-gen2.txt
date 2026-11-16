@@ -18,8 +18,8 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Bras droit à terre ».
 
 5. alice : milestone — le chef de l'organisation
-  journal title [alice] : Alice obtient le titre « Ondes libérées »  {"title":"g2.boss1"}
-  avis [alice] info : Nouveau titre : « Ondes libérées ».
+  journal title [alice] : Alice obtient le titre « Allô ? Oui, c'est la radio ! »  {"title":"g2.boss1"}
+  avis [alice] info : Nouveau titre : « Allô ? Oui, c'est la radio ! ».
 
 6. alice : milestone, milestone, milestone, milestone, milestone, milestone, milestone — sept arènes de Kanto : pas encore
 
@@ -28,8 +28,8 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Here we go again ».
 
 8. alice : milestone — Red, au sommet
-  journal title [alice] : Alice obtient le titre « Au sommet du mont »  {"title":"g2.postgame1"}
-  avis [alice] info : Nouveau titre : « Au sommet du mont ».
+  journal title [alice] : Alice obtient le titre « Au sommet »  {"title":"g2.postgame1"}
+  avis [alice] info : Nouveau titre : « Au sommet ».
 
 État final
   {

@@ -191,7 +191,8 @@ public final class NdsReader implements GameReader {
      * the four met again from Black and White, in the same gym, keep the number of their gym there, as does the leader
      * of the dragons (8th there, 7th here: « g5.gym8a »); the three new ones « g5.gym1b », « g5.gym2b », « g5.gym8c »
      * (the plain ids are those of Black and White). The boss of the organisation, its scientist and its sage, after those
-     * of Black and White (fights of the story; those after the Champion are left out).
+     * of Black and White (fights of the story; those after the Champion are left out), and the former Champion of
+     * another region, met after the League in the villa of Undella (trainer 456, « g5.post2 »).
      */
     private static final Map<Integer, String> B2W2_FIGHTS = Map.ofEntries(
             Map.entry(trainer5(156), "g5.gym1b"), Map.entry(trainer5(764), "g5.gym1b"),
@@ -204,7 +205,8 @@ public final class NdsReader implements GameReader {
             Map.entry(trainer5(160), "g5.gym8c"), Map.entry(trainer5(771), "g5.gym8c"),
             Map.entry(trainer5(345), "g5.plasma3"),
             Map.entry(trainer5(358), "g5.plasma4"), Map.entry(trainer5(344), "g5.plasma4"),
-            Map.entry(trainer5(497), "g5.plasma5"), Map.entry(trainer5(584), "g5.plasma5"));
+            Map.entry(trainer5(497), "g5.plasma5"), Map.entry(trainer5(584), "g5.plasma5"),
+            Map.entry(trainer5(456), "g5.post2"));
 
     /**
      * Black 2 and White 2, the Elite Four: {flag of the game, trainer flags…} -> id. The game raises its own flag of a

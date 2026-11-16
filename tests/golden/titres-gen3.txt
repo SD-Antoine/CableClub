@@ -10,14 +10,14 @@ règles {"saveStates":false}
 
 3. alice : milestone, badges — le 1er champion et son badge : son titre
   journal badge [alice] : Alice obtient son 1er badge  {"count":1}
-  journal title [alice] : Alice obtient le titre « Leçon de roc »  {"title":"g3.gym1"}
-  avis [alice] info : Nouveau titre : « Leçon de roc ».
+  journal title [alice] : Alice obtient le titre « En pierre 🗿 »  {"title":"g3.gym1"}
+  avis [alice] info : Nouveau titre : « En pierre 🗿 ».
 
 4. alice : milestone, milestone, milestone — la lieutenante puis le chef d'une organisation, le lieutenant de l'autre
-  journal title [alice] : Alice obtient le titre « Refroidi »  {"title":"g3.boss3"}
+  journal title [alice] : Alice obtient le titre « Pas si chaud »  {"title":"g3.boss3"}
   journal title [alice] : Alice obtient le titre « Terre brûlée »  {"title":"g3.boss1"}
   journal title [alice] : Alice obtient le titre « Gros bras à l'eau »  {"title":"g3.boss5"}
-  avis [alice] info : Nouveau titre : « Refroidi ».
+  avis [alice] info : Nouveau titre : « Pas si chaud ».
   avis [alice] info : Nouveau titre : « Terre brûlée ».
   avis [alice] info : Nouveau titre : « Gros bras à l'eau ».
 
@@ -35,13 +35,13 @@ règles {"saveStates":false}
 8. alice : milestone, milestone, milestone, milestone, champion — les quatre d'une traite, puis le Maître d'Émeraude
   journal title [alice] : Alice obtient le titre « Quatuor dompté »  {"title":"g3.elite"}
   journal champion [alice] : 🏆 Alice bat le Maître de la Ligue !
-  journal title [alice] : Alice obtient le titre « Un Maître peut en cacher un autre »  {"title":"g3.champion2"}
+  journal title [alice] : Alice obtient le titre « Monopole du siège »  {"title":"g3.champion2"}
   avis [alice] info : Nouveau titre : « Quatuor dompté ».
-  avis [alice] info : Nouveau titre : « Un Maître peut en cacher un autre ».
+  avis [alice] info : Nouveau titre : « Monopole du siège ».
 
 9. alice : milestone — après la Ligue, l'ancien Maître au fond de la grotte
-  journal title [alice] : Alice obtient le titre « Pluie d'étoiles »  {"title":"g3.postgame1"}
-  avis [alice] info : Nouveau titre : « Pluie d'étoiles ».
+  journal title [alice] : Alice obtient le titre « Faites un voeu »  {"title":"g3.postgame1"}
+  avis [alice] info : Nouveau titre : « Faites un voeu ».
 
 État final
   {

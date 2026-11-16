@@ -14,12 +14,12 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Dur comme la pierre ».
 
 4. alice : milestone — le duo de l'organisation, au premier de ses combats
-  journal title [alice] : Alice obtient le titre « Double peine »  {"title":"g1.boss2"}
-  avis [alice] info : Nouveau titre : « Double peine ».
+  journal title [alice] : Alice obtient le titre « Vers d'autres cieux ! »  {"title":"g1.boss2"}
+  avis [alice] info : Nouveau titre : « Vers d'autres cieux ! ».
 
 5. alice : milestone — le chef de l'organisation
-  journal title [alice] : Alice obtient le titre « Parrain détrôné »  {"title":"g1.boss1"}
-  avis [alice] info : Nouveau titre : « Parrain détrôné ».
+  journal title [alice] : Alice obtient le titre « Le parrain »  {"title":"g1.boss1"}
+  avis [alice] info : Nouveau titre : « Le parrain ».
 
 État final
   {

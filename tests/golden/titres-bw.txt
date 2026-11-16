@@ -22,8 +22,8 @@ règles {"saveStates":false}
 
 6. alice : milestone, badges — le champion des dragons donne ici le 8e badge : son titre
   journal badge [alice] : Alice obtient son 8e badge  {"count":8}
-  journal title [alice] : Alice obtient le titre « Sagesse du dragon »  {"title":"g5.gym8a"}
-  avis [alice] info : Nouveau titre : « Sagesse du dragon ».
+  journal title [alice] : Alice obtient le titre « Guerrier dragon »  {"title":"g5.gym8a"}
+  avis [alice] info : Nouveau titre : « Guerrier dragon ».
 
 7. alice : milestone, milestone, milestone, milestone, whiteout — le Conseil 4 d'une traite, puis l'équipe K.O. contre le chef : à recommencer
   journal title [alice] : Alice obtient le titre « Quatre à quatre »  {"title":"g5.elite"}
@@ -31,14 +31,14 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Quatre à quatre ».
 
 8. alice : milestone, milestone, milestone, milestone, milestone — le Conseil 4 à nouveau, puis le chef dans le château : la Ligue
-  journal title [alice] : Alice obtient le titre « Masque tombé »  {"title":"g5.boss2"}
+  journal title [alice] : Alice obtient le titre « Tyran »  {"title":"g5.boss2"}
   journal title [alice] : Alice obtient le titre « Le meilleur d'Unys »  {"title":"g5.champion"}
-  avis [alice] info : Nouveau titre : « Masque tombé ».
+  avis [alice] info : Nouveau titre : « Tyran ».
   avis [alice] info : Nouveau titre : « Le meilleur d'Unys ».
 
 9. alice : milestone — après l'histoire, le Maître de la Ligue
-  journal title [alice] : Alice obtient le titre « Le vrai sommet »  {"title":"g5.postgame1"}
-  avis [alice] info : Nouveau titre : « Le vrai sommet ».
+  journal title [alice] : Alice obtient le titre « Sagesse du maître »  {"title":"g5.postgame1"}
+  avis [alice] info : Nouveau titre : « Sagesse du maître ».
 
 État final
   {

@@ -18,19 +18,19 @@ règles {"saveStates":false}
 
 5. alice : milestone, badges — le champion des dragons donne ici le 7e badge : son titre
   journal badge [alice] : Alice obtient son 7e badge  {"count":7}
-  journal title [alice] : Alice obtient le titre « Sagesse du dragon »  {"title":"g5.gym8a"}
-  avis [alice] info : Nouveau titre : « Sagesse du dragon ».
+  journal title [alice] : Alice obtient le titre « Guerrier dragon »  {"title":"g5.gym8a"}
+  avis [alice] info : Nouveau titre : « Guerrier dragon ».
 
 6. alice : milestone, milestone — le savant, puis le chef de l'organisation
   journal title [alice] : Alice obtient le titre « Expérience concluante »  {"title":"g5.boss4"}
-  journal title [alice] : Alice obtient le titre « Dégel »  {"title":"g5.boss3"}
+  journal title [alice] : Alice obtient le titre « Menace tenace »  {"title":"g5.boss3"}
   avis [alice] info : Nouveau titre : « Expérience concluante ».
-  avis [alice] info : Nouveau titre : « Dégel ».
+  avis [alice] info : Nouveau titre : « Menace tenace ».
 
 7. alice : milestone, badges — le dernier champion
   journal badge [alice] : Alice obtient son 8e badge  {"count":8}
-  journal title [alice] : Alice obtient le titre « Grosse houle »  {"title":"g5.gym8c"}
-  avis [alice] info : Nouveau titre : « Grosse houle ».
+  journal title [alice] : Alice obtient le titre « Sur la vague »  {"title":"g5.gym8c"}
+  avis [alice] info : Nouveau titre : « Sur la vague ».
 
 8. alice : milestone, milestone, whiteout — un membre déjà battu compte dès le début du combat, puis l'équipe K.O. : à recommencer
   journal whiteout [alice] : L'équipe de Alice est entièrement K.O.
@@ -38,9 +38,9 @@ règles {"saveStates":false}
 9. alice : milestone, milestone, milestone, milestone, champion — les quatre d'une traite, puis la Maître
   journal title [alice] : Alice obtient le titre « Quatre à quatre »  {"title":"g5.elite"}
   journal champion [alice] : 🏆 Alice bat le Maître de la Ligue !
-  journal title [alice] : Alice obtient le titre « Princesse des dragons »  {"title":"g5.champion2"}
+  journal title [alice] : Alice obtient le titre « Véritable princesse »  {"title":"g5.champion2"}
   avis [alice] info : Nouveau titre : « Quatre à quatre ».
-  avis [alice] info : Nouveau titre : « Princesse des dragons ».
+  avis [alice] info : Nouveau titre : « Véritable princesse ».
 
 État final
   {
