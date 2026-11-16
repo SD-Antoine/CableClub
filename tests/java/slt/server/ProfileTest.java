@@ -35,7 +35,7 @@ public final class ProfileTest {
                 files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             }
         }
-        System.out.println(failed == 0 ? "ok     profil (préférés, historique, part des titres)" : "ÉCHEC  profil : " + failed + " cas");
+        System.out.println(failed == 0 ? "ok     profil (préférés, temps de jeu, historique, titres, confidentialité)" : "ÉCHEC  profil : " + failed + " cas");
         System.exit(failed == 0 ? 0 : 1);
     }
 
@@ -86,6 +86,37 @@ public final class ProfileTest {
             List<Object> titles = Json.arr(Json.parseObject(call(http, base, "GET", "/api/users/" + aliceId + "/titles", bob, null)[1]).get("titles"));
             Map<String, Object> t = Json.obj(titles.get(0));
             check(Json.num(t, "share", -1) == 50 && "vanilla".equals(Json.str(t, "mode")), "la part des joueurs qui ont le titre, et son mode");
+
+            // privacy: the right column of the profile (public, friends, private) and the list of the runs (all, friends, none)
+            String profile = "/api/users/" + aliceId;
+            Map<String, Object> asBob = Json.parseObject(call(http, base, "GET", profile, bob, null)[1]);
+            check(!Json.bool(asBob, "restricted", true) && !Json.bool(asBob, "runsVisible", true)
+                    && "403".equals(call(http, base, "GET", profile + "/runs?mode=nuzlocke", bob, null)[0]),
+                    "par défaut : profil public, parties réservées aux amis");
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("historyVisibility", "all"));
+            String[] runs = call(http, base, "GET", profile + "/runs?mode=nuzlocke", bob, null);
+            check("200".equals(runs[0]) && Json.arr(Json.parseObject(runs[1]).get("runs")).isEmpty(), "parties montrées à tout le monde");
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "friends"));
+            asBob = Json.parseObject(call(http, base, "GET", profile, bob, null)[1]);
+            Map<String, Object> hiddenTitles = Json.parseObject(call(http, base, "GET", profile + "/titles", bob, null)[1]);
+            Map<String, Object> hiddenHistory = Json.parseObject(call(http, base, "GET", profile + "/history", bob, null)[1]);
+            check(Json.bool(asBob, "restricted", false) && !Json.bool(asBob, "runsVisible", true)
+                    && Json.arr(hiddenTitles.get("titles")).isEmpty() && Json.bool(hiddenTitles, "restricted", false)
+                    && Json.obj(hiddenHistory.get("modes")).isEmpty() && "403".equals(call(http, base, "GET", profile + "/runs", bob, null)[0]),
+                    "profil réservé aux amis : le serveur n'envoie rien à un autre joueur, pas même ses parties");
+            call(http, base, "POST", "/api/friends/request", bob, Json.map("username", "alice"));
+            call(http, base, "POST", "/api/friends/" + bobId + "/accept", alice, Json.map());
+            asBob = Json.parseObject(call(http, base, "GET", profile, bob, null)[1]);
+            check(!Json.bool(asBob, "restricted", true) && Json.bool(asBob, "runsVisible", false)
+                    && !Json.arr(Json.parseObject(call(http, base, "GET", profile + "/titles", bob, null)[1]).get("titles")).isEmpty(), "un ami le voit");
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "private"));
+            check(Json.bool(Json.parseObject(call(http, base, "GET", profile, bob, null)[1]), "restricted", false)
+                    && !Json.arr(Json.parseObject(call(http, base, "GET", profile + "/titles", alice, null)[1]).get("titles")).isEmpty(),
+                    "profil privé : personne, pas même un ami ; la joueuse voit le sien");
+            String modo = register(http, base, "modo");
+            Files.writeString(dir.resolve("admins.txt"), "modo\n");
+            check(!Json.bool(Json.parseObject(call(http, base, "GET", profile, modo, null)[1]), "restricted", true), "un modérateur voit tout");
+            check("400".equals(call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "secret"))[0]), "une valeur inconnue : refusée");
         } finally {
             server.stop();
         }
@@ -96,7 +127,8 @@ public final class ProfileTest {
         // read again after a restart; an account saved before the favourite versions
         Accounts accounts = new Accounts(dir);
         Accounts.User alice = accounts.byUsername("alice");
-        check(alice != null && List.of("nuzlocke", "soullink").equals(alice.favModes) && alice.favGames.size() == 3, "relus au redémarrage");
+        check(alice != null && List.of("nuzlocke", "soullink").equals(alice.favModes) && alice.favGames.size() == 3
+                && "private".equals(alice.profileVisibility) && "all".equals(alice.historyVisibility), "relus au redémarrage");
         Map<String, Object> old = Json.map("id", "ancien", "username", "ancien", "display", "Ancien", "createdAt", 1L, "favGame", "gold");
         Accounts.User former = Accounts.User.fromJson(old);
         check(List.of("gold").equals(former.favGames) && former.favModes.isEmpty(), "un compte d'avant : son jeu favori devient sa version préférée");

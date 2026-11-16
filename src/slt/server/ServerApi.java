@@ -135,6 +135,8 @@ final class ServerApi {
         Map<String, Object> m = u.profile();
         m.put("playTime", server.playTimes.total(u.id));
         m.put("ranked", u.ranked); // only the user sees whether they appear in the leaderboards
+        m.put("profileVisibility", u.profileVisibility);
+        m.put("historyVisibility", u.historyVisibility);
         boolean admin = chat.admin(u);
         m.put("admin", admin);
         if (admin) {
@@ -192,13 +194,25 @@ final class ServerApi {
         });
         r.on("GET", "/api/users/{id}/titles", (ex, p) -> {
             user(ex);
-            Http.json(ex, 200, Json.map("titles", titles.of(other(p.get("id")).id, server.userCount())));
+            Accounts.User o = other(p.get("id"));
+            Http.json(ex, 200, seesProfile(o, user(ex)) ? Json.map("titles", titles.of(o.id, server.userCount()))
+                    : Json.map("titles", List.of(), "restricted", true));
         });
         // a player's history on their profile: by mode, then by version
         r.on("GET", "/api/users/{id}/history", (ex, p) -> {
             user(ex);
-            String id = other(p.get("id")).id;
-            Http.json(ex, 200, server.playTimes.intoHistory(id, rooms.history(id)));
+            Accounts.User o = other(p.get("id"));
+            Http.json(ex, 200, seesProfile(o, user(ex)) ? server.playTimes.intoHistory(o.id, rooms.history(o.id))
+                    : Json.map("modes", Map.of(), "restricted", true));
+        });
+        // a player's finished runs in one mode, when they allow it to this viewer (and their profile is not hidden from them)
+        r.on("GET", "/api/users/{id}/runs", (ex, p) -> {
+            Accounts.User u = user(ex);
+            Accounts.User o = other(p.get("id"));
+            if (!seesRuns(o, u)) {
+                throw new Http.Fail(403, o.display + " ne montre pas l'historique de ses parties.");
+            }
+            Http.json(ex, 200, Json.map("runs", Records.ofPlayer(rooms.runs(), o.id, Http.query(ex).get("mode"))));
         });
         // profile picture: any image (base64), stored as a 128 x 128 PNG
         r.on("POST", "/api/me/avatar", (ex, p) -> {
@@ -226,6 +240,10 @@ final class ServerApi {
             Accounts.User o = other(p.get("id"));
             Map<String, Object> m = o.profile();
             m.put("playTime", server.playTimes.total(o.id));
+            // the right column of the profile, and the list of the runs, as the player allows them to this viewer
+            m.put("restricted", !seesProfile(o, u));
+            m.put("profileVisibility", o.profileVisibility);
+            m.put("runsVisible", seesRuns(o, u));
             m.put("online", hub.online(o.id));
             m.put("friend", u.friends.contains(o.id) ? "friends" : u.outgoing.contains(o.id) ? "sent"
                     : u.incoming.contains(o.id) ? "received" : o.id.equals(u.id) ? "me" : "none");
@@ -620,6 +638,16 @@ final class ServerApi {
         });
         r.on("GET", "/api/rooms/{id}/save/info", (ex, p) -> Http.json(ex, 200,
                 Json.map("save", rooms.saveInfo(p.get("id"), user(ex)))));
+    }
+
+    /** Whether the viewer sees the right column of the owner's profile (moderators always do). */
+    private boolean seesProfile(Accounts.User owner, Accounts.User viewer) {
+        return chat.admin(viewer) || Accounts.allows(owner, viewer, owner.profileVisibility);
+    }
+
+    /** Whether the viewer sees the list of the owner's runs: the profile and the history both allow it. */
+    private boolean seesRuns(Accounts.User owner, Accounts.User viewer) {
+        return seesProfile(owner, viewer) && (chat.admin(viewer) || Accounts.allows(owner, viewer, owner.historyVisibility));
     }
 
     private Accounts.User other(String id) {

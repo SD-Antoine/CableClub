@@ -68,6 +68,10 @@ public final class Accounts {
         public boolean ranked;
         /** The title shown on the profile, one the user earned (null: none). */
         public String featuredTitle;
+        /** Who sees the right column of the profile (history, titles): "public", "friends" or "private" (nobody). */
+        public String profileVisibility = "public";
+        /** Who sees the list of the user's finished runs: "all", "friends" or "none". */
+        public String historyVisibility = "friends";
 
         User(String id, String username, String display, long createdAt) {
             this.id = id;
@@ -101,7 +105,8 @@ public final class Accounts {
                     "outgoing", new ArrayList<Object>(outgoing), "blocked", new ArrayList<Object>(blocked),
                     "bio", bio, "favGame", favGame, "favGames", new ArrayList<Object>(favGames),
                     "favModes", new ArrayList<Object>(favModes), "favPokemon", favPokemon, "avatarAt", avatarAt,
-                    "mutedUntil", mutedUntil, "termsAt", termsAt, "ranked", ranked, "featuredTitle", featuredTitle);
+                    "mutedUntil", mutedUntil, "termsAt", termsAt, "ranked", ranked, "featuredTitle", featuredTitle,
+                    "profileVisibility", profileVisibility, "historyVisibility", historyVisibility);
         }
 
         static User fromJson(Map<String, Object> m) {
@@ -128,6 +133,8 @@ public final class Accounts {
             u.termsAt = Json.num(m, "termsAt", 0);
             u.ranked = Json.bool(m, "ranked", false);
             u.featuredTitle = Json.str(m, "featuredTitle");
+            u.profileVisibility = oneOf(Json.str(m, "profileVisibility"), PROFILE_VISIBILITY, "public");
+            u.historyVisibility = oneOf(Json.str(m, "historyVisibility"), HISTORY_VISIBILITY, "friends");
             return u;
         }
     }
@@ -254,6 +261,12 @@ public final class Accounts {
             user.favGames.addAll(games);
         }
         user.favGame = user.favGames.isEmpty() ? "" : user.favGames.get(0);
+        if (b.containsKey("profileVisibility")) {
+            user.profileVisibility = strictOneOf(Json.str(b, "profileVisibility"), PROFILE_VISIBILITY, "Visibilité du profil");
+        }
+        if (b.containsKey("historyVisibility")) {
+            user.historyVisibility = strictOneOf(Json.str(b, "historyVisibility"), HISTORY_VISIBILITY, "Visibilité de l'historique");
+        }
         if (b.get("ranked") instanceof Boolean on) {
             user.ranked = on;
         }
@@ -262,6 +275,35 @@ public final class Accounts {
             user.featuredTitle = title == null || title.isEmpty() ? null : title;
         }
         save();
+    }
+
+    static final List<String> PROFILE_VISIBILITY = List.of("public", "friends", "private");
+    static final List<String> HISTORY_VISIBILITY = List.of("all", "friends", "none");
+
+    private static String oneOf(String value, List<String> allowed, String def) {
+        return value != null && allowed.contains(value) ? value : def;
+    }
+
+    private static String strictOneOf(String value, List<String> allowed, String what) {
+        if (value == null || !allowed.contains(value)) {
+            throw new Http.Fail(400, what + " : " + String.join(", ", allowed) + ".");
+        }
+        return value;
+    }
+
+    /**
+     * Whether {@code viewer} may see what {@code owner} shows at this level ("public"/"all": anybody, "friends": their
+     * friends, "private"/"none": nobody); the owner always sees their own.
+     */
+    static boolean allows(User owner, User viewer, String level) {
+        if (owner.id.equals(viewer.id)) {
+            return true;
+        }
+        return switch (level) {
+            case "public", "all" -> true;
+            case "friends" -> owner.friends.contains(viewer.id);
+            default -> false;
+        };
     }
 
     /** Up to 3 favourites, in their order: ids (letters, digits, « - », « _ »), each once. */

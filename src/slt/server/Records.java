@@ -133,6 +133,20 @@ final class Records {
     }
 
     /**
+     * A player's finished runs on their profile ({@code family}: the tab of one mode, null: every mode), newest first:
+     * the room, the version, how it ended and its totals; nothing of what the checks raised.
+     */
+    static List<Object> ofPlayer(List<Run> runs, String userId, String family) {
+        List<Object> out = new ArrayList<>();
+        runs.stream().filter(r -> userId.equals(r.userId()) && (family == null || family.equals(r.family())))
+                .sorted((a, b) -> Long.compare(b.at(), a.at()))
+                .forEach(r -> out.add(Json.map("roomId", r.roomId(), "room", r.roomName(), "mode", r.mode(), "family", r.family(),
+                        "gameId", r.gameId(), "players", (long) r.players(), "outcome", r.outcome(), "won", r.won(),
+                        "captures", r.captures(), "deaths", r.deaths(), "badges", r.badges(), "at", r.at())));
+        return out;
+    }
+
+    /**
      * The runs for the moderators: those the checks flagged ({@code userId} null), or every finished run of a player
      * (a report about them), newest first, with the flags and the decision taken.
      */

@@ -164,17 +164,25 @@ function rubricsColumn(p, titles, history, { mine = false, leave = null } = {}) 
 
   function drawHistory() {
     const modes = Object.keys(history);
+    const canList = mine || p.runsVisible;
     if (!modes.length) return h('p', { class: 'muted small' }, mine ? 'Vous n’avez encore lancé aucune partie.' : 'Aucune partie lancée pour l’instant.');
     return [modes.length > 1 ? seg(modes.map((m) => [m, modeLabel(m)]), mode, (m) => { mode = m; draw(); }) : null,
       h('div', { class: 'row mt-s' }, h('b', { class: 'grow' }, modeLabel(mode)),
-        mine ? btn('Voir les parties', () => { leave?.(); location.hash = `#/${mode}/historique`; }, { kind: 'small ghost', iconName: 'history' }) : null),
+        canList ? btn('Voir les parties', () => {
+          if (mine) { leave?.(); location.hash = `#/${mode}/historique`; } else openRuns(p, mode);
+        }, { kind: 'small ghost', iconName: 'history' }) : null),
       historyTable(history[mode] || {})];
   }
 
   function draw() {
     mount(head, [['historique', 'Historique'], ['titres', 'Titres'], ['suggestions', 'Suggestions']].map(([id, label]) =>
       h('button', { type: 'button', class: current === id ? 'active' : '', onclick: () => { current = id; draw(); } }, label)));
-    if (current === 'historique') mount(body, drawHistory());
+    // the player hides this part of their profile from this viewer (the server sends none of it)
+    if (!mine && p.restricted && current !== 'suggestions') {
+      mount(body, h('p', { class: 'muted small' }, p.profileVisibility === 'friends'
+        ? `${p.name} réserve son profil à ses amis, certaines informations ne sont pas disponibles.`
+        : `${p.name} possède un profil privé, certaines informations ne sont pas disponibles.`));
+    } else if (current === 'historique') mount(body, drawHistory());
     else if (current === 'titres') {
       // the heading of my titles, touched: the secret access, for the accounts that opened it
       mount(body, h('h3', { class: 'rubric-title', onclick: mine ? openSecret : null }, mine ? 'Mes titres' : 'Titres'), titlesTable(titles, p.featuredTitle));
@@ -185,6 +193,19 @@ function rubricsColumn(p, titles, history, { mine = false, leave = null } = {}) 
 
   draw();
   return h('div', { class: 'card profile-rubrics' }, head, body);
+}
+
+/** Another player's finished runs in one mode, in a dialog (when they show them to this viewer). */
+async function openRuns(p, mode) {
+  let runs;
+  try { runs = (await srv.get(`/users/${encodeURIComponent(p.id)}/runs?mode=${encodeURIComponent(mode)}`)).runs || []; } catch (e) { errorToast(e); return; }
+  const outcome = (r) => (r.won ? 'Réussie' : r.outcome === 'defeat' ? 'Perdue' : r.outcome === 'abandon' ? 'Arrêtée' : 'Terminée');
+  modal({ title: `Parties de ${p.name} · ${modeLabel(mode)}`, wide: true, body: runs.length
+    ? h('table', { class: 'stat-table' },
+      h('thead', null, h('tr', null, ['Date', 'Salle', 'Version', 'Joueurs', 'Issue', 'Captures', 'Morts', 'Badges'].map((c) => h('th', null, c)))),
+      h('tbody', null, runs.map((r) => h('tr', null, h('td', null, day(r.at)), h('td', null, r.room || '—'), h('td', null, gameShort(r.gameId)),
+        h('td', null, r.players), h('td', null, outcome(r)), h('td', null, r.captures), h('td', null, r.deaths), h('td', null, r.badges)))))
+    : h('p', { class: 'muted small' }, 'Aucune partie terminée dans ce mode.') });
 }
 
 /** The two columns of a profile (one above the other when the profile is narrow: a phone, a small window). */
