@@ -39,7 +39,8 @@ foreach ($check in @('slt.server.EventSchemaTest', 'slt.server.CapabilitiesTest'
         'slt.server.RecordsTest', 'slt.server.RunChecksTest', 'slt.player.DsShinyTest', 'slt.player.DsSaveTest',
         'slt.player.track.NdsMapTest', 'slt.server.ShinyRamTest', 'slt.server.TitleRunTest',
         'slt.player.track.BadgeMaskTest', 'slt.server.TitlesTest', 'slt.server.ProfileTest')) {
-    & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' $Classes $check
+    # the repository on the class path too: the public pages of the server (web\legal) are read from it
+    & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' ($Classes + [IO.Path]::PathSeparator + $Root) $check
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 $javaArgs = @('--enable-preview', '-Dstdout.encoding=UTF-8', $web, '-cp', $Classes, 'slt.server.RoomReplay',

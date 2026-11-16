@@ -38,7 +38,7 @@ export const srv = {
 };
 
 /** Opens a page of the web in the browser: 'confidentialite', 'conditions', 'suppression', 'site', 'source'. */
-export const openPage = (page) => local.post('/api/open', { page });
+export const openPage = (page, extra = {}) => local.post('/api/open', { page, ...extra });
 
 export async function pollJob(jobId, onUpdate) {
   for (;;) {

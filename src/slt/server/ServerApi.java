@@ -72,7 +72,11 @@ final class ServerApi {
 
     private boolean page(HttpExchange ex, String path) throws java.io.IOException {
         String file = PAGES.get(path.endsWith("/") && path.length() > 1 ? path.substring(0, path.length() - 1) : path);
-        if (file == null && path.matches("/legal/[a-z0-9-]+\\.(css|svg|png)")) {
+        // a player's profile shared as a link: one page, which asks the public route for the profile
+        if (file == null && path.matches("/joueur/[A-Za-z0-9_.-]{1,40}/?")) {
+            file = "profil.html";
+        }
+        if (file == null && path.matches("/legal/[a-z0-9-]+\\.(css|js|svg|png)")) {
             file = path.substring("/legal/".length());
         }
         if (file == null || !"GET".equals(ex.getRequestMethod())) {
@@ -86,6 +90,7 @@ final class ServerApi {
             data = in.readAllBytes();
         }
         String type = file.endsWith(".html") ? "text/html; charset=utf-8" : file.endsWith(".css") ? "text/css; charset=utf-8"
+                : file.endsWith(".js") ? "text/javascript; charset=utf-8"
                 : file.endsWith(".svg") ? "image/svg+xml" : "image/png";
         ex.getResponseHeaders().set("Cache-Control", "public, max-age=3600");
         ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
@@ -258,6 +263,39 @@ final class ServerApi {
                 throw new Http.Fail(404, "Pas de photo.");
             }
             ex.getResponseHeaders().set("Cache-Control", "private, max-age=86400");
+            Http.bytes(ex, 200, "image/png", img);
+        });
+        // ------------------------------------------------------------ the profile shared as a link (no account needed)
+        // only a profile its player made public; an unknown name gets the same answer, so the page tells nobody who has an account
+        r.on("GET", "/api/public/players/{name}", (ex, p) -> {
+            Accounts.User o = publicPlayer(p.get("name"));
+            Map<String, Object> m = o.profile();
+            m.remove("id");
+            m.remove("favGame");
+            m.put("playTime", server.playTimes.total(o.id));
+            m.put("online", hub.online(o.id));
+            m.put("titles", titles.of(o.id, server.userCount()));
+            m.put("history", Json.obj(server.playTimes.intoHistory(o.id, rooms.history(o.id)).get("modes")));
+            // the list of the runs: only when the player shows it to everyone
+            if ("all".equals(o.historyVisibility)) {
+                List<Object> runs = new ArrayList<>();
+                for (Object run : Records.ofPlayer(rooms.runs(), o.id, null)) {
+                    Map<String, Object> x = Json.obj(run);
+                    x.remove("roomId");
+                    runs.add(x);
+                }
+                m.put("runs", runs.subList(0, Math.min(200, runs.size())));
+            }
+            ex.getResponseHeaders().set("Cache-Control", "no-store");
+            Http.json(ex, 200, m);
+        });
+        r.on("GET", "/api/public/players/{name}/avatar", (ex, p) -> {
+            byte[] img = avatars.get(publicPlayer(p.get("name")).id);
+            if (img == null) {
+                throw new Http.Fail(404, "Pas de photo.");
+            }
+            ex.getResponseHeaders().set("Cache-Control", "public, max-age=3600");
+            ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
             Http.bytes(ex, 200, "image/png", img);
         });
         r.on("POST", "/api/users/{id}/block", (ex, p) -> {
@@ -648,6 +686,15 @@ final class ServerApi {
     /** Whether the viewer sees the list of the owner's runs: the profile and the history both allow it. */
     private boolean seesRuns(Accounts.User owner, Accounts.User viewer) {
         return seesProfile(owner, viewer) && (chat.admin(viewer) || Accounts.allows(owner, viewer, owner.historyVisibility));
+    }
+
+    /** The player of a shared link, when their profile is public; otherwise the same refusal as for a name nobody has. */
+    private Accounts.User publicPlayer(String username) {
+        Accounts.User o = accounts.byUsername(username);
+        if (o == null || !"public".equals(o.profileVisibility)) {
+            throw new Http.Fail(404, "Ce profil n'est pas public.");
+        }
+        return o;
     }
 
     private Accounts.User other(String id) {

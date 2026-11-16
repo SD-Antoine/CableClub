@@ -94,9 +94,18 @@ final class LocalApi {
         // a page of the web, in the browser: the legal pages of the server in use, the Cable Club site
         r.on("POST", "/api/open", (ex, p) -> {
             String base = app.link.base() != null ? app.link.base() : "https://play.cableclub.app";
-            String page = Json.str(Http.readJson(ex), "page");
+            Map<String, Object> b = Http.readJson(ex);
+            String page = Json.str(b, "page");
+            String username = Json.str(b, "username");
             Desktop.browse(switch (page == null ? "" : page) {
                 case "confidentialite" -> base + "/confidentialite";
+                // a player's profile shared as a link
+                case "joueur" -> {
+                    if (username == null || !username.matches("[A-Za-z0-9_.-]{1,40}")) {
+                        throw new Http.Fail(400, "Identifiant invalide.");
+                    }
+                    yield base + "/joueur/" + username;
+                }
                 case "conditions" -> base + "/conditions";
                 case "suppression" -> base + "/compte/suppression";
                 case "site" -> "https://cableclub.app";

@@ -3,7 +3,7 @@
 // (history by mode and version, titles, suggestions). The same view, read only, opens on any name or picture.
 
 import { h, mount, btn, avatar, modal, act, toast, errorToast, field, confirmDialog, dateTime, keepScroll, icon, switchEl, seg } from '../ui.js';
-import { local, srv } from '../api.js';
+import { local, srv, openPage } from '../api.js';
 import { store, refreshState, refreshFriends, me } from '../store.js';
 import { GAMES, gameName } from '../data/games.js';
 import { mobile } from '../platform.js';
@@ -213,6 +213,43 @@ function profileLayout(left, right) {
   return h('div', { class: 'profile-wrap' }, h('div', { class: 'profile-layout' }, left, right));
 }
 
+/** Whether the server is only reachable on this computer or its local network (the link then opens nowhere else). */
+function localAddress(url) {
+  let host;
+  try { host = new URL(url).hostname.replace(/^\[|\]$/g, ''); } catch { return false; }
+  return host === 'localhost' || host.endsWith('.local') || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(host)
+    || host === '::1' || /^f[cd]|^fe80/i.test(host);
+}
+
+/** The link of a profile, opened in any web browser: only public profiles show there. */
+function shareProfile(p, mine) {
+  const server = store.state?.link?.server;
+  if (!server) return;
+  const url = `${server.replace(/\/+$/, '')}/joueur/${encodeURIComponent(p.username)}`;
+  const input = h('input', { class: 'input mono', value: url, readonly: true, onfocus: (e) => e.target.select() });
+  const pub = p.profileVisibility === 'public';
+  modal({
+    title: mine ? 'Partager mon profil' : `Partager le profil de ${p.name}`,
+    body: h('div', { class: 'stack' },
+      h('p', { class: 'muted small' }, 'Ce lien ouvre le profil dans n’importe quel navigateur, sans compte Cable Club.'),
+      input,
+      !pub ? h('p', { class: 'small' }, mine
+        ? 'Votre profil n’est pas public : le lien affichera seulement « Ce profil n’est pas public ». Vous pouvez le rendre public dans Réglages › Confidentialité.'
+        : 'Ce profil n’est pas public : le lien n’affichera rien de lui.') : null,
+      pub && mine ? h('p', { class: 'faint small' }, p.historyVisibility === 'all'
+        ? 'La page montre la partie gauche de votre profil, votre historique, vos titres et la liste de vos parties terminées.'
+        : 'La page montre la partie gauche de votre profil, votre historique et vos titres ; pas la liste de vos parties (réservée selon Réglages › Confidentialité).') : null,
+      localAddress(server) ? h('p', { class: 'small' }, 'Ce serveur a une adresse locale : le lien ne s’ouvre que sur cet ordinateur ou ce réseau.') : null),
+    actions: [
+      btn('Ouvrir dans le navigateur', () => openPage('joueur', { username: p.username }).catch(errorToast), { kind: 'ghost', iconName: 'globe' }),
+      btn('Copier le lien', () => {
+        input.select();
+        navigator.clipboard?.writeText(url).then(() => toast('Lien du profil copié.', 'ok', { ms: 1500 }), () => {});
+      }, { kind: 'primary' }),
+    ],
+  });
+}
+
 /** The profile of a player, read only, in a large dialog (it opens on any name, in a game too). */
 export async function openProfile(userId) {
   const self = me();
@@ -234,7 +271,10 @@ export async function openProfile(userId) {
 
   function actions() {
     // my own card (my name in a room, in a game): what others see, and the way to change it
-    if (p.friend === 'me') return [btn('Modifier mon profil', () => { dlg.close(); location.hash = '#/profil'; }, { kind: 'primary', iconName: 'edit' })];
+    if (p.friend === 'me') {
+      return [btn('Modifier mon profil', () => { dlg.close(); location.hash = '#/profil'; }, { kind: 'primary', iconName: 'edit' }),
+        btn('Partager', () => shareProfile({ ...p, ...me() }, true), { kind: 'ghost', iconName: 'globe' })];
+    }
     const out = [];
     if (p.friend === 'friends') {
       out.push(btn('Message privé', () => { dlg.close(); location.hash = `#/chat/dm-${p.id}`; }, { kind: 'primary', iconName: 'chat' }));
@@ -260,6 +300,7 @@ export async function openProfile(userId) {
       if (!p.blocked && !await confirmDialog(`Bloquer ${p.name}`, 'Vous ne verrez plus ses messages dans le chat et il ne pourra plus vous écrire en privé.', { okLabel: 'Bloquer', danger: true })) return;
       act(b, async () => { await srv.post(`/users/${p.id}/block`, { on: !p.blocked }); p.blocked = !p.blocked; draw(); });
     }, { kind: 'ghost danger small', iconName: 'block' }));
+    if (p.profileVisibility === 'public') out.push(btn('Partager', () => shareProfile(p, false), { kind: 'ghost small', iconName: 'globe' }));
     out.push(btn('Signaler', () => openReport({ userId: p.id, name: p.name }), { kind: 'ghost small', iconName: 'flag' }));
     if (self?.admin) {
       out.push(btn('Rendre muet 24 h', (e) => act(e.currentTarget, async () => {
@@ -333,9 +374,10 @@ export function renderProfile(container) {
     const newPw = h('input', { class: 'input', type: 'password', autocomplete: 'new-password' });
     const restore = keepScroll(page);
     mount(page,
-      h('div', { class: 'page-head' }, h('div', { class: mobile ? 'row top' : null },
+      h('div', { class: 'page-head' }, h('div', { class: 'row top' },
         mobile ? h('a', { class: 'btn ghost icon-only', href: '#/moi', title: 'Retour' }, icon('back')) : null,
-        h('div', null, h('h1', null, 'Mon profil'), h('p', null, 'Ce que les autres joueurs voient en touchant votre nom ou votre photo.')))),
+        h('div', { class: 'grow' }, h('h1', null, 'Mon profil'), h('p', null, 'Ce que les autres joueurs voient en touchant votre nom ou votre photo.')),
+        btn('Partager', () => shareProfile(me() || {}, true), { kind: 'ghost', iconName: 'globe' }))),
       columns,
       // the leaderboards: nobody appears in them without asking (point 3)
       h('div', { class: 'section-title' }, h('h2', null, 'Classements')),

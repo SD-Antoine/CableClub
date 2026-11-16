@@ -35,7 +35,7 @@ public final class ProfileTest {
                 files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             }
         }
-        System.out.println(failed == 0 ? "ok     profil (préférés, temps de jeu, historique, titres, confidentialité)" : "ÉCHEC  profil : " + failed + " cas");
+        System.out.println(failed == 0 ? "ok     profil (préférés, temps de jeu, historique, titres, confidentialité, lien partagé)" : "ÉCHEC  profil : " + failed + " cas");
         System.exit(failed == 0 ? 0 : 1);
     }
 
@@ -117,6 +117,37 @@ public final class ProfileTest {
             Files.writeString(dir.resolve("admins.txt"), "modo\n");
             check(!Json.bool(Json.parseObject(call(http, base, "GET", profile, modo, null)[1]), "restricted", true), "un modérateur voit tout");
             check("400".equals(call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "secret"))[0]), "une valeur inconnue : refusée");
+
+            // the profile shared as a link, read without an account: public profiles only, the runs when shown to everyone
+            String shared = "/api/public/players/alice";
+            String[] closed = call(http, base, "GET", shared, null, null);
+            String[] nobody = call(http, base, "GET", "/api/public/players/personne", null, null);
+            check("404".equals(closed[0]) && closed[1].equals(nobody[1]) && !closed[1].contains("Alice") && !closed[1].contains("alice"),
+                    "profil privé : rien sur le web, la même réponse qu'un identifiant que personne n'a");
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "friends"));
+            check("404".equals(call(http, base, "GET", shared, null, null)[0]), "profil réservé aux amis : rien sur le web");
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "public", "bio", "Ma bio"));
+            String[] open = call(http, base, "GET", shared, null, null);
+            Map<String, Object> pub = Json.parseObject(open[1]);
+            check("200".equals(open[0]) && "Ma bio".equals(Json.str(pub, "bio")) && Json.num(pub, "playTime", -1) == 180_000
+                    && !Json.arr(pub.get("titles")).isEmpty() && Json.obj(pub.get("history")).containsKey("nuzlocke")
+                    && Json.arr(pub.get("runs")) != null && !pub.containsKey("id") && !open[1].contains(aliceId),
+                    "profil public : sur le web, sans l'identifiant interne ; parties montrées à tout le monde");
+            check("200".equals(call(http, base, "GET", "/api/public/players/ALICE", null, null)[0]), "l'identifiant, sans tenir compte des majuscules");
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("historyVisibility", "friends"));
+            check(!Json.parseObject(call(http, base, "GET", shared, null, null)[1]).containsKey("runs"), "parties réservées aux amis : pas sur le web");
+            check("404".equals(call(http, base, "GET", shared + "/avatar", null, null)[0]), "pas de photo");
+            call(http, base, "POST", "/api/me/avatar", alice, Json.map("data", png()));
+            String[] pic = call(http, base, "GET", shared + "/avatar", null, null);
+            call(http, base, "POST", "/api/me/profile", alice, Json.map("profileVisibility", "private"));
+            check("200".equals(pic[0]) && "404".equals(call(http, base, "GET", shared + "/avatar", null, null)[0]),
+                    "la photo d'un profil public seulement");
+            String[] page = call(http, base, "GET", "/joueur/alice", null, null);
+            String[] script = call(http, base, "GET", "/legal/profil.js", null, null);
+            check("200".equals(page[0]) && page[1].contains("/legal/profil.js") && !page[1].contains("Alice")
+                    && "200".equals(script[0]) && script[1].contains("/api/public/players/"), "la page du lien, la même pour tous les profils");
+            check("200".equals(call(http, base, "GET", "/joueur/quelqu-un", null, null)[0]) && !call(http, base, "GET", "/joueur/a/b", null, null)[1].contains("profil.js"),
+                    "la page : un identifiant seulement");
         } finally {
             server.stop();
         }
@@ -128,10 +159,18 @@ public final class ProfileTest {
         Accounts accounts = new Accounts(dir);
         Accounts.User alice = accounts.byUsername("alice");
         check(alice != null && List.of("nuzlocke", "soullink").equals(alice.favModes) && alice.favGames.size() == 3
-                && "private".equals(alice.profileVisibility) && "all".equals(alice.historyVisibility), "relus au redémarrage");
+                && "private".equals(alice.profileVisibility) && "friends".equals(alice.historyVisibility), "relus au redémarrage");
         Map<String, Object> old = Json.map("id", "ancien", "username", "ancien", "display", "Ancien", "createdAt", 1L, "favGame", "gold");
         Accounts.User former = Accounts.User.fromJson(old);
         check(List.of("gold").equals(former.favGames) && former.favModes.isEmpty(), "un compte d'avant : son jeu favori devient sa version préférée");
+    }
+
+    /** A small PNG, in base64, as the app sends a profile picture. */
+    private static String png() throws IOException {
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(img, "png", out);
+        return java.util.Base64.getEncoder().encodeToString(out.toByteArray());
     }
 
     private static long totalOf(Path dir, String username) throws IOException {
