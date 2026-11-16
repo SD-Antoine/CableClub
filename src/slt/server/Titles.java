@@ -224,15 +224,39 @@ final class Titles {
 
     /** The titles of an account, as anybody may see them: with their words, without the room; a v2 once the title is held. */
     synchronized List<Object> of(String userId) {
+        return of(userId, 0);
+    }
+
+    /**
+     * The same, with the mode each was won in (the Vanilla rooms alone give titles so far) and, given the number of
+     * accounts of the server, the share of them that hold the title itself (0 to 100, rounded).
+     */
+    synchronized List<Object> of(String userId, long accounts) {
         List<Object> out = new ArrayList<>();
         for (Map<String, Object> e : byUser.getOrDefault(userId, List.of())) {
             Map<String, Object> t = byId(Json.str(e, "id"));
             if (t != null && (!"v2".equals(e.get("variant")) || owns(userId, Json.str(e, "id")))) {
-                out.add(Json.map("id", t.get("id"), "kind", t.get("kind"), "gen", t.get("gen"), "name", t.get("name"),
-                        "text", t.get("text"), "variant", e.get("variant"), "game", e.get("game"), "at", e.get("at")));
+                Map<String, Object> m = Json.map("id", t.get("id"), "kind", t.get("kind"), "gen", t.get("gen"), "name", t.get("name"),
+                        "text", t.get("text"), "variant", e.get("variant"), "game", e.get("game"), "at", e.get("at"),
+                        "mode", e.get("mode") == null ? "vanilla" : e.get("mode"));
+                if (accounts > 0) {
+                    m.put("share", Math.round(100.0 * holders(Json.str(e, "id")) / accounts));
+                }
+                out.add(m);
             }
         }
         return out;
+    }
+
+    /** How many accounts hold this title itself. */
+    synchronized long holders(String titleId) {
+        long n = 0;
+        for (String user : byUser.keySet()) {
+            if (owns(user, titleId)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /**

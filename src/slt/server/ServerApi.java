@@ -179,7 +179,7 @@ final class ServerApi {
             rooms.renamed(u);
             Http.json(ex, 200, me(u));
         });
-        r.on("GET", "/api/me/titles", (ex, p) -> Http.json(ex, 200, Json.map("titles", titles.of(user(ex).id))));
+        r.on("GET", "/api/me/titles", (ex, p) -> Http.json(ex, 200, Json.map("titles", titles.of(user(ex).id, server.userCount()))));
         // the secret access: its words for an account that opened it, otherwise the answer of a path that does not exist
         r.on("GET", "/api/me/secret", (ex, p) -> {
             String text = titles.secret(user(ex).id);
@@ -190,7 +190,12 @@ final class ServerApi {
         });
         r.on("GET", "/api/users/{id}/titles", (ex, p) -> {
             user(ex);
-            Http.json(ex, 200, Json.map("titles", titles.of(other(p.get("id")).id)));
+            Http.json(ex, 200, Json.map("titles", titles.of(other(p.get("id")).id, server.userCount())));
+        });
+        // a player's history on their profile: by mode, then by version
+        r.on("GET", "/api/users/{id}/history", (ex, p) -> {
+            user(ex);
+            Http.json(ex, 200, rooms.history(other(p.get("id")).id));
         });
         // profile picture: any image (base64), stored as a 128 x 128 PNG
         r.on("POST", "/api/me/avatar", (ex, p) -> {

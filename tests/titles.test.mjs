@@ -47,5 +47,14 @@ check(list[0].id === 'g2.gym1', 'la liste reçue ne change pas');
 check(featuredOf(list, 'g1.champion1')?.id === 'g1.champion1', 'titre mis en avant');
 check(featuredOf(list, 'g9.gym1') === null && featuredOf(list, null) === null, 'titre plus détenu, ou aucun : rien');
 
+// the titles by region: a title and its v2 as one, the League first in its region, only the regions held
+const { titlesByRegion, REGIONS } = await import('../web/js/data/titles.js');
+const groups = titlesByRegion(list);
+check(groups.map((g) => g.region).join() === 'Kanto,Johto', 'les régions dans l\'ordre des jeux, seulement celles qui ont un titre');
+check(groups[0].items.map((i) => i.title.id).join() === 'g1.champion1,g1.gym2,g1.gym10', 'la Ligue en tête de sa région, puis l\'ordre des titres');
+check(groups[0].items[1].v2?.variant === 'v2' && !isV2(groups[0].items[1].title) && groups[0].items[2].v2 === null, 'un titre et sa v2 : un seul, marqué v2');
+check(groups.reduce((n, g) => n + g.items.length, 0) === 4, 'quatre titres affichés pour cinq reçus');
+check([1, 2, 3, 4, 5].every((g) => !!REGIONS[g]) && catalogue.every((t) => !!REGIONS[t.gen]), 'une région pour chaque génération du catalogue');
+
 console.log(failed ? `ÉCHEC  parties à titres : ${failed} cas` : 'ok     parties à titres');
 process.exit(failed ? 1 : 0);

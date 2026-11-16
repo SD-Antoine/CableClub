@@ -55,6 +55,9 @@ public final class Accounts {
         public String bio = "";
         public String favGame = "";
         public String favPokemon = "";
+        /** The favourite modes (tab ids) and versions (game ids), up to 3 each, the first the favourite of all. */
+        public final List<String> favModes = new ArrayList<>();
+        public final List<String> favGames = new ArrayList<>();
         /** When the profile picture was last changed (0 = none): its version in the addresses. */
         public long avatarAt;
         /** No message in the general chat until then (moderation). */
@@ -82,7 +85,9 @@ public final class Accounts {
         public Map<String, Object> profile() {
             Map<String, Object> m = pub();
             m.put("bio", bio);
-            m.put("favGame", favGame);
+            m.put("favGame", favGames.isEmpty() ? favGame : favGames.get(0));
+            m.put("favGames", new ArrayList<Object>(favGames));
+            m.put("favModes", new ArrayList<Object>(favModes));
             m.put("favPokemon", favPokemon);
             m.put("createdAt", createdAt);
             m.put("featuredTitle", featuredTitle);
@@ -94,7 +99,8 @@ public final class Accounts {
                     "iterations", (long) iterations, "createdAt", createdAt,
                     "friends", new ArrayList<Object>(friends), "incoming", new ArrayList<Object>(incoming),
                     "outgoing", new ArrayList<Object>(outgoing), "blocked", new ArrayList<Object>(blocked),
-                    "bio", bio, "favGame", favGame, "favPokemon", favPokemon, "avatarAt", avatarAt,
+                    "bio", bio, "favGame", favGame, "favGames", new ArrayList<Object>(favGames),
+                    "favModes", new ArrayList<Object>(favModes), "favPokemon", favPokemon, "avatarAt", avatarAt,
                     "mutedUntil", mutedUntil, "termsAt", termsAt, "ranked", ranked, "featuredTitle", featuredTitle);
         }
 
@@ -111,6 +117,12 @@ public final class Accounts {
             u.bio = Json.str(m, "bio") == null ? "" : Json.str(m, "bio");
             u.favGame = Json.str(m, "favGame") == null ? "" : Json.str(m, "favGame");
             u.favPokemon = Json.str(m, "favPokemon") == null ? "" : Json.str(m, "favPokemon");
+            // before the favourite versions, one favourite game: the first of them
+            if (m.get("favGames") == null && !u.favGame.isEmpty()) {
+                u.favGames.add(u.favGame);
+            }
+            stringList(m.get("favGames"), u.favGames);
+            stringList(m.get("favModes"), u.favModes);
             u.avatarAt = Json.num(m, "avatarAt", 0);
             u.mutedUntil = Json.num(m, "mutedUntil", 0);
             u.termsAt = Json.num(m, "termsAt", 0);
@@ -226,10 +238,22 @@ public final class Accounts {
         String bio = b.containsKey("bio") ? cleanText(Json.str(b, "bio"), 160, "Bio") : user.bio;
         String game = b.containsKey("favGame") ? cleanText(Json.str(b, "favGame"), 40, "Jeu favori") : user.favGame;
         String mon = b.containsKey("favPokemon") ? cleanText(Json.str(b, "favPokemon"), 24, "Pokémon favori") : user.favPokemon;
+        List<String> modes = b.containsKey("favModes") ? favourites(b.get("favModes"), "Modes préférés") : user.favModes;
+        List<String> games = b.containsKey("favGames") ? favourites(b.get("favGames"), "Versions préférées")
+                : b.containsKey("favGame") ? (game.isEmpty() ? List.of() : List.of(game)) : user.favGames;
         user.display = name;
         user.bio = bio;
         user.favGame = game;
         user.favPokemon = mon;
+        if (modes != user.favModes) {
+            user.favModes.clear();
+            user.favModes.addAll(modes);
+        }
+        if (games != user.favGames) {
+            user.favGames.clear();
+            user.favGames.addAll(games);
+        }
+        user.favGame = user.favGames.isEmpty() ? "" : user.favGames.get(0);
         if (b.get("ranked") instanceof Boolean on) {
             user.ranked = on;
         }
@@ -238,6 +262,31 @@ public final class Accounts {
             user.featuredTitle = title == null || title.isEmpty() ? null : title;
         }
         save();
+    }
+
+    /** Up to 3 favourites, in their order: ids (letters, digits, « - », « _ »), each once. */
+    static List<String> favourites(Object value, String what) {
+        List<Object> list = Json.arr(value);
+        if (value != null && list == null) {
+            throw new Http.Fail(400, what + " : une liste est attendue.");
+        }
+        List<String> out = new ArrayList<>();
+        for (Object o : list == null ? List.of() : list) {
+            String id = o == null ? "" : String.valueOf(o).trim();
+            if (id.isEmpty()) {
+                continue;
+            }
+            if (!id.matches("[a-z0-9_-]{1,32}")) {
+                throw new Http.Fail(400, what + " : « " + id + " » n'est pas un identifiant.");
+            }
+            if (!out.contains(id)) {
+                out.add(id);
+            }
+        }
+        if (out.size() > 3) {
+            throw new Http.Fail(400, what + " : 3 au plus.");
+        }
+        return out;
     }
 
     public synchronized void avatarChanged(User user, boolean present) {
@@ -496,6 +545,16 @@ public final class Accounts {
             Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             Log.error("Serveur : écriture impossible de " + file, e);
+        }
+    }
+
+    /** The favourites read again: up to 3, each once. */
+    static void stringList(Object list, List<String> into) {
+        List<Object> l = Json.arr(list);
+        for (Object o : l == null ? List.of() : l) {
+            if (o != null && !o.toString().isEmpty() && !into.contains(o.toString()) && into.size() < 3) {
+                into.add(o.toString());
+            }
         }
     }
 

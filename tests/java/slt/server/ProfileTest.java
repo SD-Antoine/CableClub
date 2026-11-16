@@ -1,0 +1,117 @@
+package slt.server;
+
+import slt.Json;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * The profile, on a real server: the favourite modes and versions (three each, ranked, read again after a restart;
+ * the favourite game of before becomes the first version), a player's history by mode and version, the share of the
+ * players who hold each title.
+ */
+public final class ProfileTest {
+
+    private static int failed;
+
+    public static void main(String[] args) throws Exception {
+        Path dir = Files.createTempDirectory("cableclub-profil");
+        try {
+            run(dir);
+        } finally {
+            Room.checks = List.of();
+            Room.titleGrant = (userId, titleId, gameId, roomId) -> true;
+            Room.titleHeld = (userId, titleId) -> true;
+            try (Stream<Path> files = Files.walk(dir)) {
+                files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+            }
+        }
+        System.out.println(failed == 0 ? "ok     profil (préférés, historique, part des titres)" : "ÉCHEC  profil : " + failed + " cas");
+        System.exit(failed == 0 ? 0 : 1);
+    }
+
+    private static void run(Path dir) throws Exception {
+        SltServer server = new SltServer(dir, "test");
+        try {
+            server.start("127.0.0.1", 0, null, null);
+            String base = "http://127.0.0.1:" + server.port();
+            HttpClient http = HttpClient.newHttpClient();
+            String alice = register(http, base, "alice");
+            String bob = register(http, base, "bob");
+            String aliceId = Json.str(Json.parseObject(call(http, base, "GET", "/api/me", alice, null)[1]), "id");
+            String bobId = Json.str(Json.parseObject(call(http, base, "GET", "/api/me", bob, null)[1]), "id");
+
+            // three favourite modes and versions, ranked, each once
+            String[] saved = call(http, base, "POST", "/api/me/profile", alice,
+                    Json.map("favModes", List.of("nuzlocke", "soullink", "nuzlocke"), "favGames", List.of("emerald", "platinum", "crystal")));
+            Map<String, Object> seen = Json.parseObject(call(http, base, "GET", "/api/users/" + aliceId, bob, null)[1]);
+            check("200".equals(saved[0]) && List.of("nuzlocke", "soullink").equals(Json.arr(seen.get("favModes")))
+                    && List.of("emerald", "platinum", "crystal").equals(Json.arr(seen.get("favGames"))), "les préférés, dans leur ordre, chacun une fois");
+            check("emerald".equals(Json.str(seen, "favGame")), "le jeu favori d'avant : la première version");
+            check("400".equals(call(http, base, "POST", "/api/me/profile", alice,
+                    Json.map("favGames", List.of("red", "blue", "gold", "silver")))[0]), "quatre versions : refusé");
+            check("400".equals(call(http, base, "POST", "/api/me/profile", alice, Json.map("favModes", List.of("Mon mode !")))[0]),
+                    "un identifiant mal formé : refusé");
+            call(http, base, "POST", "/api/me/profile", bob, Json.map("favGame", "red"));
+            Map<String, Object> bobSeen = Json.parseObject(call(http, base, "GET", "/api/users/" + bobId, alice, null)[1]);
+            check(List.of("red").equals(Json.arr(bobSeen.get("favGames"))), "un ancien client (un seul jeu favori) : une version préférée");
+
+            // the history: nothing launched yet
+            String[] history = call(http, base, "GET", "/api/users/" + aliceId + "/history", bob, null);
+            check("200".equals(history[0]) && Json.obj(Json.parseObject(history[1]).get("modes")).isEmpty(), "l'historique d'un joueur sans partie : vide");
+
+            // the share of the players who hold a title (1 of the 2 accounts), the mode it was won in
+            server.titles.grant(aliceId, "g1.gym1", "red", "salle");
+            List<Object> titles = Json.arr(Json.parseObject(call(http, base, "GET", "/api/users/" + aliceId + "/titles", bob, null)[1]).get("titles"));
+            Map<String, Object> t = Json.obj(titles.get(0));
+            check(Json.num(t, "share", -1) == 50 && "vanilla".equals(Json.str(t, "mode")), "la part des joueurs qui ont le titre, et son mode");
+        } finally {
+            server.stop();
+        }
+
+        // read again after a restart; an account saved before the favourite versions
+        Accounts accounts = new Accounts(dir);
+        Accounts.User alice = accounts.byUsername("alice");
+        check(alice != null && List.of("nuzlocke", "soullink").equals(alice.favModes) && alice.favGames.size() == 3, "relus au redémarrage");
+        Map<String, Object> old = Json.map("id", "ancien", "username", "ancien", "display", "Ancien", "createdAt", 1L, "favGame", "gold");
+        Accounts.User former = Accounts.User.fromJson(old);
+        check(List.of("gold").equals(former.favGames) && former.favModes.isEmpty(), "un compte d'avant : son jeu favori devient sa version préférée");
+    }
+
+    private static String register(HttpClient http, String base, String name) throws IOException, InterruptedException {
+        String[] r = call(http, base, "POST", "/api/auth/register", null,
+                Json.map("username", name, "password", "mot-de-passe-de-test", "name", name, "terms", true));
+        return Json.str(Json.parseObject(r[1]), "token");
+    }
+
+    private static String[] call(HttpClient http, String base, String method, String path, String token, Map<String, Object> body)
+            throws IOException, InterruptedException {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(base + path));
+        if (token != null) {
+            b.header("Authorization", "Bearer " + token);
+        }
+        if (body != null) {
+            b.header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(Json.stringify(body)));
+        } else {
+            b.method(method, HttpRequest.BodyPublishers.noBody());
+        }
+        HttpResponse<String> res = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+        return new String[]{String.valueOf(res.statusCode()), res.body()};
+    }
+
+    private static void check(boolean ok, String what) {
+        if (!ok) {
+            failed++;
+            System.out.println("  " + what);
+        }
+    }
+}

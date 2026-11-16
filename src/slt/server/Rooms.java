@@ -177,6 +177,41 @@ public final class Rooms {
         return Json.map("played", played, "won", won, "running", running);
     }
 
+    /**
+     * A player's history on their profile: by mode (the tab of each mode), then by version, the rooms launched (in
+     * progress or ended), those won and those in progress, and the time played (not measured yet: 0).
+     * {"modes": {family: {gameId: {played, won, running, time}}}}
+     */
+    Map<String, Object> history(String userId) {
+        Map<String, Map<String, long[]>> byMode = new LinkedHashMap<>();
+        for (Room r : rooms.values()) {
+            synchronized (r) {
+                if (!r.history.contains(userId) || "lobby".equals(r.state)) {
+                    continue;
+                }
+                String game = Json.str(r.game, "gameId");
+                long[] t = byMode.computeIfAbsent(r.spec().family(), k -> new LinkedHashMap<>())
+                        .computeIfAbsent(game == null ? "?" : game, k -> new long[4]);
+                t[0]++;
+                if ("running".equals(r.state)) {
+                    t[2]++;
+                }
+                for (Records.Run run : Records.of(r)) {
+                    if (userId.equals(run.userId()) && run.won()) {
+                        t[1]++;
+                    }
+                }
+            }
+        }
+        Map<String, Object> modes = new LinkedHashMap<>();
+        byMode.forEach((mode, games) -> {
+            Map<String, Object> g = new LinkedHashMap<>();
+            games.forEach((game, t) -> g.put(game, Json.map("played", t[0], "won", t[1], "running", t[2], "time", t[3])));
+            modes.put(mode, g);
+        });
+        return Json.map("modes", modes);
+    }
+
     /** A line in the journal of a room (results of the battles between its players). */
     void journal(Room r, String type, String text) {
         synchronized (r) {
