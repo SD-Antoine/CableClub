@@ -22,12 +22,19 @@ import java.util.Set;
 final class Titles {
 
     private static volatile List<Map<String, Object>> catalogue;
+    /** The generations whose League titles open the secret access, one each. */
+    static final int SECRET_GENERATIONS = 5;
+    /** The sequels: their League title is not one of an original game, it does not open the secret access. */
+    private static final Set<String> SEQUELS = Set.of("black2", "white2");
 
     private final Path file;
+    /** The words of the secret access: a file of the server's data, never in the repository (none: nothing to show). */
+    private final Path secretFile;
     private final Map<String, List<Map<String, Object>>> byUser = new LinkedHashMap<>();
 
     Titles(Path base) {
         this.file = base.resolve("titres.json");
+        this.secretFile = base.resolve("secret.txt");
         if (Files.isRegularFile(file)) {
             try {
                 Map<String, Object> m = Json.obj(Json.parseObject(Files.readString(file, StandardCharsets.UTF_8)).get("users"));
@@ -149,11 +156,56 @@ final class Titles {
         if (owns(userId, titleId, variant)) {
             return false;
         }
+        boolean wasUnlocked = unlocked(userId);
         byUser.computeIfAbsent(userId, k -> new ArrayList<>()).add(Json.map("id", titleId, "variant", variant, "game", gameId,
                 "room", roomId, "at", System.currentTimeMillis()));
         save();
         Log.info("Serveur : titre " + titleId + ("v2".equals(variant) ? " (v2)" : "") + " pour " + userId + " (salle " + roomId + ")");
+        if (!wasUnlocked && unlocked(userId)) {
+            Log.info("Serveur : accès secret ouvert pour " + userId);
+        }
         return true;
+    }
+
+    /** A League title of an original game (not a sequel's), the kind that opens the secret access. */
+    static boolean originalLeague(Map<String, Object> title) {
+        List<Object> games = title == null ? null : Json.arr(title.get("games"));
+        return title != null && Json.bool(title, "league", false) && games != null && !games.isEmpty()
+                && games.stream().noneMatch(SEQUELS::contains);
+    }
+
+    /**
+     * Whether the account opened the secret access: it holds a League title of an original game for each generation, the
+     * title itself (a v2 does not count). Worked out from its titles each time: a title taken back closes it again.
+     */
+    synchronized boolean unlocked(String userId) {
+        Set<Long> gens = new java.util.HashSet<>();
+        for (Map<String, Object> e : byUser.getOrDefault(userId, List.of())) {
+            Map<String, Object> t = byId(Json.str(e, "id"));
+            if (originalLeague(t) && !"v2".equals(e.get("variant"))) {
+                gens.add(Json.num(t, "gen", 0));
+            }
+        }
+        for (long g = 1; g <= SECRET_GENERATIONS; g++) {
+            if (!gens.contains(g)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The words of the secret access for this account, or null: not opened, or no words on this server. */
+    String secret(String userId) {
+        if (!unlocked(userId) || !Files.isRegularFile(secretFile)) {
+            return null;
+        }
+        try {
+            String text = Files.readString(secretFile, StandardCharsets.UTF_8).strip();
+            return text.isEmpty() ? null : text;
+        } catch (IOException e) {
+            Log.warn("Serveur : texte de l'accès secret illisible : " + e.getMessage());
+            return null;
+        }
     }
 
     /** Whether the account holds this title itself (won in one of its games, not in a remake). */

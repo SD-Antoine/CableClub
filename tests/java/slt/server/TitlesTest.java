@@ -30,6 +30,8 @@ public final class TitlesTest {
             accounts(dir);
             rooms(dir);
             remake(dir);
+            secret(dir.resolve("secret"));
+            secretRoute(dir.resolve("route"));
         } finally {
             Room.checks = List.of();
             Room.titleGrant = (userId, titleId, gameId, roomId) -> true;
@@ -176,6 +178,83 @@ public final class TitlesTest {
                 && Titles.won("black2", Set.of("g5.gym1", "g5.plasma1"), 1, 1).isEmpty(), "chaque paire de jeux ses propres titres");
         check(ids(Titles.won("heartgold", Set.of("g2.gym6"), 1 << 4, 0x1F)).equals(Set.of("g2.gym6"))
                 && ids(Titles.won("gold", Set.of("g2.gym6"), 1 << 5, 0x3F)).equals(Set.of("g2.gym6")), "« badgeIn » pour un remake aussi");
+    }
+
+    /** The secret access: a League title of an original game for each of the 5 generations, the title itself. */
+    private static void secret(Path dir) throws IOException {
+        Files.createDirectories(dir);
+        Titles titles = new Titles(dir);
+        check(Titles.originalLeague(Titles.byId("g3.champion2")) && Titles.originalLeague(Titles.byId("g5.champion"))
+                && !Titles.originalLeague(Titles.byId("g5.champion2")) && !Titles.originalLeague(Titles.byId("g1.elite")), "les titres de Ligue des jeux d'origine");
+        titles.grant("u", "g1.champion", "yellow", "s1");
+        titles.grant("u", "g2.champion", "crystal", "s2");
+        titles.grant("u", "g3.champion2", "emerald", "s3");
+        titles.grant("u", "g4.champion", "platinum", "s4");
+        titles.grant("u", "g5.champion2", "white2", "s5");
+        check(!titles.unlocked("u") && titles.secret("u") == null, "quatre générations et la Ligue d'une suite : rien");
+        titles.grant("v", "g1.champion", "red", "s1");
+        titles.grant("v", "g2.champion", "heartgold", "s2");
+        titles.grant("v", "g3.champion", "ruby", "s3");
+        titles.grant("v", "g4.champion", "diamond", "s4");
+        titles.grant("v", "g5.champion", "black", "s5");
+        check(!titles.unlocked("v"), "une v2 ne compte pas");
+        titles.grant("u", "g5.champion", "black", "s6");
+        check(titles.unlocked("u") && new Titles(dir).unlocked("u"), "les 5 générations : l'accès est ouvert");
+        check(titles.secret("u") == null, "sans texte sur le serveur : rien à montrer");
+        Files.writeString(dir.resolve("secret.txt"), "  \n");
+        check(titles.secret("u") == null, "un texte vide : rien non plus");
+        Files.writeString(dir.resolve("secret.txt"), "Une énigme.\n");
+        check("Une énigme.".equals(titles.secret("u")) && titles.secret("v") == null, "le texte, au seul compte qui a ouvert l'accès");
+        titles.forget("u");
+        check(!titles.unlocked("u") && titles.secret("u") == null, "les titres partis, l'accès se referme");
+    }
+
+    /** The route of the secret access, on a real server: the answer of a path that does not exist, unless opened. */
+    private static void secretRoute(Path dir) throws IOException {
+        SltServer server = new SltServer(dir, "test");
+        try {
+            server.start("127.0.0.1", 0, null, null);
+            String base = "http://127.0.0.1:" + server.port();
+            java.net.http.HttpClient http = java.net.http.HttpClient.newHttpClient();
+            String open = token(http, base, "ouvert");
+            String closed = token(http, base, "ferme");
+            for (String[] t : new String[][]{{"g1.champion", "red"}, {"g2.champion", "gold"}, {"g3.champion", "sapphire"},
+                    {"g4.champion", "pearl"}, {"g5.champion", "white"}}) {
+                server.titles.grant(userId(http, base, open), t[0], t[1], "salle");
+            }
+            Files.writeString(dir.resolve("secret.txt"), "Le message.");
+            String[] mine = get(http, base + "/api/me/secret", open);
+            String[] other = get(http, base + "/api/me/secret", closed);
+            String[] none = get(http, base + "/api/me/rien", closed);
+            check("200".equals(mine[0]) && "Le message.".equals(Json.str(Json.parseObject(mine[1]), "text")), "la route : le texte au compte qui a ouvert l'accès");
+            check("404".equals(other[0]) && other[1].equals(none[1].replace("/api/me/rien", "/api/me/secret")),
+                    "les autres comptes : la même réponse qu'une adresse qui n'existe pas");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            check(false, "requête interrompue");
+        } catch (Exception e) {
+            check(false, "serveur de test : " + e);
+        } finally {
+            server.stop();
+        }
+    }
+
+    private static String token(java.net.http.HttpClient http, String base, String name) throws IOException, InterruptedException {
+        String body = Json.stringify(Json.map("username", name, "password", "mot-de-passe-de-test", "name", name, "terms", true));
+        var res = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(base + "/api/auth/register"))
+                .header("Content-Type", "application/json").POST(java.net.http.HttpRequest.BodyPublishers.ofString(body)).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString());
+        return Json.str(Json.parseObject(res.body()), "token");
+    }
+
+    private static String userId(java.net.http.HttpClient http, String base, String token) throws IOException, InterruptedException {
+        return Json.str(Json.parseObject(get(http, base + "/api/me", token)[1]), "id");
+    }
+
+    private static String[] get(java.net.http.HttpClient http, String url, String token) throws IOException, InterruptedException {
+        var res = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(url)).header("Authorization", "Bearer " + token).GET().build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString());
+        return new String[]{String.valueOf(res.statusCode()), res.body()};
     }
 
     private static Set<String> ids(List<Map<String, Object>> titles) {

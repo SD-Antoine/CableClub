@@ -139,6 +139,16 @@ function shrink(file) {
   });
 }
 
+/**
+ * The heading of my titles, touched: the words of the secret access for an account that opened it (the server alone
+ * knows them); nothing at all for the others, not even an error.
+ */
+async function openSecret() {
+  let text;
+  try { text = (await srv.get('/me/secret')).text; } catch { return; }
+  if (text) modal({ title: 'Mes titres', body: h('div', { class: 'stack' }, text.split(/\n{2,}/).map((p) => h('p', { style: { whiteSpace: 'pre-line' } }, p))) });
+}
+
 /** My profile, editable. */
 export function renderProfile(container) {
   const page = h('div', { class: 'page narrow' });
@@ -216,7 +226,7 @@ export function renderProfile(container) {
             toast('Profil enregistré.', 'ok');
             draw();
           }), { kind: 'primary' }))),
-      h('div', { class: 'section-title' }, h('h2', null, 'Mes titres')),
+      h('div', { class: 'section-title' }, h('h2', { onclick: openSecret }, 'Mes titres')),
       myTitles,
       // the leaderboards: nobody appears in them without asking (point 3)
       h('div', { class: 'section-title' }, h('h2', null, 'Classements')),

@@ -180,6 +180,14 @@ final class ServerApi {
             Http.json(ex, 200, me(u));
         });
         r.on("GET", "/api/me/titles", (ex, p) -> Http.json(ex, 200, Json.map("titles", titles.of(user(ex).id))));
+        // the secret access: its words for an account that opened it, otherwise the answer of a path that does not exist
+        r.on("GET", "/api/me/secret", (ex, p) -> {
+            String text = titles.secret(user(ex).id);
+            if (text == null) {
+                throw new Http.Fail(404, "Route inconnue : /api/me/secret");
+            }
+            Http.json(ex, 200, Json.map("text", text));
+        });
         r.on("GET", "/api/users/{id}/titles", (ex, p) -> {
             user(ex);
             Http.json(ex, 200, Json.map("titles", titles.of(other(p.get("id")).id)));
