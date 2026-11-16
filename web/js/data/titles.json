@@ -19,6 +19,8 @@
       "name": "Les pieds sur terre", "text": "A remporté la dernière épreuve de Kanto." },
     { "id": "g1.boss1", "kind": "boss", "gen": 1, "games": ["red", "blue", "yellow"], "v2": ["firered", "leafgreen"], "needs": ["g1.boss1"],
       "name": "Parrain détrôné", "text": "A fait tomber le chef de l'organisation qui menaçait Kanto." },
+    { "id": "g1.boss2", "kind": "boss", "gen": 1, "games": ["yellow"], "needs": ["g1.duo"],
+      "name": "Double peine", "text": "A mis en déroute le duo de l'organisation qui suivait le Pokémon jaune à la trace." },
     { "id": "g1.elite", "kind": "elite", "gen": 1, "games": ["red", "blue", "yellow"], "v2": ["firered", "leafgreen"], "sameAttempt": true,
       "needs": ["g1.elite1", "g1.elite2", "g1.elite3", "g1.elite4"],
       "name": "Quatre à la suite", "text": "A battu le Conseil 4 de Kanto d'une seule traite." },

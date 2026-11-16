@@ -62,11 +62,11 @@ public final class GbReader implements GameReader {
 
     /**
      * The event flags, from the badges (the same block of the save: the French versions move both alike). Red and
-     * Blue: 0x3F1; Gold and Silver: 0x23B; Crystal: 0x21B (the distances of the decompilations, pret/pokered,
-     * pokegold, pokecrystal). 0: not read (Yellow, not yet).
+     * Blue: 0x3F1, Yellow too (its own block takes the 128 free bytes of Red and Blue); Gold and Silver: 0x23B;
+     * Crystal: 0x21B (the distances of the decompilations, pret/pokered, pokeyellow, pokegold, pokecrystal).
      */
     private static int flagsFromBadges(Layout layout) {
-        return layout == RB ? 0x3F1 : layout == GS ? 0x23B : layout == CRYSTAL ? 0x21B : 0;
+        return layout == RB || layout == YELLOW ? 0x3F1 : layout == GS ? 0x23B : layout == CRYSTAL ? 0x21B : 0;
     }
 
     /**
@@ -78,6 +78,24 @@ public final class GbReader implements GameReader {
             Map.entry(0x259, "g1.gym5"), Map.entry(0x361, "g1.gym6"), Map.entry(0x299, "g1.gym7"), Map.entry(0x51, "g1.gym8"),
             Map.entry(0x78F, "g1.boss1"), Map.entry(0x8E1, "g1.elite1"), Map.entry(0x8E9, "g1.elite2"),
             Map.entry(0x8F1, "g1.elite3"), Map.entry(0x8F9, "g1.elite4"));
+
+    /**
+     * Yellow: the fights of Red and Blue (the same flags, pret/pokeyellow), and the four of the duo of the organisation
+     * (Mt. Moon, the hideout, the tower, the Silph building), one id: its first one counts.
+     */
+    private static final Map<Integer, String> YELLOW_FIGHTS;
+
+    static {
+        Map<Integer, String> y = new java.util.HashMap<>(RB_FIGHTS);
+        for (int f : new int[]{0x57A, 0x6A2, 0x113, 0x784}) {
+            y.put(f, "g1.duo");
+        }
+        YELLOW_FIGHTS = Map.copyOf(y);
+    }
+
+    private static Map<Integer, String> fights(Layout layout) {
+        return layout == RB ? RB_FIGHTS : layout == YELLOW ? YELLOW_FIGHTS : GSC_FIGHTS;
+    }
 
     /**
      * Gold, Silver and Crystal (the same indexes): the gym leaders of Johto (in the order of their badges) and of Kanto,
@@ -331,7 +349,7 @@ public final class GbReader implements GameReader {
         if (flagsFromBadges(layout) != 0 && shift != Integer.MIN_VALUE) {
             milestones = new HashSet<>();
             int flags = p + layout.badges + shift + flagsFromBadges(layout);
-            for (Map.Entry<Integer, String> e : (layout == RB ? RB_FIGHTS : GSC_FIGHTS).entrySet()) {
+            for (Map.Entry<Integer, String> e : fights(layout).entrySet()) {
                 int at = flags + (e.getKey() >> 3);
                 if (at >= 0 && at < d.length && (d[at] & (1 << (e.getKey() & 7))) != 0) {
                     milestones.add(e.getValue());

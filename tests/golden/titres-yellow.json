@@ -1,0 +1,21 @@
+{
+  "title": "Vanilla, 1re génération : Jaune (les titres de Rouge et Bleu, et le duo de l'organisation)",
+  "mode": "vanilla",
+  "game": {"id": "yellow", "name": "Pokémon Version Jaune", "gen": 1},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"25": 25}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 25, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le premier champion et son badge", "events": [
+      {"type": "milestone", "id": "g1.gym1"},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "le duo de l'organisation, au premier de ses combats", "events": [
+      {"type": "milestone", "id": "g1.duo"}]},
+    {"by": "alice", "note": "le chef de l'organisation", "events": [
+      {"type": "milestone", "id": "g1.boss1"}]}
+  ]
+}

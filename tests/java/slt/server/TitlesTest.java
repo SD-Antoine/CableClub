@@ -44,7 +44,7 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 79, "les titres des générations 1 à 5 sont au catalogue");
+        check(all.size() >= 80, "les titres des générations 1 à 5 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
         Map<Object, Integer> leagues = new java.util.HashMap<>();
@@ -86,6 +86,8 @@ public final class TitlesTest {
         check(Titles.won("red", Set.of(), 1, 1).isEmpty(), "le badge sans le combat vu : rien");
         check(Titles.won("emerald", Set.of("g1.gym1"), 1, 1).isEmpty(), "pas de titre de la 1re génération en Hoenn");
         check(ids(Titles.won("red", Set.of("g1.boss1"), 0, 0)).equals(Set.of("g1.boss1")), "boss");
+        check(ids(Titles.won("yellow", Set.of("g1.boss1", "g1.duo"), 0, 0)).equals(Set.of("g1.boss1", "g1.boss2"))
+                && Titles.won("red", Set.of("g1.duo"), 0, 0).isEmpty() && Titles.won("firered", Set.of("g1.duo"), 0, 0).isEmpty(), "Jaune : le duo de l'organisation, là seulement");
         Set<String> four = Set.of("g1.elite1", "g1.elite2", "g1.elite3", "g1.elite4");
         check(Titles.won("red", Set.of("g1.elite1", "g1.elite2", "g1.elite3"), 0, 0xFF).isEmpty(), "trois membres du Conseil 4 : rien");
         check(ids(Titles.won("red", four, 0, 0xFF)).equals(Set.of("g1.elite")), "les quatre : le Conseil 4");

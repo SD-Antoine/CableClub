@@ -1,0 +1,89 @@
+# Vanilla, 1re génération : Jaune (les titres de Rouge et Bleu, et le duo de l'organisation)
+mode vanilla, Pokémon Version Jaune, génération 1, joueurs alice (chef)
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 1 joueur(s) sur Pokémon Version Jaune.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, badges — nouvelle partie
+
+3. alice : milestone, badges — le premier champion et son badge
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Dur comme la pierre »  {"title":"g1.gym1"}
+  avis [alice] info : Nouveau titre : « Dur comme la pierre ».
+
+4. alice : milestone — le duo de l'organisation, au premier de ses combats
+  journal title [alice] : Alice obtient le titre « Double peine »  {"title":"g1.boss2"}
+  avis [alice] info : Nouveau titre : « Double peine ».
+
+5. alice : milestone — le chef de l'organisation
+  journal title [alice] : Alice obtient le titre « Parrain détrôné »  {"title":"g1.boss1"}
+  avis [alice] info : Nouveau titre : « Parrain détrôné ».
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, 1re génération : Jaune (les titres de Rouge et Bleu, et le duo de l'organisation)",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"yellow","name":"Pokémon Version Jaune","gen":1},
+    "maxPlayers": 1,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 1,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 1
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": ["g1.boss1","g1.duo","g1.gym1"],
+        "liveBadges": 1,
+        "titles": ["g1.boss1","g1.boss2","g1.gym1"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":25,"level":5}],"at":0}
