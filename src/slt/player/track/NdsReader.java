@@ -122,8 +122,8 @@ public final class NdsReader implements GameReader {
     /**
      * Black and White: the gym leaders (the three brothers of the first gym, one of them fought: « g5.gym1 »; the 8th,
      * one in Black, « g5.gym8a », another in White, « g5.gym8b »), the king of the organisation (all his fights, his first
-     * one counts) and its boss, fought only in the castle, after the Elite Four (read from the scripts of the French Black
-     * and White).
+     * one counts) and its boss, fought only in the castle, after the Elite Four; the Champion, fought only after the story
+     * (read from the scripts of the French Black and White).
      */
     private static final Map<Integer, String> BW_FIGHTS = Map.ofEntries(
             Map.entry(trainerBW(11), "g5.gym1"), Map.entry(trainerBW(12), "g5.gym1"), Map.entry(trainerBW(13), "g5.gym1"),
@@ -132,7 +132,7 @@ public final class NdsReader implements GameReader {
             Map.entry(trainerBW(133), "g5.gym8a"), Map.entry(trainerBW(132), "g5.gym8b"),
             Map.entry(trainerBW(64), "g5.plasma1"), Map.entry(trainerBW(65), "g5.plasma1"), Map.entry(trainerBW(89), "g5.plasma1"),
             Map.entry(trainerBW(218), "g5.plasma1"), Map.entry(trainerBW(586), "g5.plasma1"), Map.entry(trainerBW(587), "g5.plasma1"),
-            Map.entry(trainerBW(232), "g5.plasma2"));
+            Map.entry(trainerBW(232), "g5.plasma2"), Map.entry(trainerBW(407), "g5.post1"));
 
     /** Black and White, the Elite Four: as in Black 2 and White 2 (the same scripts, other flags; two trainers each). */
     private static final Map<int[], String> BW_ELITES = Map.of(

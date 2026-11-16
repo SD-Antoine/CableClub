@@ -95,6 +95,8 @@
       "name": "Le meilleur de Hoenn", "text": "A remporté la Ligue de Hoenn." },
     { "id": "g3.champion2", "kind": "champion", "gen": 3, "games": ["emerald"], "league": true, "sameAttempt": true, "minBadges": 8, "needs": ["g3.elite1", "g3.elite2", "g3.elite3", "g3.elite4", "champion"],
       "name": "Un Maître peut en cacher un autre", "text": "A remporté la Ligue de Hoenn face à son nouveau Maître." },
+    { "id": "g3.postgame1", "kind": "postgame", "gen": 3, "games": ["emerald"], "needs": ["g3.post1"],
+      "name": "Pluie d'étoiles", "text": "A battu l'ancien Maître qui attendait au fond de la grotte des météores." },
     { "id": "g4.gym1", "kind": "gym", "gen": 4, "games": ["diamond", "pearl", "platinum"], "needs": ["g4.gym1"], "badge": 0,
       "name": "Coup de grisou", "text": "A remonté de la mine avec la première victoire de Sinnoh." },
     { "id": "g4.gym2", "kind": "gym", "gen": 4, "games": ["diamond", "pearl", "platinum"], "needs": ["g4.gym2"], "badge": 1,
@@ -162,6 +164,8 @@
     { "id": "g5.champion", "kind": "champion", "gen": 5, "games": ["black", "white"], "league": true, "sameAttempt": true, "minBadges": 8, "needs": ["g5.elite1", "g5.elite2", "g5.elite3", "g5.elite4", "g5.plasma2"],
       "name": "Le meilleur d'Unys", "text": "A battu le Conseil 4 d'Unys, puis le chef de l'organisation dans son château." },
     { "id": "g5.champion2", "kind": "champion", "gen": 5, "games": ["black2", "white2"], "league": true, "sameAttempt": true, "minBadges": 8, "needs": ["g5.elite1", "g5.elite2", "g5.elite3", "g5.elite4", "champion"],
-      "name": "Princesse des dragons", "text": "A remporté la Ligue d'Unys, deux ans plus tard." }
+      "name": "Princesse des dragons", "text": "A remporté la Ligue d'Unys, deux ans plus tard." },
+    { "id": "g5.postgame1", "kind": "postgame", "gen": 5, "games": ["black", "white"], "needs": ["g5.post1"],
+      "name": "Le vrai sommet", "text": "A battu le Maître d'Unys, qui l'attendait après l'histoire." }
   ]
 }

@@ -31,6 +31,8 @@
       {"type": "milestone", "id": "g5.elite2"},
       {"type": "milestone", "id": "g5.elite3"},
       {"type": "milestone", "id": "g5.elite4"},
-      {"type": "milestone", "id": "g5.plasma2"}]}
+      {"type": "milestone", "id": "g5.plasma2"}]},
+    {"by": "alice", "note": "après l'histoire, le Maître de la Ligue", "events": [
+      {"type": "milestone", "id": "g5.post1"}]}
   ]
 }

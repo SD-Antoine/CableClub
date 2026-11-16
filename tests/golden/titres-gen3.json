@@ -31,6 +31,8 @@
       {"type": "milestone", "id": "g3.elite2"},
       {"type": "milestone", "id": "g3.elite3"},
       {"type": "milestone", "id": "g3.elite4"},
-      {"type": "champion"}]}
+      {"type": "champion"}]},
+    {"by": "alice", "note": "après la Ligue, l'ancien Maître au fond de la grotte", "events": [
+      {"type": "milestone", "id": "g3.post1"}]}
   ]
 }

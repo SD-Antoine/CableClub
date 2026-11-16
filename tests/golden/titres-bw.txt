@@ -36,6 +36,10 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Masque tombé ».
   avis [alice] info : Nouveau titre : « Le meilleur d'Unys ».
 
+9. alice : milestone — après l'histoire, le Maître de la Ligue
+  journal title [alice] : Alice obtient le titre « Le vrai sommet »  {"title":"g5.postgame1"}
+  avis [alice] info : Nouveau titre : « Le vrai sommet ».
+
 État final
   {
     "version": 1,
@@ -87,9 +91,19 @@ règles {"saveStates":false}
         "capLeague": 0,
         "hmNext": false,
         "teamSeen": true,
-        "fights": ["g5.elite1","g5.elite2","g5.elite3","g5.elite4","g5.gym1","g5.gym8a","g5.plasma1","g5.plasma2"],
+        "fights": [
+          "g5.elite1",
+          "g5.elite2",
+          "g5.elite3",
+          "g5.elite4",
+          "g5.gym1",
+          "g5.gym8a",
+          "g5.plasma1",
+          "g5.plasma2",
+          "g5.post1"
+        ],
         "liveBadges": 129,
-        "titles": ["g5.boss1","g5.boss2","g5.champion","g5.elite","g5.gym1","g5.gym8a"]
+        "titles": ["g5.boss1","g5.boss2","g5.champion","g5.elite","g5.gym1","g5.gym8a","g5.postgame1"]
       }
     ],
     "invites": [],

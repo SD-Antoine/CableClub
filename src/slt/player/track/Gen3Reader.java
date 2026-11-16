@@ -73,8 +73,12 @@ public final class Gen3Reader implements GameReader {
             Map.entry(trainer(30), "g3.aqua2"), Map.entry(trainer(31), "g3.aqua2"),
             Map.entry(trainer(32), "g3.aqua3"), Map.entry(trainer(33), "g3.aqua3"));
 
-    /** Emerald: the same, its own ids and flags (its 8th gym leader is another character, the same flag). */
+    /**
+     * Emerald: the same, its own ids and flags (its 8th gym leader is another character, the same flag), and the former
+     * Champion, fought after the League at the end of the cave of the meteors (trainer 804, pret/pokeemerald).
+     */
     private static final Map<Integer, String> E_FIGHTS = Map.ofEntries(
+            Map.entry(trainer(804), "g3.post1"),
             Map.entry(trainer(265), "g3.gym1"), Map.entry(trainer(266), "g3.gym2"), Map.entry(trainer(267), "g3.gym3"),
             Map.entry(trainer(268), "g3.gym4"), Map.entry(trainer(269), "g3.gym5"), Map.entry(trainer(270), "g3.gym6"),
             Map.entry(trainer(271), "g3.gym7"), Map.entry(trainer(272), "g3.gym8"),

@@ -39,6 +39,10 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Quatuor dompté ».
   avis [alice] info : Nouveau titre : « Un Maître peut en cacher un autre ».
 
+9. alice : milestone — après la Ligue, l'ancien Maître au fond de la grotte
+  journal title [alice] : Alice obtient le titre « Pluie d'étoiles »  {"title":"g3.postgame1"}
+  avis [alice] info : Nouveau titre : « Pluie d'étoiles ».
+
 État final
   {
     "version": 1,
@@ -100,10 +104,11 @@ règles {"saveStates":false}
           "g3.gym1",
           "g3.gym8",
           "g3.magma1",
-          "g3.magma2"
+          "g3.magma2",
+          "g3.post1"
         ],
         "liveBadges": 129,
-        "titles": ["g3.boss1","g3.boss3","g3.boss5","g3.champion2","g3.elite","g3.gym1","g3.gym8b"]
+        "titles": ["g3.boss1","g3.boss3","g3.boss5","g3.champion2","g3.elite","g3.gym1","g3.gym8b","g3.postgame1"]
       }
     ],
     "invites": [],

@@ -44,7 +44,7 @@ public final class TitlesTest {
 
     private static void catalogue() {
         List<Map<String, Object>> all = Titles.catalogue();
-        check(all.size() >= 80, "les titres des générations 1 à 5 sont au catalogue");
+        check(all.size() >= 82, "les titres des générations 1 à 5 sont au catalogue");
         Set<String> ids = new HashSet<>();
         Set<String> names = new HashSet<>();
         Map<Object, Integer> leagues = new java.util.HashMap<>();
@@ -123,6 +123,8 @@ public final class TitlesTest {
         check(ids(Titles.won("ruby", hoenn, 0, 0xFF)).equals(Set.of("g3.elite", "g3.champion"))
                 && ids(Titles.won("emerald", hoenn, 0, 0xFF)).equals(Set.of("g3.elite", "g3.champion2")), "le Maître : un autre en Émeraude");
         check(ids(Titles.won("emerald", Set.of("g3.magma1", "g3.aqua3"), 0, 0)).equals(Set.of("g3.boss1", "g3.boss6")), "les chefs et lieutenants des deux organisations");
+        check(ids(Titles.won("emerald", Set.of("g3.post1"), 0, 0xFF)).equals(Set.of("g3.postgame1"))
+                && Titles.won("ruby", Set.of("g3.post1"), 0, 0xFF).isEmpty(), "l'ancien Maître après la Ligue, en Émeraude seulement");
         check(Titles.won("emerald", Set.of("g2.gym1", "g1.gym1"), 1, 1).isEmpty(), "ni Johto ni Kanto en Hoenn");
         check(ids(Titles.won("firered", Set.of("g1.gym6"), 1 << 5, 1 << 5)).equals(Set.of("g1.gym6"))
                 && ids(Titles.won("leafgreen", Set.of("g1.boss1"), 0, 0)).equals(Set.of("g1.boss1")), "Rouge Feu et Vert Feuille : les titres de Kanto");
@@ -168,6 +170,8 @@ public final class TitlesTest {
         Set<String> castle = new HashSet<>(Set.of("g5.elite1", "g5.elite2", "g5.elite3", "g5.elite4", "g5.plasma2"));
         check(ids(Titles.won("black", castle, 0, 0xFF)).equals(Set.of("g5.elite", "g5.champion", "g5.boss2")), "la Ligue de Noir et Blanc : le Conseil 4, puis le chef");
         check(Titles.sameAttempt("g5.plasma2") && !Titles.sameAttempt("g5.plasma1"), "une défaite contre le chef fait recommencer le Conseil 4");
+        check(ids(Titles.won("white", Set.of("g5.post1"), 0, 0xFF)).equals(Set.of("g5.postgame1"))
+                && Titles.won("white2", Set.of("g5.post1"), 0, 0xFF).isEmpty(), "le Maître de Noir et Blanc, après l'histoire");
         check(ids(Titles.won("white", unova, 0, 0xFF)).equals(Set.of("g5.elite"))
                 && Titles.won("black2", Set.of("g5.gym1", "g5.plasma1"), 1, 1).isEmpty(), "chaque paire de jeux ses propres titres");
         check(ids(Titles.won("heartgold", Set.of("g2.gym6"), 1 << 4, 0x1F)).equals(Set.of("g2.gym6"))
