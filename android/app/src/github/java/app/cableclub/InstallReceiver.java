@@ -4,9 +4,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
-import slt.Json;
-import slt.Log;
-import slt.client.ClientApp;
+import cableclub.Json;
+import cableclub.Log;
+import cableclub.client.ClientApp;
 
 /** Answers of Android's installer to an update: the confirmation to show, or how it ended. */
 public final class InstallReceiver extends BroadcastReceiver {

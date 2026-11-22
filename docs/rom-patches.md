@@ -22,11 +22,11 @@ Rappels qui valent pour tout ce qui suit :
 | Modification | Où | Ce qui change | Statut | Alternative en RAM | Décision |
 |---|---|---|---|---|---|
 | Randomisation (Pokémon sauvages, de départ, fixes, dresseurs, talents, attaques, CT, objets) | `client/Rando.java` (Universal Pokemon Randomizer ZX) | les **données** de la ROM, et du code pour quelques options (tweaks : texte instantané, course, Pokédex National…) | ⚠️ par nature | aucune : la randomisation *est* une ROM modifiée | reste (choix du joueur, désactivable : « Jeu original ») |
-| Vendeurs secondaires | `SltPatches.secondaryShops` (4e et 5e gén., par le randomiseur), `SltPatches.gen3Shops` (3e gén., scripts de la ROM) | les listes d'objets des vendeurs | ⚠️ (partie de la randomisation) | aucune utile : la liste est lue dans la ROM quand le vendeur parle | reste (option de randomisation) |
-| Lignées d'évolution (clause des doublons) | `SltPatches.families` | **rien** : lecture seule | ✅ | — | — |
-| « Pas d'évolution » (règle classique, modes sans liens) | `SltPatches.apply`, `noEvolution` | les **tables d'évolution** sont vidées (niveau, pierres, échange, bonheur…) | ⚠️ | voir ci-dessous : **aucune aussi fiable** | **reste** |
+| Vendeurs secondaires | `CableClubPatches.secondaryShops` (4e et 5e gén., par le randomiseur), `CableClubPatches.gen3Shops` (3e gén., scripts de la ROM) | les listes d'objets des vendeurs | ⚠️ (partie de la randomisation) | aucune utile : la liste est lue dans la ROM quand le vendeur parle | reste (option de randomisation) |
+| Lignées d'évolution (clause des doublons) | `CableClubPatches.families` | **rien** : lecture seule | ✅ | — | — |
+| « Pas d'évolution » (règle classique, modes sans liens) | `CableClubPatches.apply`, `noEvolution` | les **tables d'évolution** sont vidées (niveau, pierres, échange, bonheur…) | ⚠️ | voir ci-dessous : **aucune aussi fiable** | **reste** |
 | Taux de chromatiques, 2e à 5e gén. | `player/ShinyBoost.java` | **rien dans la ROM** : écriture en RAM du Pokémon sauvage pendant la transition du combat | ✅ | (c'est la RAM) | — |
-| Taux de chromatiques, salles DS enregistrées avant le passage à la RAM | `SltPatches.dsShinyRate` | le **code** : le test « valeur chromatique < 8 » de la fonction unique du jeu devient « < N » | ⚠️ (code) | voir ci-dessous | **gardé pour ces seules salles** : tous leurs joueurs doivent générer la même ROM (contrôle du CRC) |
+| Taux de chromatiques, salles DS enregistrées avant le passage à la RAM | `CableClubPatches.dsShinyRate` | le **code** : le test « valeur chromatique < 8 » de la fonction unique du jeu devient « < N » | ⚠️ (code) | voir ci-dessous | **gardé pour ces seules salles** : tous leurs joueurs doivent générer la même ROM (contrôle du CRC) |
 
 ## « Pas d'évolution » : pourquoi le patch reste
 

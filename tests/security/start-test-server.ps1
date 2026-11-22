@@ -67,7 +67,7 @@ if (Test-Path $Data) { Remove-Item -Recurse -Force $Data }
 New-Item -ItemType Directory -Force $Data | Out-Null
 
 $cp = "$jar;$upr"
-$args = @('--enable-preview', '--enable-native-access=ALL-UNNAMED', '-cp', $cp, 'slt.Main', '--server',
+$args = @('--enable-preview', '--enable-native-access=ALL-UNNAMED', '-cp', $cp, 'cableclub.Main', '--server',
     '--bind=127.0.0.1', "--port=$Port", "--data=$Data", '--http', '--name=CableClub-test')
 $proc = Start-Process -FilePath $java -ArgumentList $args -PassThru -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $Data 'server.out.log') -RedirectStandardError (Join-Path $Data 'server.err.log')

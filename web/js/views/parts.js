@@ -137,7 +137,7 @@ export function randoEditor(rando, gen, onChange) {
       h('button', { type: 'button', class: ['choice', (rando.preset === p.id || (!rando.enabled && p.disables)) && 'selected'],
         onclick: () => applyPreset(p.id) },
       h('div', null, h('b', null, p.label), h('small', null, p.desc)))));
-    const slt = rando.enabled ? h('div', { class: 'card tight' },
+    const extras = rando.enabled ? h('div', { class: 'card tight' },
       h('div', { class: 'rule-row' }, h('div', { class: 'grow' }, h('b', null, 'Une ROM différente pour chaque joueur'),
         h('small', null, 'Chaque joueur reçoit sa propre randomisation (sa propre seed) au lieu d’une ROM identique pour tous.')),
       switchEl(!!rando.perPlayer, (v) => { rando.perPlayer = v; changed(); })),
@@ -154,7 +154,7 @@ export function randoEditor(rando, gen, onChange) {
         icon(ui.advanced ? 'back' : 'settings'), ui.advanced ? 'Masquer les options avancées' : 'Options avancées…'),
       ui.advanced ? advanced() : null) : null;
     const restore = keepScroll(root);
-    mount(root, presets, shinyCard(rando, gen, changed), slt, adv);
+    mount(root, presets, shinyCard(rando, gen, changed), extras, adv);
     restore();
     requestAnimationFrame(restore);
   }

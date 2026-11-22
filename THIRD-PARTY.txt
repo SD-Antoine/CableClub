@@ -8,7 +8,7 @@ Universal Pokemon Randomizer ZX 4.6.1
   Source  : https://github.com/Ajarmar/universal-pokemon-randomizer-zx
             (commit 7f00eb866ed35c8fe3963f078b6a2e0979dc2b8c)
   Usage   : moteur de randomisation, compilé sans modification dans
-            upr-zx.jar. Le script build.ps1 du code source de SLT
+            upr-zx.jar. Le script build.ps1 du code source de Cable Club
             télécharge et compile exactement cette version.
             Version Android : la classe com.dabomstew.pkrandom.newgui.
             NewRandomizerGUI du moteur (sa fenêtre Swing, absente d'Android)
@@ -77,9 +77,9 @@ Environnement d'exécution Java (OpenJDK / Oracle JDK 21)
   Inclus dans le dossier "runtime" par jpackage.
   Licence : GNU GPL v2 avec « Classpath Exception ».
 
-Le lecteur, le suivi automatique et le serveur reprennent le code de SLMPG
-(Soul Link Multi Pokémon Generation, du même auteur, GPLv3).
+Le lecteur, le suivi automatique et le serveur reprennent le code d'un projet
+précédent du même auteur (GPLv3).
 
 Pokémon et tous les noms associés sont des marques déposées de Nintendo,
-Creatures Inc. et GAME FREAK inc. SLT est un projet de fans, gratuit et
+Creatures Inc. et GAME FREAK inc. Cable Club est un projet de fans, gratuit et
 non officiel. Aucun jeu, aucune ROM ni aucune image de Nintendo n'est fourni.

@@ -57,7 +57,7 @@ Le cadre est dans `docs/fan-games.md`. En résumé :
 - Petits commits atomiques, messages en français.
 - Avant de proposer : `node tests/assets-check.mjs`, `.\tests\golden.ps1` (arbitre), `.\tests\security\security-tests.ps1`,
   `node tests/capabilities.test.mjs`, `node tests/objectives.test.mjs`. Un changement de l'arbitre
-  (`src/slt/server/Room.java` et ce qu'il appelle) passe par les scénarios golden.
+  (`src/cableclub/server/Room.java` et ce qu'il appelle) passe par les scénarios golden.
 - Ne jamais toucher à un comportement marqué « ✓ vérifié » (README, CHANGELOG) sans un test de
   non-régression qui le couvre.
 

@@ -16,14 +16,14 @@ parties.
 
 ## Les contrôles
 
-`src/slt/server/RunCheck.java` : un contrôle reçoit, dans l'ordre, chaque événement que le jeu d'un joueur
+`src/cableclub/server/RunCheck.java` : un contrôle reçoit, dans l'ordre, chaque événement que le jeu d'un joueur
 envoie (`docs/events.md`), avec la salle, le mode, le jeu, les règles et une mémoire propre à cette
 partie (gardée avec la salle). Il peut **lever un signalement** (un code et un texte pour les
 modérateurs) ; il ne change jamais ni la partie ni la salle. Un contrôle qui échoue (exception) est
 ignoré pour cet événement : la salle continue.
 
 Les contrôles sont chargés au démarrage par `ServiceLoader` depuis le classpath du serveur
-(`META-INF/services/slt.server.RunCheck` dans un jar). **Le serveur publié avec Cable Club n'en a
+(`META-INF/services/cableclub.server.RunCheck` dans un jar). **Le serveur publié avec Cable Club n'en a
 aucun** : sur un serveur auto-hébergé, toute partie terminée est vérifiée. Le serveur officiel ajoute le
 sien à son classpath ; ce module n'est pas distribué (s'il l'était, la GPL s'appliquerait à lui).
 
@@ -31,7 +31,7 @@ sien à son classpath ; ce module n'est pas distribué (s'il l'était, la GPL s'
 
 Le mode **Vanilla** est le jeu sans aucune modification, à plusieurs et sans règle (à ne pas confondre avec
 une partie vérifiée : ses conditions sont publiques, puisque le joueur doit les connaître).
-`src/slt/server/TitleRun.java` refuse la salle à sa création, une randomisation demandée ensuite, puis le
+`src/cableclub/server/TitleRun.java` refuse la salle à sa création, une randomisation demandée ensuite, puis le
 joueur qui se dit prêt et le lancement si l'une d'elles manque :
 
 - le jeu original : sans randomisation, avec le taux de chromatiques du jeu ;
@@ -42,7 +42,7 @@ joueur qui se dit prêt et le lancement si l'une d'elles manque :
 Les empreintes et la version sont annoncées par le client : cela écarte une ROM modifiée ou un ancien
 client, pas un client modifié.
 
-Une salle Vanilla donne des **titres** (`web/js/data/titles.json`, `src/slt/server/Titles.java`, un
+Une salle Vanilla donne des **titres** (`web/js/data/titles.json`, `src/cableclub/server/Titles.java`, un
 exemplaire par compte, dans `titres.json`) : les combats majeurs vus en cours de partie (événement
 `milestone`), avec le badge du champion, un à la fois ; les quatre membres du Conseil 4 sans que toute
 l'équipe tombe entre eux ; le Maître avec tous ses badges. Elle n'en donne qu'à une nouvelle partie : aucun badge à la première lecture,

@@ -31,7 +31,7 @@ DÉMARRER
    créez votre compte (identifiant + mot de passe). Un seul compte pour
    retrouver vos amis et vos salles où que vous soyez.
    Autres choix : « Rejoindre un autre serveur » (collez le CODE
-   D'INVITATION SLT1-… d'un ami qui héberge), ou, dans « Options
+   D'INVITATION CC1-… d'un ami qui héberge), ou, dans « Options
    avancées », « Héberger un serveur sur ce PC ».
 
 3. « Amis » : ajoutez vos amis par leur identifiant. « Chat » : le chat
@@ -144,7 +144,7 @@ ouvrez le port TCP 47330 de la box vers ce PC. La connexion est chiffrée.
 Si un ami n'arrive pas à se connecter à votre serveur :
 - Cable Club explique sous le champ du code pourquoi la connexion échoue
   (code copié trop tôt, adresse bloquée, port fermé…). Le détail de chaque
-  adresse essayée est dans data\slt.log.
+  adresse essayée est dans data\cableclub.log.
 - Il doit coller le code d'invitation, pas une adresse en 192.168.x.x
   (elle ne marche que sur la même box).
 - Chez l'hôte, Réglages > Serveur doit indiquer en vert « Accessible depuis
@@ -164,7 +164,7 @@ DONNÉES
 -------
 Tout est dans le dossier « data » à côté de CableClub.exe (réglages,
 bibliothèque, ROMs des salles, sauvegardes, serveur hébergé). S'il n'est pas
-accessible en écriture : %LOCALAPPDATA%\SLT.
+accessible en écriture : %LOCALAPPDATA%\CableClub.
 
 
 LÉGAL

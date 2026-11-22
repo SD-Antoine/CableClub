@@ -8,11 +8,11 @@ autour des jeux émulés : ne jamais remplacer les menus, combats ou écrans des
 ni viser un moteur autonome.
 
 Modes actuels : Soul Link, Nuzlocke, Sololocke, Shinylocke, option Nuzlocke Hardcore, règles
-classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historique dans `CHANGELOG.md`.
+classiques. Générations 1 à 5. Version dans `src/cableclub/Version.java`, historique dans `CHANGELOG.md`.
 
 ## Architecture en trois couches
 
-1. **Moteur de modes** (serveur, l'arbitre) — `src/slt/server/`
+1. **Moteur de modes** (serveur, l'arbitre) — `src/cableclub/server/`
    - `Room.java` : l'état de la salle et les mécanismes communs (zones, liens, journal, directives) ;
      `event()` passe chaque événement au mode de la salle, puis `dispatch()` (le `switch` sur les
      types) pour ceux qui n'ont pas encore de règle propre.
@@ -56,23 +56,23 @@ classiques. Générations 1 à 5. Version dans `src/slt/Version.java`, historiqu
      des règles ; ceux d'un mode sont dans son fichier, `needs`), lu par `Capabilities.java` (refus côté serveur) et par
      `web/js/data/capabilities.js` (ce que l'interface propose). Une capacité se relève dans les
      adaptateurs avant d'être écrite là ; `tests/capabilities.test.mjs` et `CapabilitiesTest` la vérifient.
-2. **Adaptateurs de jeux** (seuls à connaître la mémoire d'un jeu) — `src/slt/player/`
+2. **Adaptateurs de jeux** (seuls à connaître la mémoire d'un jeu) — `src/cableclub/player/`
    - `track/GameReader.java` : interface d'adaptateur (lecture `Snapshot`, écritures `Patch`/`Write`),
      implémentée par `GbReader` (gén. 1-2), `Gen3Reader`, `NdsReader` (gén. 4-5, avec `NdsPkm`).
    - `track/TrackerEngine.java` produit les événements ; `TrackerHost.java` applique les directives.
      Le vocabulaire d'événements (contrat adaptateurs ↔ arbitre) est documenté dans `docs/events.md` et
-     validé par `src/slt/server/EventSchema.java` (le harnais golden le passe sur chaque scénario).
+     validé par `src/cableclub/server/EventSchema.java` (le harnais golden le passe sur chaque scénario).
    - Présence en jeu : `GbPresence`, `Gen3Presence`, `Gen4Presence`, `Gen5Presence` (`Gen5Sprites`
      lit les sprites dans la ROM du joueur à l'exécution), `MapChange`.
    - `ShinyBoost.java` : taux de chromatiques par écriture en RAM (gén. 2-5).
    - `ScriptRunner.java` : lecteur sans fenêtre piloté par script (tests hors interface).
    - Autres jeux (point 4) : cadre dans `docs/fan-games.md` ; manifeste d'adaptateur `adapter.json`
-     vérifié par `src/slt/server/AdapterManifest.java` (catégories `homebrew` et `licensed` seulement :
+     vérifié par `src/cableclub/server/AdapterManifest.java` (catégories `homebrew` et `licensed` seulement :
      un fan game reprenant une franchise tierce est refusé ; empreintes du fichier, jamais le fichier).
      Pas encore chargé par l'application (4b). Licence d'un module vérifiée par un mainteneur avant
      fusion (`CONTRIBUTING.md`).
 3. **Interface** — `web/` (HTML/CSS/JS modules, sans framework ni bundler ; seul `web/js/vendor/`
-   contient du code tiers) et l'application locale `src/slt/client/` (`LocalApi` sur 127.0.0.1,
+   contient du code tiers) et l'application locale `src/cableclub/client/` (`LocalApi` sur 127.0.0.1,
    `ServerLink`, `Library`, `RoomRoms`, `Players`, `Updates`).
 
 Règles d'architecture :
@@ -90,12 +90,18 @@ seulement. Les constructions écrivent `coeurs.txt` / `coeurs.json` ; la release
 
 ROM de salle : `client/RoomRoms.java` la génère **localement** depuis la copie du joueur, via
 `client/Rando.java` (Universal Pokemon Randomizer ZX 4.6.1, GPLv3, compilé par `build.ps1`) puis
-`client/SltPatches.java` (vendeurs, retrait des évolutions ; patch du test chromatique des jeux DS gardé pour
+`client/CableClubPatches.java` (vendeurs, retrait des évolutions ; patch du test chromatique des jeux DS gardé pour
 les seules salles enregistrées avant `shinyRam`, afin que leur ROM reste identique pour chaque joueur).
+
+Noms d'avant (SLT) gardés exprès pour les versions installées, à ne pas renommer sans plan : la signature
+`"SLT"` du serveur (`ServerApi.APP_SIGNATURE`, vérifiée par les applications jusqu'à 0.11), le nom `slt.jar`
+(cherché par leur outil de mise à jour), l'alias `slt` des certificats, `SLT_KEYSTORE_PASSWORD` (lu après
+`CABLECLUB_KEYSTORE_PASSWORD`), les codes `SLT1-` (lus, les nouveaux sont `CC1-`), `%LOCALAPPDATA%\SLT`
+(déplacé une fois vers `%LOCALAPPDATA%\CableClub`), le thème `slt.theme` relu, l'ancien `SLT.exe` supprimé.
 
 ## Conventions
 
-- Java 21 sans framework : JDK `HttpServer`, JSON maison `slt.Json`, pas de nouvelle bibliothèque
+- Java 21 sans framework : JDK `HttpServer`, JSON maison `cableclub.Json`, pas de nouvelle bibliothèque
   sans accord. Les sources `src/` et `web/` servent aussi à Android (`android/app/build.gradle.kts`) :
   n'utiliser que des API Java disponibles sur les anciens Android (par exemple pas de
   `InputStream.readNBytes(int)`).
@@ -132,7 +138,7 @@ node tests/assets-check.mjs      # aucune ressource tierce dans le dépôt (--pa
 La CI (`checks.yml`, à chaque push et pull request) lance les ressources tierces, `golden.ps1`, les tests
 `node` de l'interface et `security-tests.ps1` ; `release.yml` les relance avant de publier.
 
-Toute modification de `src/slt/server/Room.java` (ou de ce qu'il appelle) passe par `tests\golden.ps1`.
+Toute modification de `src/cableclub/server/Room.java` (ou de ce qu'il appelle) passe par `tests\golden.ps1`.
 Une référence réécrite avec `-Update` se relit dans le diff et se justifie dans le message de commit.
 
 Publier une version : numéro dans `Version.java`, section `## x.y.z` dans `CHANGELOG.md`, commit,
@@ -149,7 +155,7 @@ Ils réduisent le risque, ils ne rendent pas le projet « légal » par décret.
    partager ou héberger une ROM, un BIOS ou une ressource extraite d'un jeu, même « de salle ».
 3. **La RAM avant la ROM** : appliquer une règle par écriture de variables en RAM (comme `ShinyBoost`),
    pas par patch du code du jeu (CJUE, *Sony c. Datel*, C-159/23, 17 octobre 2024). Les patches de
-   ROM (`SltPatches`) ont un statut ⚠️ ; leur inventaire, les alternatives en RAM étudiées et la raison
+   ROM (`CableClubPatches`) ont un statut ⚠️ ; leur inventaire, les alternatives en RAM étudiées et la raison
    de chaque patch restant sont dans `docs/rom-patches.md` (à tenir à jour pour tout nouveau patch).
 4. **Aucun contournement de mesure technique** : ne jamais intégrer ni télécharger de BIOS, firmware
    ou clé propriétaire (les cœurs tournent en HLE / FreeBIOS : à conserver).
@@ -165,7 +171,7 @@ Si une modification change un statut juridique (✅ → ⚠️ ou ❌), le signa
 Hooks du projet (`.claude/settings.json`, script `.claude/hooks/guard.mjs`) :
 - **bloquent** l'écriture dans le dépôt, le `git add` et le commit de `.gb`, `.gbc`, `.gba`, `.nds`,
   `.sav`, `.dsv`, `.sgm`, `.srm`, `bios*.bin`, `firmware*.bin`, `gba_bios*` ;
-- **avertissent** après une modification de `SltPatches.java` ou `Rando.java` (ROM, préférer la RAM),
+- **avertissent** après une modification de `CableClubPatches.java` ou `Rando.java` (ROM, préférer la RAM),
   de `RoomRoms.java`, `ServerLink.java` ou `ServerApi.java` (aucun envoi réseau de ROM), et à l'ajout
   d'une image, d'un son ou d'une vidéo dans `web/`, `site/` ou `docs/` (pas de ressource d'un jeu).
 Ils ne voient que les outils de Claude Code : un commit fait ailleurs (GitHub Desktop…) n'est pas

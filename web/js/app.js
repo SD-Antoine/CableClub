@@ -42,7 +42,7 @@ let othersOpen = false;
 export function applyTheme(theme) {
   const t = ['onyx', 'blanc', 'nuit'].includes(theme) ? theme : 'onyx';
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('slt.theme', t); } catch { /* storage unavailable */ }
+  try { localStorage.setItem('cableclub.theme', t); } catch { /* storage unavailable */ }
 }
 
 export function go(hash) {

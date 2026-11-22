@@ -1,8 +1,8 @@
 # Schéma des événements
 
 Le **vocabulaire commun** entre les deux couches basses de Cable Club : les **adaptateurs de jeux**
-(`src/slt/player/track/*`, plus `TrackerHost`) lisent la mémoire de l'émulateur et **émettent** ces
-événements ; le **serveur arbitre** (`src/slt/server/Room.java`) les **consomme** et en déduit le
+(`src/cableclub/player/track/*`, plus `TrackerHost`) lisent la mémoire de l'émulateur et **émettent** ces
+événements ; le **serveur arbitre** (`src/cableclub/server/Room.java`) les **consomme** et en déduit le
 journal et les directives. Un adaptateur ne connaît que ce vocabulaire ; il n'expose jamais d'adresse
 mémoire. C'est le contrat que le point 1 du plan d'évolution stabilise.
 
@@ -12,7 +12,7 @@ mémoire. C'est le contrat que le point 1 du plan d'évolution stabilise.
 - Unités : `level` 1–100 ; `species` = numéro National Dex ; `item`/`move` = identifiants **internes au
   jeu** (dépendent de la génération, voir `ItemRules`) ; `map` = identifiant de carte interne ; les
   identifiants `uid` sont des chaînes propres à la partie.
-- Le validateur `slt.server.EventSchema` applique ce tableau (champs et types), et le harnais de
+- Le validateur `cableclub.server.EventSchema` applique ce tableau (champs et types), et le harnais de
   non-régression (`tests/golden.ps1`) le passe sur chaque scénario. Le serveur, lui, **reste tolérant**
   (il lit les champs avec des valeurs par défaut et ignore un type inconnu) : ce schéma documente et
   teste le contrat, il ne fait pas rejeter un événement en production.

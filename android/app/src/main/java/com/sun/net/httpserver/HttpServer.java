@@ -57,7 +57,7 @@ public class HttpServer {
     public void start() {
         if (executor == null) {
             ExecutorService pool = Executors.newCachedThreadPool(r -> {
-                Thread t = new Thread(r, "slt-http");
+                Thread t = new Thread(r, "cableclub-http");
                 t.setDaemon(true);
                 return t;
             });
@@ -75,7 +75,7 @@ public class HttpServer {
                     }
                 }
             }
-        }, "slt-http-accept");
+        }, "cableclub-http-accept");
         accept.setDaemon(true);
         accept.start();
     }

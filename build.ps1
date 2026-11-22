@@ -7,7 +7,7 @@
     .\build.ps1 -NoPackage  compile only (build\lib\*.jar), e.g. for .\run-dev.ps1
     .\build.ps1 -Out dossier   package into another folder than dist (tests)
 
-  The version comes from src\slt\Version.java. A pushed tag vX.Y.Z builds and
+  The version comes from src\cableclub\Version.java. A pushed tag vX.Y.Z builds and
   publishes the GitHub release (.github\workflows\release.yml).
 #>
 param(
@@ -20,10 +20,10 @@ $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 $Build = Join-Path $Root 'build'
 $Dist = if ($Out) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) } else { Join-Path $Root 'dist' }
-$Version = ([regex]'VERSION = "([^"]+)"').Match((Get-Content -Raw (Join-Path $Root 'src\slt\Version.java'))).Groups[1].Value
-if (-not $Version) { throw 'Version introuvable dans src\slt\Version.java' }
+$Version = ([regex]'VERSION = "([^"]+)"').Match((Get-Content -Raw (Join-Path $Root 'src\cableclub\Version.java'))).Groups[1].Value
+if (-not $Version) { throw 'Version introuvable dans src\cableclub\Version.java' }
 
-# Universal Pokemon Randomizer ZX 4.6.1 (GPLv3) - engine compiled into SLT
+# Universal Pokemon Randomizer ZX 4.6.1 (GPLv3) - engine compiled into Cable Club
 $UprRepo = 'https://github.com/Ajarmar/universal-pokemon-randomizer-zx.git'
 $UprCommit = '7f00eb866ed35c8fe3963f078b6a2e0979dc2b8c'
 $UprSrc = Join-Path $Build 'upr-src'
@@ -120,7 +120,7 @@ $text = @('Coeurs d''emulation livres avec Cable Club (Windows) : fichier, coeur
 foreach ($s in $shipped) { $text += "$($s.file) : $($s.core), $($s.license), commit $($s.ref), sha256 $($s.sha256)`r`n    source : $($s.source)" }
 [IO.File]::WriteAllLines((Join-Path $Cores 'coeurs.txt'), $text, (New-Object System.Text.UTF8Encoding $false))
 
-# ---------------------------------------------------------------- SLT
+# ---------------------------------------------------------------- Cable Club
 Step 'Compilation de Cable Club'
 $appClasses = Join-Path $Build 'app-classes'
 if (Test-Path $appClasses) { Remove-Item -Recurse -Force $appClasses }
@@ -133,7 +133,7 @@ Copy-Item (Join-Path $Root 'CHANGELOG.md') (Join-Path $appClasses 'changelog.md'
 
 # ---------------------------------------------------------------- checks
 Step "Verification de l'interface"
-# every module the interface imports must exist: one missing file leaves the window on "Chargement de SLT"
+# every module the interface imports must exist: one missing file leaves the window on "Chargement de Cable Club"
 $missing = @()
 Get-ChildItem -Recurse -Filter *.js (Join-Path $Root 'web\js') | ForEach-Object {
     $text = Get-Content -Raw -Encoding UTF8 $_.FullName
@@ -155,13 +155,14 @@ if (Test-Path (Join-Path $Root '.git')) {
 }
 
 $manifest = Join-Path $Build 'MANIFEST.MF'
-"Main-Class: slt.Main`r`nClass-Path: upr-zx.jar`r`nImplementation-Version: $Version`r`n" | Set-Content -Encoding ascii $manifest
+"Main-Class: cableclub.Main`r`nClass-Path: upr-zx.jar`r`nImplementation-Version: $Version`r`n" | Set-Content -Encoding ascii $manifest
+# still slt.jar, the name of before: the updater of the versions up to 0.11 looks for app/slt.jar in the new archive
 $AppJar = Join-Path $Lib 'slt.jar'
 if (Test-Path $AppJar) { Remove-Item $AppJar }
 Exec $jar @('--create', '--file', $AppJar, '--manifest', $manifest, '-C', $appClasses, '.')
 
-$Ico = Join-Path $Build 'slt.ico'
-Exec $java @('--enable-preview', '-cp', $appClasses, 'slt.Icon', $Ico, (Join-Path $Build 'slt.png'))
+$Ico = Join-Path $Build 'cableclub.ico'
+Exec $java @('--enable-preview', '-cp', $appClasses, 'cableclub.Icon', $Ico, (Join-Path $Build 'cableclub.png'))
 
 if ($NoPackage) { Step "OK : $AppJar"; return }
 
@@ -202,7 +203,7 @@ Exec $jpackage @(
     '--description', 'Cable Club',
     '--input', $pkgInput,
     '--main-jar', 'slt.jar',
-    '--main-class', 'slt.Main',
+    '--main-class', 'cableclub.Main',
     '--icon', $Ico,
     '--add-modules', $modules,
     '--jlink-options', '--strip-debug --no-header-files --no-man-pages',

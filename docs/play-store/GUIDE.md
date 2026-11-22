@@ -131,4 +131,4 @@ pour marque déposée : la version ci-dessus ne le met que dans la mention de no
 1. `.\build-android.ps1 -Play` (ou l'artefact *CableClub-play-aab* de GitHub Actions).
 2. Play Console › *Production* (ou *Test fermé*) › *Créer une version* › envoyer le `.aab`, coller les
    nouveautés de la version (section du CHANGELOG, 500 caractères au plus).
-3. Le numéro de version (versionCode) monte tout seul avec `src/slt/Version.java`.
+3. Le numéro de version (versionCode) monte tout seul avec `src/cableclub/Version.java`.

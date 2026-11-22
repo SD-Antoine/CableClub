@@ -54,7 +54,7 @@ export function renderSettings(container, { applyTheme, tab }) {
     const link = store.state?.link || {};
     const host = store.state?.host || {};
     const keys = keymap(cfg);
-    const address = h('input', { class: 'input', value: link.server || '', placeholder: 'Code d’invitation (SLT1-…) ou adresse' });
+    const address = h('input', { class: 'input', value: link.server || '', placeholder: 'Code d’invitation (CC1-…) ou adresse' });
 
     const pages = {
       jeu: () => section('Jeu', h('div', { class: 'list' },

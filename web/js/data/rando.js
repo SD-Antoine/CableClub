@@ -1,6 +1,6 @@
 // Randomization options. Every "key" is a field of the Universal Pokemon
 // Randomizer ZX Settings class: the backend copies the values as-is.
-// Shops are not here: SLT randomizes the secondary clerks itself (see defaultRando).
+// Shops are not here: Cable Club randomizes the secondary clerks itself (see defaultRando).
 
 const U = 'UNCHANGED';
 
@@ -511,9 +511,9 @@ export function defaultRando(gen) {
     limitGens: [],
     limitEvoRelatives: false,
     seed: randomSeed(),
-    // SLT: one ROM for everybody, or one ROM (one seed) per player
+    // Cable Club: one ROM for everybody, or one ROM (one seed) per player
     perPlayer: false,
-    // SLT: secondary shop clerks randomized (never a Master Ball nor an item sold for more than its price)
+    // Cable Club: secondary shop clerks randomized (never a Master Ball nor an item sold for more than its price)
     shops: gen >= 3 ? 'secondary' : 'off',
   };
 }

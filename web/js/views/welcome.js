@@ -1,4 +1,4 @@
-// First launch: choose the SLT server (join one or host it here), then log in or create an account.
+// First launch: choose the Cable Club server (join one or host it here), then log in or create an account.
 
 import { h, mount, icon, field, seg, act, errorToast } from '../ui.js';
 import { local, openPage } from '../api.js';
@@ -23,7 +23,7 @@ export function renderWelcome(container, onDone) {
   }
 
   function serverStep() {
-    const address = h('input', { class: 'input big', placeholder: 'Code d’invitation (SLT1-…) ou adresse', value: ui.code || '' });
+    const address = h('input', { class: 'input big', placeholder: 'Code d’invitation (CC1-…) ou adresse', value: ui.code || '' });
     const internet = h('input', { type: 'checkbox', checked: ui.internet !== false, onchange: (e) => { ui.internet = e.target.checked; } });
     const go = h('button', { class: 'btn primary big block', type: 'submit' }, 'Continuer');
     const form = h('form', { class: 'stack l', onsubmit: (e) => {

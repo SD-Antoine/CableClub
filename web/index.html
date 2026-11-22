@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/app.css">
   <script>
     // theme before the first paint (no flash)
-    try { const t = localStorage.getItem('slt.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* storage unavailable */ }
+    try { const t = (localStorage.getItem('cableclub.theme') || localStorage.getItem('slt.theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* storage unavailable */ }
   </script>
 </head>
 <body>

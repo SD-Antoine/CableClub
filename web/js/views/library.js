@@ -101,7 +101,7 @@ export function renderLibrary(container) {
   return () => offImport();
 }
 
-/** File / folder chooser drawn inside SLT (a native dialog could open behind the window). */
+/** File / folder chooser drawn inside Cable Club (a native dialog could open behind the window). */
 export function pickPath({ folder }) {
   return new Promise((resolve) => {
     let current = null;

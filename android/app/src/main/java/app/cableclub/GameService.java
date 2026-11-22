@@ -6,8 +6,8 @@ import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
-import slt.Log;
-import slt.player.GameRun;
+import cableclub.Log;
+import cableclub.player.GameRun;
 
 import java.nio.file.Path;
 import java.util.Map;
@@ -18,7 +18,7 @@ import java.util.Map;
  */
 public final class GameService extends Service {
 
-    /** Codes of the application (see slt.client.GameProcess). */
+    /** Codes of the application (see cableclub.client.GameProcess). */
     private static final int QUIT = IBinder.FIRST_CALL_TRANSACTION;
     private static final int PID = IBinder.FIRST_CALL_TRANSACTION + 1;
 
@@ -60,7 +60,7 @@ public final class GameService extends Service {
                 Log.error("Impossible de lancer le jeu", e);
                 System.exit(1);
             }
-        }, "slt-lancement");
+        }, "cableclub-lancement");
         t.start();
         return binder;
     }
@@ -85,7 +85,7 @@ public final class GameService extends Service {
                 // end now
             }
             System.exit(0);
-        }, "slt-fin");
+        }, "cableclub-fin");
         guard.setDaemon(true);
         guard.start();
     }

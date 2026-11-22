@@ -26,8 +26,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.window.OnBackInvokedDispatcher;
-import slt.Desktop;
-import slt.client.ClientApp;
+import cableclub.Desktop;
+import cableclub.client.ClientApp;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -310,7 +310,7 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public String version() {
-            return slt.Version.VERSION;
+            return cableclub.Version.VERSION;
         }
     }
 

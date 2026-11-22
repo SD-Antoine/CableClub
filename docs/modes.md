@@ -1,9 +1,9 @@
 # Fichiers de mode (`.ccmode.json`)
 
 Un mode de jeu Cable Club est un **fichier déclaratif** : il compose les primitives du moteur
-(`src/slt/server/Mode.java`) avec les règles d'un catalogue fermé. Il ne contient **jamais** de code,
+(`src/cableclub/server/Mode.java`) avec les règles d'un catalogue fermé. Il ne contient **jamais** de code,
 de binaire, d'image, de son ni d'adresse : tout ce qui sort du format est refusé, avec un message
-clair, par le validateur `src/slt/server/ModeSpec.java`. Les modes officiels sont eux-mêmes des
+clair, par le validateur `src/cableclub/server/ModeSpec.java`. Les modes officiels sont eux-mêmes des
 fichiers de ce format (`web/js/data/modes/`), lus et vérifiés comme les autres.
 
 ## Exemple

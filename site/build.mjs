@@ -19,7 +19,7 @@ const RELEASES = `https://github.com/${REPO}/releases/latest`;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // ---------------------------------------------------------------- the latest release
-const localVersion = /VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(root, 'src/slt/Version.java'), 'utf8'))?.[1] || '';
+const localVersion = /VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(root, 'src/cableclub/Version.java'), 'utf8'))?.[1] || '';
 const info = {
   version: localVersion, date: '', winUrl: RELEASES, winSize: '', winSha: '(voir la page de la version)',
   apkUrl: RELEASES, apkSize: '', apkSha: '(voir la page de la version)',

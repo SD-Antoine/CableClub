@@ -1,7 +1,7 @@
-// HTTP access to the local SLT application (which relays the SLT server).
+// HTTP access to the local Cable Club application (which relays the Cable Club server).
 
 async function request(method, url, body) {
-  const init = { method, headers: { 'X-SLT': '1' } };
+  const init = { method, headers: { 'X-CableClub': '1' } };
   if (body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
@@ -31,7 +31,7 @@ export const local = {
   post: (u, b) => request('POST', u, b ?? {}),
 };
 
-/** The SLT server, through the local application (the session token stays there). */
+/** The Cable Club server, through the local application (the session token stays there). */
 export const srv = {
   get: (p) => request('GET', `/api/srv${p}`),
   post: (p, b) => request('POST', `/api/srv${p}`, b ?? {}),

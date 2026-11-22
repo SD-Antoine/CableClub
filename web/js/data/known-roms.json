@@ -1,5 +1,5 @@
 {
-  "about": "The checksums (CRC32) of the official copies of the games, by game and language: what the mode Vanilla is played with. Read by the server (slt.server.TitleRun) and by the interface (web/js/data/known-roms.js): one source for both. Checksums only, never anything of a game. A game or a language that is not here cannot play the mode Vanilla yet. Source: the No-Intro lists of libretro-database (metadat/no-intro, version 2026.11.14), every revision of a game; a checksum is only written here when No-Intro gives it for that game and that language.",
+  "about": "The checksums (CRC32) of the official copies of the games, by game and language: what the mode Vanilla is played with. Read by the server (cableclub.server.TitleRun) and by the interface (web/js/data/known-roms.js): one source for both. Checksums only, never anything of a game. A game or a language that is not here cannot play the mode Vanilla yet. Source: the No-Intro lists of libretro-database (metadat/no-intro, version 2026.11.14), every revision of a game; a checksum is only written here when No-Intro gives it for that game and that language.",
   "games": {
     "red": { "fr": ["337FCE11"] },
     "blue": { "fr": ["50E2FC1D"] },
