@@ -58,15 +58,15 @@ final class TitleRun {
 
     /** Why this player's copy cannot play the room's mode Vanilla, or null. */
     static String refusal(Room r, Room.Member m) {
-        if (!atLeast(Json.str(m.rom, "client"), MIN_CLIENT)) {
+        if (!atLeast(m.rom.client(), MIN_CLIENT)) {
             return m.name + " : mettez Cable Club à jour pour jouer en mode Vanilla.";
         }
-        String crc = Json.str(m.rom, "crc");
-        String source = Json.str(m.rom, "sourceCrc");
+        String crc = m.rom.crc();
+        String source = m.rom.sourceCrc();
         if (crc == null || !crc.equalsIgnoreCase(source)) {
             return m.name + " : le mode Vanilla se joue sur le jeu sans aucune modification.";
         }
-        if (!known(Json.str(r.game, "gameId"), Json.str(m.rom, "lang"), source)) {
+        if (!known(r.game.gameId(), m.rom.lang(), source)) {
             return m.name + " : " + UNKNOWN_COPY;
         }
         return null;

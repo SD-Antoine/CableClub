@@ -9,7 +9,7 @@ import { GAMES, gameName } from '../data/games.js';
 import { mobile } from '../platform.js';
 import { isV2, sortTitles, featuredOf, titlesByRegion } from '../data/titles.js';
 import { MODES } from './mode.js';
-import { openReport, openDeleteAccount, adminDeleteAccount, openTitlesModeration, reportsCard, flaggedRunsCard, legalLinks } from './moderation.js';
+import { openReport, openDeleteAccount, adminDeleteAccount, openTitlesModeration, reportsCard, flaggedRunsCard, serverCard, legalLinks } from './moderation.js';
 
 const BIO_MAX = 160;
 const FAVOURITES = 3;
@@ -408,7 +408,8 @@ export function renderProfile(container) {
           h('div', { class: 'grow' }, h('b', null, 'Supprimer mon compte'),
             h('div', { class: 'tiny muted' }, 'Définitif : profil, amis, messages et sauvegardes du serveur.')),
           btn('Supprimer…', () => openDeleteAccount(), { kind: 'ghost danger small', iconName: 'trash' }))),
-      u.admin ? [h('div', { class: 'section-title' }, h('h2', null, 'Modération')), reportsCard(),
+      u.admin ? [h('div', { class: 'section-title' }, h('h2', null, 'État du serveur')), serverCard(),
+        h('div', { class: 'section-title' }, h('h2', null, 'Modération')), reportsCard(),
         h('div', { class: 'section-title' }, h('h2', null, 'Parties à vérifier')), flaggedRunsCard()] : null,
       h('div', { class: 'center mt' }, legalLinks()),
       u.createdAt ? h('p', { class: 'tiny faint center' }, `Compte créé le ${dateTime(u.createdAt)}`) : null);

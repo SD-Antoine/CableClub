@@ -44,6 +44,7 @@ final class ServerApi {
     }
 
     void handle(HttpExchange ex) {
+        long start = System.nanoTime();
         String path = ex.getRequestURI().getPath();
         try {
             if (!path.startsWith("/api/")) {
@@ -67,6 +68,11 @@ final class ServerApi {
         } catch (Exception e) {
             Log.error("Serveur : erreur sur " + ex.getRequestMethod() + " " + path, e);
             Http.error(ex, 500, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+        } finally {
+            if (path.startsWith("/api/")) {
+                // an event stream lasts the whole session: counted, not timed
+                server.metrics.request(ex.getResponseCode(), "/api/stream".equals(path) ? -1 : System.nanoTime() - start);
+            }
         }
     }
 
@@ -150,6 +156,26 @@ final class ServerApi {
         }
     }
 
+    private Map<String, Object> metrics() {
+        Runtime rt = Runtime.getRuntime();
+        long mb = 1024 * 1024;
+        double load = -1;
+        if (java.lang.management.ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean os) {
+            load = os.getProcessCpuLoad(); // share of all the cores, below 0 when not known yet
+        }
+        long now = System.currentTimeMillis();
+        return Json.map(
+                "server", Json.map("version", CableClubServer.VERSION, "startedAt", server.metrics.startedAt,
+                        "uptimeS", (now - server.metrics.startedAt) / 1000),
+                "online", Json.map("players", (long) hub.onlineUsers().size(), "streams", (long) hub.streamCount()),
+                "rooms", rooms.metrics(hub),
+                "accounts", (long) accounts.count(),
+                "memory", Json.map("usedMb", (rt.totalMemory() - rt.freeMemory()) / mb, "allocatedMb", rt.totalMemory() / mb,
+                        "maxMb", rt.maxMemory() / mb),
+                "cpu", Json.map("cores", (long) rt.availableProcessors(), "load", load < 0 ? null : Math.round(load * 1000) / 1000.0),
+                "requests", server.metrics.requests());
+    }
+
     private Accounts.User admin(HttpExchange ex) {
         Accounts.User u = user(ex);
         if (!chat.admin(u)) {
@@ -190,7 +216,7 @@ final class ServerApi {
         r.on("POST", "/api/auth/register", (ex, p) -> {
             Map<String, Object> b = Http.readJson(ex);
             Accounts.User u = accounts.register(Json.str(b, "username"), Json.str(b, "password"), Json.str(b, "name"),
-                    Json.bool(b, "terms", false));
+                    Json.bool(b, "terms", false), Http.clientIp(ex));
             Http.json(ex, 200, Json.map("token", accounts.openSession(u), "user", me(u)));
         });
         r.on("POST", "/api/auth/login", (ex, p) -> {
@@ -428,6 +454,11 @@ final class ServerApi {
             Map<String, Object> report = reports.add(u, about, key, msg, Json.str(b, "reason"));
             hub.send(chat.onlineAdmins(), "report", Json.map("open", reports.open(), "report", report));
             Http.ok(ex);
+        });
+        // the state of the server for the moderators (point 5): numbers only, nobody named
+        r.on("GET", "/api/admin/metrics", (ex, p) -> {
+            admin(ex);
+            Http.json(ex, 200, metrics());
         });
         r.on("GET", "/api/admin/reports", (ex, p) -> {
             admin(ex);
@@ -667,8 +698,9 @@ final class ServerApi {
         });
         r.on("POST", "/api/rooms/{id}/screen", (ex, p) -> {
             Accounts.User u = user(ex);
-            rooms.putScreen(p.get("id"), u, Http.readBody(ex, 400_000));
-            Http.ok(ex);
+            boolean watched = rooms.putScreen(p.get("id"), u, Http.readBody(ex, 400_000));
+            // "watched": whether another member looks at it (older applications only read the status)
+            Http.json(ex, 200, Json.map("ok", true, "watched", watched));
         });
         r.on("GET", "/api/rooms/{id}/screen/{user}", (ex, p) -> {
             Map<String, Object> s = rooms.screen(p.get("id"), user(ex), p.get("user"), parse(Http.query(ex).get("since"), 0));

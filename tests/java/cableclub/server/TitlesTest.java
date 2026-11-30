@@ -362,7 +362,7 @@ public final class TitlesTest {
         r.id = "salle-titres";
         r.name = "Test";
         r.mode = titled ? "vanilla" : "nuzlocke";
-        r.game = Json.map("gameId", "red", "name", "Pokémon Rouge", "gen", 1L);
+        r.game = new RoomGame(Json.map("gameId", "red", "name", "Pokémon Rouge", "gen", 1L));
         r.rules = r.spec().defaults();
         r.state = "running";
         Room.Member m = new Room.Member();
@@ -396,7 +396,7 @@ public final class TitlesTest {
         Room.titleGrant = titles::grant;
         Room.titleHeld = titles::owns;
         Room r = room(true);
-        r.game = Json.map("gameId", "firered", "name", "Pokémon Rouge Feu", "gen", 3L);
+        r.game = new RoomGame(Json.map("gameId", "firered", "name", "Pokémon Rouge Feu", "gen", 3L));
         send(r, team(5));
         send(r, badges(0, 0));
         Room.Out out = send(r, fight("g1.boss1"));

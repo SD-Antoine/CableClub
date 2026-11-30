@@ -101,13 +101,13 @@ public final class TitleRunTest {
         check(r.members.get(0).ready, "copie reconnue, intacte, client à jour : prêt");
 
         // launched: the ROM was prepared again since
-        r.members.get(0).rom = new LinkedHashMap<>(rom("12345678", RED_FR, cableclub.Version.VERSION));
+        r.members.get(0).rom = new MemberRom(new LinkedHashMap<>(rom("12345678", RED_FR, cableclub.Version.VERSION)));
         expectRefused(() -> rooms.launch(r.id, alice), "lancement refusé si la ROM a changé");
         check("lobby".equals(r.state), "la salle n'est pas lancée");
-        r.members.get(0).rom = new LinkedHashMap<>(rom(RED_FR, RED_FR, cableclub.Version.VERSION));
+        r.members.get(0).rom = new MemberRom(new LinkedHashMap<>(rom(RED_FR, RED_FR, cableclub.Version.VERSION)));
         rooms.launch(r.id, alice);
         check("running".equals(r.state) && r.titled(), "lancement accepté, toujours des titres");
-        expectRefused(() -> r.offerTrade(r.members.get(0), "x", "1", new Room.Out()), "pas d'échanges tant qu'elle donne des titres");
+        expectRefused(() -> r.trades.offer(r.members.get(0), "x", "1", new Room.Out()), "pas d'échanges tant qu'elle donne des titres");
 
         // save states allowed during the run: no more titles, for good
         rooms.settings(r.id, alice, Json.map("rules", Json.map("saveStates", true)));

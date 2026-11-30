@@ -16,6 +16,8 @@ public final class Main {
     }
 
     public static void main(String[] args) throws Exception {
+        // before any HTTP server, the local API of the application included (it is created before the hosted server)
+        cableclub.server.CableClubServer.tuneHttp();
         if (Arrays.asList(args).contains("--player")) {
             cableclub.player.PlayerMain.main(args);
         } else if (Arrays.asList(args).contains("--server")) {

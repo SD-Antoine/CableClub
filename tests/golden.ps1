@@ -34,12 +34,14 @@ $java = Join-Path $JavaHome 'bin\java.exe'
 # the capabilities of the games are read from web\js\data (point 1d), whatever the current directory
 $web = "-Dcableclub.web=$(Join-Path $Root 'web')"
 # the event-schema, capabilities and mode-file checks first (points 1b, 1d, 2a), the verified runs (3e-1),
-# the DS shiny rate in RAM (8b), then the scenarios
+# the DS shiny rate in RAM (8b), the live screens on demand, the game adapters, then the scenarios
 foreach ($check in @('cableclub.server.EventSchemaTest', 'cableclub.server.CapabilitiesTest', 'cableclub.server.ModeSpecTest',
         'cableclub.server.RecordsTest', 'cableclub.server.RunChecksTest', 'cableclub.player.DsShinyTest', 'cableclub.player.DsSaveTest',
         'cableclub.player.track.NdsMapTest', 'cableclub.server.ShinyRamTest', 'cableclub.server.TitleRunTest',
         'cableclub.player.track.BadgeMaskTest', 'cableclub.server.TitlesTest', 'cableclub.server.ProfileTest', 'cableclub.server.MinVersionTest',
-        'cableclub.InvitationTest')) {
+        'cableclub.InvitationTest', 'cableclub.server.LiveScreensTest', 'cableclub.client.LiveCastTest',
+        'cableclub.server.LogTailTest', 'cableclub.server.RoomsDormantTest', 'cableclub.server.StoredFilesTest',
+        'cableclub.player.track.GbReaderTest', 'cableclub.player.track.Gen3ReaderTest', 'cableclub.player.track.NdsReaderTest')) {
     # the repository on the class path too: the public pages of the server (web\legal) are read from it
     & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' ($Classes + [IO.Path]::PathSeparator + $Root) $check
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
