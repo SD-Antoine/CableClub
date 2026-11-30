@@ -1,0 +1,113 @@
+# Vanilla, 2e génération : champions de Johto, Kanto tout entier, cadres de l'organisation, Red
+mode vanilla, Pokémon Cristal, génération 2, joueurs alice (chef)
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 1 joueur(s) sur Pokémon Cristal.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, badges — nouvelle partie
+
+3. alice : milestone, badges — le 5e champion et son badge (le bit 4, dans l'ordre du jeu) : son titre
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Cœur d'acier »  {"title":"g2.gym5"}
+  avis [alice] info : Nouveau titre : « Cœur d'acier ».
+
+4. alice : milestone, milestone — la lieutenante, une première fois : son titre ; la seconde fois : rien de plus
+  journal title [alice] : Alice obtient le titre « Bras droit à terre »  {"title":"g2.boss2"}
+  avis [alice] info : Nouveau titre : « Bras droit à terre ».
+
+5. alice : milestone — le chef de l'organisation
+  journal title [alice] : Alice obtient le titre « Allô ? Oui, c'est la radio ! »  {"title":"g2.boss1"}
+  avis [alice] info : Nouveau titre : « Allô ? Oui, c'est la radio ! ».
+
+6. alice : milestone, milestone, milestone, milestone, milestone, milestone, milestone — sept arènes de Kanto : pas encore
+
+7. alice : milestone — la huitième : « Here we go again »
+  journal title [alice] : Alice obtient le titre « Here we go again »  {"title":"g2.kanto"}
+  avis [alice] info : Nouveau titre : « Here we go again ».
+
+8. alice : milestone — Red, au sommet
+  journal title [alice] : Alice obtient le titre « Au sommet »  {"title":"g2.postgame1"}
+  avis [alice] info : Nouveau titre : « Au sommet ».
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, 2e génération : champions de Johto, Kanto tout entier, cadres de l'organisation, Red",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"crystal","name":"Pokémon Cristal","gen":2},
+    "maxPlayers": 1,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 1,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 16
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": [
+          "g2.gym5",
+          "g2.kanto1",
+          "g2.kanto2",
+          "g2.kanto3",
+          "g2.kanto4",
+          "g2.kanto5",
+          "g2.kanto6",
+          "g2.kanto7",
+          "g2.kanto8",
+          "g2.red",
+          "g2.rocket1",
+          "g2.rocket2",
+          "g2.rocket3"
+        ],
+        "liveBadges": 16,
+        "titles": ["g2.boss1","g2.boss2","g2.gym5","g2.kanto","g2.postgame1"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":155,"level":5}],"at":0}

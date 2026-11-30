@@ -1,0 +1,119 @@
+# Vanilla, 4e génération : Platine (ses arènes dans un autre ordre), l'organisation, le Conseil 4 après une défaite
+mode vanilla, Pokémon Platine, génération 4, joueurs alice (chef)
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 1 joueur(s) sur Pokémon Platine.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, badges — nouvelle partie
+
+3. alice : milestone, badges, milestone, badges — les deux premiers champions et leurs badges
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Mauvaise mine... »  {"title":"g4.gym1"}
+  journal badge [alice] : Alice obtient son 2e badge  {"count":2}
+  journal title [alice] : Alice obtient le titre « Main verte »  {"title":"g4.gym2"}
+  avis [alice] info : Nouveau titre : « Mauvaise mine... ».
+  avis [alice] info : Nouveau titre : « Main verte ».
+
+4. alice : milestone, milestone — une commandante, puis le chef dans les ruines
+  journal title [alice] : Alice obtient le titre « Cataclysme rouge »  {"title":"g4.boss2"}
+  journal title [alice] : Alice obtient le titre « Dimensionnel »  {"title":"g4.boss1"}
+  avis [alice] info : Nouveau titre : « Cataclysme rouge ».
+  avis [alice] info : Nouveau titre : « Dimensionnel ».
+
+5. alice : milestone, badges — la 3e arène de Platine donne le 5e badge du jeu : le titre de ce badge
+  journal badge [alice] : Alice obtient son 3e badge  {"count":3}
+  journal title [alice] : Alice obtient le titre « Danse macabre »  {"title":"g4.gym5"}
+  avis [alice] info : Nouveau titre : « Danse macabre ».
+
+6. alice : badges — les badges suivants relus d'un coup : pas de titre
+  journal badge [alice] : Alice obtient son 8e badge  {"count":8}
+
+7. alice : milestone, milestone, milestone, whiteout — trois membres du Conseil 4, puis l'équipe K.O. : à recommencer
+  journal whiteout [alice] : L'équipe de Alice est entièrement K.O.
+
+8. alice : milestone, milestone, milestone, milestone, champion — les quatre d'une traite, puis le Maître
+  journal title [alice] : Alice obtient le titre « Carré d'as »  {"title":"g4.elite"}
+  journal champion [alice] : 🏆 Alice bat le Maître de la Ligue !
+  journal title [alice] : Alice obtient le titre « Le meilleur de Sinnoh »  {"title":"g4.champion"}
+  avis [alice] info : Nouveau titre : « Carré d'as ».
+  avis [alice] info : Nouveau titre : « Le meilleur de Sinnoh ».
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, 4e génération : Platine (ses arènes dans un autre ordre), l'organisation, le Conseil 4 après une défaite",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"platinum","name":"Pokémon Platine","gen":4},
+    "maxPlayers": 1,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "champion",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 8,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 255
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": [
+          "champion",
+          "g4.elite1",
+          "g4.elite2",
+          "g4.elite3",
+          "g4.elite4",
+          "g4.galactic1",
+          "g4.galactic2",
+          "g4.gym1",
+          "g4.gym2",
+          "g4.gym5"
+        ],
+        "liveBadges": 19,
+        "titles": ["g4.boss1","g4.boss2","g4.champion","g4.elite","g4.gym1","g4.gym2","g4.gym5"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":387,"level":5}],"at":0}

@@ -1,8 +1,8 @@
 package app.cableclub;
 
 import android.app.Application;
-import slt.Log;
-import slt.client.ClientApp;
+import cableclub.Log;
+import cableclub.client.ClientApp;
 
 import java.io.File;
 import java.nio.file.Path;

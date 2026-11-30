@@ -1,0 +1,98 @@
+# Vanilla, SoulSilver : les titres de Johto en v2, avec l'ordre des badges du remake
+mode vanilla, Pokémon SoulSilver, génération 4, joueurs alice (chef)
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 1 joueur(s) sur Pokémon SoulSilver.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, badges — nouvelle partie
+
+3. alice : milestone, badges — le 1er champion et son badge : le titre de la 2e génération, en v2
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Haut perché » (v2)  {"title":"g2.gym1","variant":"v2"}
+  avis [alice] info : Nouveau titre : « Haut perché » (v2).
+
+4. alice : badges — les badges suivants relus d'un coup : pas de titre
+  journal badge [alice] : Alice obtient son 4e badge  {"count":4}
+
+5. alice : milestone, badges — le champion de l'île : son badge est le 5e du remake (le 6e en Or, Argent, Cristal)
+  journal badge [alice] : Alice obtient son 5e badge  {"count":5}
+  journal title [alice] : Alice obtient le titre « Poing d'honneur » (v2)  {"title":"g2.gym6","variant":"v2"}
+  avis [alice] info : Nouveau titre : « Poing d'honneur » (v2).
+
+6. alice : milestone, badges — la championne du port : le 6e badge du remake
+  journal badge [alice] : Alice obtient son 6e badge  {"count":6}
+  journal title [alice] : Alice obtient le titre « Cœur d'acier » (v2)  {"title":"g2.gym5","variant":"v2"}
+  avis [alice] info : Nouveau titre : « Cœur d'acier » (v2).
+
+7. alice : milestone, milestone — le lieutenant de la tour radio, puis un combat de Sinnoh : aucun titre de Sinnoh ici
+  journal title [alice] : Alice obtient le titre « Coup de filet » (v2)  {"title":"g2.boss3","variant":"v2"}
+  avis [alice] info : Nouveau titre : « Coup de filet » (v2).
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, SoulSilver : les titres de Johto en v2, avec l'ordre des badges du remake",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"soulsilver","name":"Pokémon SoulSilver","gen":4},
+    "maxPlayers": 1,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 6,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 63
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": ["g2.gym1","g2.gym5","g2.gym6","g2.rocket4","g4.gym1"],
+        "liveBadges": 49,
+        "titles": ["g2.boss3","g2.gym1","g2.gym5","g2.gym6"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":155,"level":5}],"at":0}

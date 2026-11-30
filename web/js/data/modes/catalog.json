@@ -1,5 +1,5 @@
 {
-  "about": "The rules a mode file may use (point 2 of the evolution plan). Read by the server (slt.server.ModeSpec, which refuses any other rule) and by the interface (web/js/data/rules.js, the mode editor): one source for both. A rule is a switch, or a choice among its options; \"when\" is the primitive it makes sense with (\"links:shared\", \"team:one\", \"win:champion\"…; none = always), and elsewhere it may only keep its neutral value (false for a switch); \"officialOnly\": only an official mode may use it (the rule is written in the room's ROM).",
+  "about": "The rules a mode file may use (point 2 of the evolution plan). Read by the server (cableclub.server.ModeSpec, which refuses any other rule) and by the interface (web/js/data/rules.js, the mode editor): one source for both. A rule is a switch, or a choice among its options; \"when\" is the primitive it makes sense with (\"links:shared\", \"team:one\", \"win:champion\"…; none = always), and elsewhere it may only keep its neutral value (false for a switch); \"officialOnly\": only an official mode may use it (the rule is written in the room's ROM).",
   "rules": {
     "shinyClause": { "when": "encounters:firstPerZone" },
     "dupesClause": {},

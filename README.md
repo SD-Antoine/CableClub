@@ -44,7 +44,10 @@ publié) et peuvent le signaler aux modérateurs.
 dans l'onglet Historique ; des **classements** par mode, par jeu et par nombre de
 joueurs (solo à 10), où ne figurent que les joueurs qui l'ont demandé dans leur
 profil, et seulement des parties vérifiées (contrôles du serveur, signalement et
-modération : [docs/run-checks.md](docs/run-checks.md)).
+modération : [docs/run-checks.md](docs/run-checks.md)). Le mode **Vanilla** est le jeu
+sans aucune modification, à plusieurs et sans règle (sur une copie reconnue : les conditions
+sont dans le même document) ; chaque grand combat gagné y donne un titre, une fois par
+compte, visible sur le profil.
 
 Contribuer (modes, modules pour d'autres jeux, code) : [CONTRIBUTING.md](CONTRIBUTING.md) et
 [docs/fan-games.md](docs/fan-games.md) — les fan games reprenant une franchise tierce ne sont pas pris
@@ -59,14 +62,14 @@ même page. Même compte et mêmes salles que sur PC ; jeu avec boutons à l'éc
 manette, partenaires visibles dans le jeu, chat et journal (sans les écrans des
 partenaires en direct). Voir [Version Android](#version-android).
 
-- **Comptes et amis** : chaque joueur a un compte sur le serveur SLT de son
+- **Comptes et amis** : chaque joueur a un compte sur le serveur Cable Club de son
   groupe ; on ajoute ses amis pour les inviter en un clic (présence en ligne).
 - **Salles de 1 à 4 joueurs** : le chef crée la salle (jeu, règles,
   randomisation), invite ses amis ou partage un code. Chacun génère sa ROM,
   se déclare **Prêt**, et le chef appuie sur **Lancer**. Il peut ensuite
   **ouvrir / fermer l'aventure** (pause pour tout le monde) et **ajuster les
   règles à tout moment**.
-- **Le jeu s'affiche dans la fenêtre principale** de SLT (émulateurs mGBA et
+- **Le jeu s'affiche dans la fenêtre principale** de Cable Club (émulateurs mGBA et
   DeSmuME intégrés, son, manette Xbox, clavier configurable, écran tactile DS à
   la souris, avance rapide, plein écran).
 - **Les joueurs se voient dans le jeu** (générations 1 à 5) : chaque
@@ -95,22 +98,22 @@ partenaires en direct). Voir [Version Android](#version-android).
   leur journal complet et leur bilan.
 - **Bilan de fin** : par joueur, Pokémon capturés, morts, mis K.O., chromatiques,
   objets utilisés en combat et hors combat (lesquels et combien), achats.
-- **Mises à jour automatiques** : SLT signale chaque nouvelle version publiée
+- **Mises à jour automatiques** : Cable Club signale chaque nouvelle version publiée
   sur GitHub ; un clic la télécharge, l'installe à la place de l'ancienne et
-  redémarre SLT, sans toucher aux données (salles, sauvegardes, ROMs, réglages).
+  redémarre Cable Club, sans toucher aux données (salles, sauvegardes, ROMs, réglages).
 - Interface sobre : thème **Onyx** (noir délavé) par défaut, **Blanc** ou
   **Bleu nuit** au choix.
 
-> SLT ne contient **aucun jeu ni aucune ROM**. Chaque joueur utilise la copie de
+> Cable Club ne contient **aucun jeu ni aucune ROM**. Chaque joueur utilise la copie de
 > son propre jeu. Projet de fans non officiel, sous licence GPLv3.
 
-## Règles du Soul Link appliquées par SLT
+## Règles du Soul Link appliquées par Cable Club
 
-Le **serveur SLT est l'arbitre** : chaque jeu lui envoie ce qui s'y passe (lu
+Le **serveur Cable Club est l'arbitre** : chaque jeu lui envoie ce qui s'y passe (lu
 dans la mémoire de l'émulateur), il applique les règles de la salle et renvoie à
 chaque jeu ce qu'il doit appliquer.
 
-| Règle | Ce que fait SLT |
+| Règle | Ce que fait Cable Club |
 |---|---|
 | Un seul Pokémon par zone | La première rencontre d'une zone compte. Une fois un Pokémon **capturé ou mis K.O.** dans une zone, une nouvelle capture y est refusée : le Pokémon est **relâché, c'est-à-dire supprimé du jeu** (de l'équipe ou du PC). |
 | Pokémon liés par zone | Quand chaque joueur a capturé le Pokémon d'une zone, ils sont liés. |
@@ -123,14 +126,14 @@ chaque jeu ce qu'il doit appliquer.
 | Départ aux Poké Balls | Le Soul Link ne commence vraiment que quand **chaque joueur a au moins une Poké Ball** : avant, un Pokémon K.O. (le starter par exemple) ne meurt pas et les rencontres ne comptent pas. La salle affiche qui attend encore. |
 | Morts dans les statistiques | Seul le joueur dont le Pokémon est tombé en premier compte la mort ; les âmes liées qui meurent avec lui ne comptent pas chez les partenaires. |
 | Échanges | Un Pokémon échangé quitte son lien et appartient au receveur (sans lien). Tant que les deux joueurs n'ont pas battu le Maître, seuls les chromatiques s'échangent. |
-| Fin | **Fin automatique contre le Maître** (règle activée par défaut) : SLT détecte la victoire dans le jeu et termine le Soul Link (quand tous l'ont battu, ou dès le premier, au choix). Sinon, défaite si une équipe entière tombe, ou fin déclarée par le chef. |
+| Fin | **Fin automatique contre le Maître** (règle activée par défaut) : Cable Club détecte la victoire dans le jeu et termine le Soul Link (quand tous l'ont battu, ou dès le premier, au choix). Sinon, défaite si une équipe entière tombe, ou fin déclarée par le chef. |
 
 ## Version Android
 
 L'application Android (dossier [`android/`](android/)) fait tourner **le même code que
 la version PC** : l'interface (`web/`), l'API locale, le lien au serveur, le suivi
 automatique, la présence en jeu, la randomisation. Seules quelques classes ont une
-version Android du même nom (`android/app/src/main/java/slt/…`) : l'émulateur (une
+version Android du même nom (`android/app/src/main/java/cableclub/…`) : l'émulateur (une
 petite bibliothèque native, `android/app/src/main/jni/cclibretro.c`, à la place de
 l'API « foreign function » de Java), le son, les images, les requêtes réseau, le
 lancement du jeu (un service dans un processus à part, comme le processus du jeu
@@ -145,11 +148,13 @@ sur PC), les mises à jour (APK confié à l'installateur d'Android).
   signature est lue dans `%USERPROFILE%\.cableclub\android-signing.properties`,
   jamais dans le dépôt).
 - Pas d'hébergement de serveur sur téléphone.
+- Interface : une barre en bas (Salles, Amis, Chat, ROMs, Mon compte). « Mon compte », l'onglet
+  de la photo de profil, mène aux réglages, d'où l'on ouvre son profil.
 
 ## Randomisation
 
 Moteur : Universal Pokemon Randomizer ZX 4.6.1 (préréglages + toutes les options
-avancées), plus les ajouts de SLT :
+avancées), plus les ajouts de Cable Club :
 
 - **Même ROM pour tout le monde** : même jeu + mêmes options + même seed ⇒ ROM
   identique pour chaque joueur, vérifiée par son CRC avant le lancement.
@@ -159,7 +164,7 @@ avancées), plus les ajouts de SLT :
   magasin, les marchés, les herboristes… Le vendeur principal (Poké Balls,
   Potions, stock qui évolue avec l'aventure) ne change pas. Jamais de Master Ball
   ni d'objet qui se revend plus cher qu'il ne s'achète ; un vendeur de CT vend
-  d'autres CT (jamais de CS). En 3e génération, SLT trouve ces vendeurs
+  d'autres CT (jamais de CS). En 3e génération, Cable Club trouve ces vendeurs
   directement dans les scripts de la ROM (toutes versions et langues ; Émeraude
   FR : 11 vendeurs) ; en 4e et 5e génération, il s'appuie sur le randomiseur.
 - **Objets au sol** et **CT** aléatoires (jamais les CS).
@@ -167,7 +172,7 @@ avancées), plus les ajouts de SLT :
 Les ROMs ne transitent jamais par le réseau : chaque joueur génère la sienne à
 partir de sa propre copie du jeu. « Télécharger » donne une copie de la ROM de la
 salle ; sur un nouveau PC, on la **régénère à l'identique** (même seed) et on
-**récupère sa sauvegarde depuis le serveur** (SLT y copie la sauvegarde du jeu).
+**récupère sa sauvegarde depuis le serveur** (Cable Club y copie la sauvegarde du jeu).
 
 ## État d’avancement
 
@@ -214,7 +219,7 @@ Pas encore fait :
   demande un câble link / une connexion sans fil que les émulateurs intégrés ne
   savent pas faire à travers Internet.
 - **Patch des scripts des ROMs** (légendaires, PNJ qui donnent un Pokémon) :
-  SLT applique ces règles **à l'exécution** (Pokémon relâché à la réception).
+  Cable Club applique ces règles **à l'exécution** (Pokémon relâché à la réception).
 - **Objets donnés par les PNJ** randomisés (hors objets clés).
 
 ## Utilisation
@@ -233,28 +238,30 @@ Contrôles par défaut (AZERTY) : flèches, X = A, W = B, S / Q = X / Y (DS),
 A / Z = L / R, Entrée = Start, Retour arrière = Select, Tab (maintenir) ou T =
 avance rapide, P = pause, F11 = plein écran. Modifiables dans **Réglages → Contrôles**.
 
-### Le serveur SLT
+### Le serveur Cable Club
 
 Les comptes, amis, salles, journaux et copies des sauvegardes vivent sur un
-serveur SLT :
+serveur Cable Club :
 
 - **Dans l'application** : Réglages → Serveur → Avancé → « Héberger un serveur sur ce PC »
-  (port TCP 47330). Windows demande d'autoriser SLT dans le pare-feu.
+  (port TCP 47330). Windows demande d'autoriser Cable Club dans le pare-feu.
 - **Seul**, sur un PC ou un serveur allumé en permanence :
-  `CableClub.exe --server [--port=47330] [--data=dossier] [--name="Mon serveur"]`
-  (le code d'invitation s'affiche dans son journal).
+  `CableClub.exe --server [--port=47330] [--data=dossier] [--name="Mon serveur"] [--min-version=0.12]`
+  (le code d'invitation s'affiche dans son journal). `--min-version` refuse les applications plus anciennes
+  que cette version (et celles d'avant la 0.12, qui n'envoient pas leur version), avec un message qui
+  invite à mettre Cable Club à jour.
 
 **Jouer avec des amis à distance, sans VPN** (ce que Hamachi ou Tailscale
-feraient, intégré à SLT) :
+feraient, intégré à Cable Club) :
 
-- **« Accessible depuis Internet »** : SLT demande à la box (UPnP) de rediriger
-  le port vers ce PC, le renouvelle tant que SLT tourne et le referme quand
-  l'hébergement s'arrête. Si la box refuse, SLT l'indique (activer « UPnP »
+- **« Accessible depuis Internet »** : Cable Club demande à la box (UPnP) de rediriger
+  le port vers ce PC, le renouvelle tant que Cable Club tourne et le referme quand
+  l'hébergement s'arrête. Si la box refuse, Cable Club l'indique (activer « UPnP »
   dans la box, ou ouvrir le port à la main).
-- **Code d'invitation** (`SLT1-…`, bouton « Copier » dans Réglages → Serveur) :
+- **Code d'invitation** (`CC1-…`, bouton « Copier » dans Réglages → Serveur) :
   il contient toutes les adresses du serveur (adresse publique de la box,
   adresses IPv6 publiques, adresse locale) et l'empreinte de son certificat.
-  L'ami le colle à la place d'une adresse : SLT essaie toutes les adresses à
+  L'ami le colle à la place d'une adresse : Cable Club essaie toutes les adresses à
   la fois et garde la première qui répond avec le bon certificat, et repasse
   sur une autre si elle cesse de répondre.
 - **Connexion chiffrée** (HTTPS) : le serveur crée son propre certificat au
@@ -262,12 +269,12 @@ feraient, intégré à SLT) :
   ou mémorisée au premier contact avec une adresse tapée à la main). Option
   `--http` du serveur seul pour revenir en clair (derrière un reverse proxy).
 
-- **Diagnostic** : si aucune adresse ne répond, SLT dit pourquoi (code copié
+- **Diagnostic** : si aucune adresse ne répond, Cable Club dit pourquoi (code copié
   avant l'ouverture du port, adresse Internet sans réponse = pare-feu ou box,
-  connexion refusée = SLT fermé chez l'hôte, autre certificat = code périmé) ;
-  chaque essai est noté dans `slt.log`. Côté hôte, Réglages > Serveur signale
+  connexion refusée = Cable Club fermé chez l'hôte, autre certificat = code périmé) ;
+  chaque essai est noté dans `cableclub.log`. Côté hôte, Réglages > Serveur signale
   une box derrière une autre box, une adresse IPv4 partagée par l'opérateur, ou
-  un pare-feu Windows qui bloque SLT (bouton « Autoriser SLT dans le pare-feu »,
+  un pare-feu Windows qui bloque Cable Club (bouton « Autoriser Cable Club dans le pare-feu »,
   qui demande l'accord de Windows).
 
 Contrairement à un VPN, il n'y a pas de serveur relais au milieu : si la box
@@ -280,9 +287,9 @@ seulement par leur empreinte.
 ## Architecture
 
 ```
-src/slt/
+src/cableclub/
   Main                  CableClub.exe : application, --server ou --player
-  server/               serveur SLT (JDK HttpServer, JSON sur disque, flux SSE)
+  server/               serveur Cable Club (JDK HttpServer, JSON sur disque, flux SSE)
     Accounts            comptes, sessions, amis
     Rooms, Room         salles, arbitre du Soul Link, journal, aperçus, sauvegardes
     Mode                ce qui distingue les modes (rencontres, captures, morts, équipe, début et fin)
@@ -291,9 +298,9 @@ src/slt/
   client/               application d'un joueur (API locale 127.0.0.1)
     ServerLink          connexion au serveur (requêtes + flux relayé à l'interface)
     Library, RoomRoms   ROMs du joueur, génération de la ROM de chaque salle
-    Rando, SltPatches   pont vers UPR ZX, ajouts SLT (boutiques, lignées)
+    Rando, CableClubPatches   pont vers UPR ZX, ajouts Cable Club (boutiques, lignées)
     Players             lancement du lecteur, relais des événements / directives
-    Hosting             serveur SLT intégré
+    Hosting             serveur Cable Club intégré
     Updates             mises à jour depuis les releases GitHub
   player/               lecteur sans fenêtre : libretro via l'API FFM de Java 21
     Session, WsServer   boucle d'émulation, images vers la fenêtre en WebSocket
@@ -327,10 +334,11 @@ Prérequis : JDK 21 et git.
 node tests\battleteam.test.mjs   # équipes des combats dans le simulateur
 node tests\capabilities.test.mjs # ce que l'interface propose pour chaque jeu (capacités)
 node tests\objectives.test.mjs   # objectifs des modes et progression des joueurs
+node tests\titles.test.mjs       # copies reconnues pour le mode Vanilla, affichage des titres
 ```
 
 `tests\golden\*.json` sont des scénarios (joueurs, règles, puis événements des
-jeux tels que le suivi les envoie) ; le harnais `tests\java\slt\server\RoomReplay.java`
+jeux tels que le suivi les envoie) ; le harnais `tests\java\cableclub\server\RoomReplay.java`
 les rejoue sur une salle et compare ce qu'elle produit (journal, messages aux
 joueurs, directives de chaque jeu, état final) à la référence `.txt` du même nom.
 Une différence est une régression, sauf si le changement de comportement était
@@ -338,12 +346,12 @@ voulu : la référence est alors réécrite avec `-Update` et relue dans le diff
 
 ## Publier une version
 
-1. Mettre le numéro dans `src/slt/Version.java` et décrire les nouveautés dans
+1. Mettre le numéro dans `src/cableclub/Version.java` et décrire les nouveautés dans
    une section `## x.y.z` de [CHANGELOG.md](CHANGELOG.md).
 2. Commit, puis `git tag vx.y.z` et `git push --follow-tags`.
-3. GitHub Actions ([release.yml](.github/workflows/release.yml)) compile SLT sous
+3. GitHub Actions ([release.yml](.github/workflows/release.yml)) compile Cable Club sous
    Windows et publie la release (zip + empreinte SHA-256, notes tirées du
-   CHANGELOG). Les SLT installés la proposent alors à leurs joueurs.
+   CHANGELOG). Les Cable Club installés la proposent alors à leurs joueurs.
 
 ## Code signing policy
 

@@ -47,7 +47,7 @@ const BATCH_MS = 100;
 // a jump longer than this is a warp (door, stairs): no glide (3D games: in 1/16 of a world unit, 3 tiles)
 const WARP_PX = 48;
 const WARP_3D = 768;
-// two readings further apart than this: the player stood still in between (older SLT, at rest)
+// two readings further apart than this: the player stood still in between (older Cable Club, at rest)
 const GLIDE_MS = 200;
 // 3D games: height of the message box over the top or the bottom of the screen, where the others stay hidden
 const BOX_H = 46;
@@ -204,7 +204,7 @@ export class GhostLayer {
     if (typeof g.map !== 'number' || typeof g.x !== 'number') return;
 
     const points = [];
-    // live messages of SLT 0.4.5+ carry the sender's clock; the room's latest list (at) and older SLT do not
+    // live messages of Cable Club 0.4.5+ carry the sender's clock; the room's latest list (at) and older Cable Club do not
     const clock = typeof g.t === 'number' && typeof g.at !== 'number' ? 'sender' : 'local';
     if (clock !== s.clock) { s.clock = clock; s.pts = []; s.offs = []; }
     if (clock === 'sender') {

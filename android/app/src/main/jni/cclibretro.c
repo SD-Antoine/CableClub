@@ -1,5 +1,5 @@
 /*
- * Cable Club on Android: a minimal libretro frontend for the Java class slt.player.CoreHost.
+ * Cable Club on Android: a minimal libretro frontend for the Java class cableclub.player.CoreHost.
  *
  * The PC version calls the libretro cores (mGBA, DeSmuME) from Java through the foreign function API; Android has
  * none, so this small library does the same work: it loads the core, answers its callbacks (environment, image,
@@ -592,7 +592,7 @@ static void *symbol(const char *name, char *missing, size_t size) {
 
 /* Loads the core and starts it. @return null, or what went wrong */
 JNIEXPORT jstring JNICALL
-Java_slt_player_CoreHost_nativeOpen(JNIEnv *env, jclass cls, jstring path, jstring systemDir, jstring saveDir,
+Java_cableclub_player_CoreHost_nativeOpen(JNIEnv *env, jclass cls, jstring path, jstring systemDir, jstring saveDir,
                                     jstring user, jobjectArray defaults) {
     (void) cls;
     char *p = java_string(env, path);
@@ -649,7 +649,7 @@ Java_slt_player_CoreHost_nativeOpen(JNIEnv *env, jclass cls, jstring path, jstri
 
 /* {library name, version, "1" when the core wants the file's path rather than its bytes} */
 JNIEXPORT jobjectArray JNICALL
-Java_slt_player_CoreHost_nativeInfo(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeInfo(JNIEnv *env, jclass cls) {
     (void) cls;
     struct retro_system_info info;
     memset(&info, 0, sizeof info);
@@ -667,7 +667,7 @@ static size_t game_size;
 /* Loads the game: by its path, or (cores that want the bytes) the file mapped in memory, never copied through
  * Java (a DS ROM weighs up to 512 MB). @return null, or what went wrong */
 JNIEXPORT jstring JNICALL
-Java_slt_player_CoreHost_nativeLoad(JNIEnv *env, jclass cls, jstring path, jboolean bytes) {
+Java_cableclub_player_CoreHost_nativeLoad(JNIEnv *env, jclass cls, jstring path, jboolean bytes) {
     (void) cls;
     struct retro_game_info g;
     memset(&g, 0, sizeof g);
@@ -704,7 +704,7 @@ Java_slt_player_CoreHost_nativeLoad(JNIEnv *env, jclass cls, jstring path, jbool
 
 /* {fps, sample rate, base width, base height, aspect} */
 JNIEXPORT jdoubleArray JNICALL
-Java_slt_player_CoreHost_nativeAv(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeAv(JNIEnv *env, jclass cls) {
     (void) cls;
     jdouble v[5] = {fps, sample_rate, base_w, base_h, aspect};
     jdoubleArray out = (*env)->NewDoubleArray(env, 5);
@@ -713,7 +713,7 @@ Java_slt_player_CoreHost_nativeAv(JNIEnv *env, jclass cls) {
 }
 
 JNIEXPORT void JNICALL
-Java_slt_player_CoreHost_nativeInput(JNIEnv *env, jclass cls, jint mask, jint x, jint y, jboolean down, jboolean fast) {
+Java_cableclub_player_CoreHost_nativeInput(JNIEnv *env, jclass cls, jint mask, jint x, jint y, jboolean down, jboolean fast) {
     (void) env;
     (void) cls;
     buttons = mask;
@@ -726,7 +726,7 @@ Java_slt_player_CoreHost_nativeInput(JNIEnv *env, jclass cls, jint mask, jint x,
 /* runs one image; @return 1 when an image was drawn, +2 when the size of the screen changed, +4 when the core
  * asked to stop, +8 when it gave (again) its memory map */
 JNIEXPORT jint JNICALL
-Java_slt_player_CoreHost_nativeRun(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeRun(JNIEnv *env, jclass cls) {
     (void) env;
     (void) cls;
     audio_len = 0;
@@ -739,7 +739,7 @@ Java_slt_player_CoreHost_nativeRun(JNIEnv *env, jclass cls) {
 }
 
 JNIEXPORT void JNICALL
-Java_slt_player_CoreHost_nativeReset(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeReset(JNIEnv *env, jclass cls) {
     (void) env;
     (void) cls;
     core.reset();
@@ -747,7 +747,7 @@ Java_slt_player_CoreHost_nativeReset(JNIEnv *env, jclass cls) {
 
 /* the last image into an int array of at least width x height; @return width << 16 | height */
 JNIEXPORT jint JNICALL
-Java_slt_player_CoreHost_nativePixels(JNIEnv *env, jclass cls, jintArray out) {
+Java_cableclub_player_CoreHost_nativePixels(JNIEnv *env, jclass cls, jintArray out) {
     (void) cls;
     int n = frame_w * frame_h;
     if (n <= 0 || !out || (*env)->GetArrayLength(env, out) < n) {
@@ -759,7 +759,7 @@ Java_slt_player_CoreHost_nativePixels(JNIEnv *env, jclass cls, jintArray out) {
 
 /* the sound of the last image (stereo samples) into a short array; @return the number of values, or -needed */
 JNIEXPORT jint JNICALL
-Java_slt_player_CoreHost_nativeAudio(JNIEnv *env, jclass cls, jshortArray out) {
+Java_cableclub_player_CoreHost_nativeAudio(JNIEnv *env, jclass cls, jshortArray out) {
     (void) cls;
     if (!out || (*env)->GetArrayLength(env, out) < audio_len) {
         return -audio_len;
@@ -771,7 +771,7 @@ Java_slt_player_CoreHost_nativeAudio(JNIEnv *env, jclass cls, jshortArray out) {
 }
 
 JNIEXPORT jstring JNICALL
-Java_slt_player_CoreHost_nativeMessage(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeMessage(JNIEnv *env, jclass cls) {
     (void) cls;
     if (!last_message) {
         return NULL;
@@ -784,7 +784,7 @@ Java_slt_player_CoreHost_nativeMessage(JNIEnv *env, jclass cls) {
 
 /* the core's own memory (save data, main RAM) as a direct buffer, or null */
 JNIEXPORT jobject JNICALL
-Java_slt_player_CoreHost_nativeMemory(JNIEnv *env, jclass cls, jint which) {
+Java_cableclub_player_CoreHost_nativeMemory(JNIEnv *env, jclass cls, jint which) {
     (void) cls;
     size_t size = core.get_memory_size((unsigned) which);
     void *data = size > 0 ? core.get_memory_data((unsigned) which) : NULL;
@@ -793,7 +793,7 @@ Java_slt_player_CoreHost_nativeMemory(JNIEnv *env, jclass cls, jint which) {
 
 /* the memory map declared by the core: {start, length} pairs, the buffers by nativeRegion */
 JNIEXPORT jlongArray JNICALL
-Java_slt_player_CoreHost_nativeRegions(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeRegions(JNIEnv *env, jclass cls) {
     (void) cls;
     jlongArray out = (*env)->NewLongArray(env, region_count * 2);
     for (int i = 0; i < region_count; i++) {
@@ -804,7 +804,7 @@ Java_slt_player_CoreHost_nativeRegions(JNIEnv *env, jclass cls) {
 }
 
 JNIEXPORT jobject JNICALL
-Java_slt_player_CoreHost_nativeRegion(JNIEnv *env, jclass cls, jint i) {
+Java_cableclub_player_CoreHost_nativeRegion(JNIEnv *env, jclass cls, jint i) {
     (void) cls;
     if (i < 0 || i >= region_count) {
         return NULL;
@@ -813,7 +813,7 @@ Java_slt_player_CoreHost_nativeRegion(JNIEnv *env, jclass cls, jint i) {
 }
 
 JNIEXPORT jbyteArray JNICALL
-Java_slt_player_CoreHost_nativeSaveState(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeSaveState(JNIEnv *env, jclass cls) {
     (void) cls;
     size_t size = core.serialize_size();
     if (size == 0) {
@@ -830,7 +830,7 @@ Java_slt_player_CoreHost_nativeSaveState(JNIEnv *env, jclass cls) {
 }
 
 JNIEXPORT jboolean JNICALL
-Java_slt_player_CoreHost_nativeLoadState(JNIEnv *env, jclass cls, jbyteArray state) {
+Java_cableclub_player_CoreHost_nativeLoadState(JNIEnv *env, jclass cls, jbyteArray state) {
     (void) cls;
     jsize n = (*env)->GetArrayLength(env, state);
     void *buf = malloc((size_t) n);
@@ -842,7 +842,7 @@ Java_slt_player_CoreHost_nativeLoadState(JNIEnv *env, jclass cls, jbyteArray sta
 
 /* the core's options: key, label, value, choices ("a|b|c"), four strings each */
 JNIEXPORT jobjectArray JNICALL
-Java_slt_player_CoreHost_nativeVariables(JNIEnv *env, jclass cls) {
+Java_cableclub_player_CoreHost_nativeVariables(JNIEnv *env, jclass cls) {
     (void) cls;
     jobjectArray out = (*env)->NewObjectArray(env, var_count * 4, (*env)->FindClass(env, "java/lang/String"), NULL);
     for (int i = 0; i < var_count; i++) {
@@ -855,7 +855,7 @@ Java_slt_player_CoreHost_nativeVariables(JNIEnv *env, jclass cls) {
 }
 
 JNIEXPORT void JNICALL
-Java_slt_player_CoreHost_nativeSetVariable(JNIEnv *env, jclass cls, jstring key, jstring value) {
+Java_cableclub_player_CoreHost_nativeSetVariable(JNIEnv *env, jclass cls, jstring key, jstring value) {
     (void) cls;
     char *k = java_string(env, key);
     int i = find_var(k);
@@ -868,7 +868,7 @@ Java_slt_player_CoreHost_nativeSetVariable(JNIEnv *env, jclass cls, jstring key,
 }
 
 JNIEXPORT void JNICALL
-Java_slt_player_CoreHost_nativeClose(JNIEnv *env, jclass cls, jboolean loaded) {
+Java_cableclub_player_CoreHost_nativeClose(JNIEnv *env, jclass cls, jboolean loaded) {
     (void) env;
     (void) cls;
     if (loaded) {

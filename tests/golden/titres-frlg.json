@@ -1,0 +1,21 @@
+{
+  "title": "Vanilla, Rouge Feu : les titres de Kanto en v2",
+  "mode": "vanilla",
+  "game": {"id": "firered", "name": "Pokémon Rouge Feu", "gen": 3},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"4": 4}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le 1er champion et son badge : le titre de la 1re génération, en v2", "events": [
+      {"type": "milestone", "id": "g1.gym1", "map": 1027},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "le chef de l'organisation : en v2 aussi", "events": [
+      {"type": "milestone", "id": "g1.boss1"}]},
+    {"by": "alice", "note": "un combat de Hoenn : aucun titre ici", "events": [
+      {"type": "milestone", "id": "g3.gym1"}]}
+  ]
+}

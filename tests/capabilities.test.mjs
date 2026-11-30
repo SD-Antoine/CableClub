@@ -62,7 +62,8 @@ for (const mode of MODE_IDS) {
 }
 
 // the mode files (point 2): the interface reads the same modes as the server, in the same tabs
-check(modes.officialModes().map((s) => s.id).join() === 'soullink,nuzlocke,sololocke,shinylocke,nuzlocke-hardcore', 'les 5 modes officiels sont lus');
+check(modes.officialModes().map((s) => s.id).join() === 'soullink,nuzlocke,sololocke,shinylocke,nuzlocke-hardcore,vanilla', 'les 6 modes officiels sont lus');
+check(modes.familyOf('vanilla') === 'vanilla' && modes.freePlay('vanilla') && !modes.freePlay('nuzlocke'), 'onglet et jeu classique du Vanilla');
 check(modes.familyOf('nuzlocke-hardcore') === 'nuzlocke' && MODE_IDS.every((m) => modes.familyOf(m) === m), 'onglet de chaque mode');
 const hardcore = rulesOf('nuzlocke-hardcore', 3, 'emerald');
 check(hardcore.filter((d) => d.locked).map((d) => d.key).join() === 'hardcore', 'Nuzlocke Hardcore : seul le Hardcore est fixé');

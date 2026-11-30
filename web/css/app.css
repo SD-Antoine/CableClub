@@ -594,6 +594,46 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
 .profile-favs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .profile-favs div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
 .profile-favs small { display: block; color: var(--muted); font-size: 12px; }
+/* titles: a v2 (the same fight won again in a remake) has its own colour and a mention */
+.title-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; max-width: 100%; padding: 2px 10px; border-radius: 12px;
+  border: 1px solid transparent; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 600;
+}
+button.title-chip { cursor: pointer; }
+.title-chip.v2 { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.title-mention { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+.profile-titles { display: flex; flex-direction: column; gap: 8px; }
+/* the profile in two columns: what the player is on the left, their sections on the right (scrolling on their own) */
+.profile-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.profile-info { display: flex; flex-direction: column; gap: 12px; }
+.profile-info h2 { font-size: 20px; }
+.profile-fav small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.rank-list { display: flex; flex-direction: column; gap: 6px; }
+.rank-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; }
+.rank-n { color: var(--muted); font-size: 12px; text-align: center; }
+.rank-read { margin: 0; padding-left: 20px; }
+.profile-time { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.profile-time .icon { width: 15px; height: 15px; vertical-align: -3px; }
+.profile-rubrics .tabs { margin-bottom: 12px; }
+.profile-rubrics .rubric-body { max-height: calc(100vh - 230px); overflow-y: auto; }
+.profile-modal .rubric-body { max-height: calc(100vh - 260px); }
+.modal.wide.profile-modal { width: min(1100px, 100%); }
+.rubric-title { font-size: 15px; margin-bottom: 8px; }
+.stat-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.stat-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.stat-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.stat-table tr.total td { font-weight: 600; border-bottom: none; }
+.stat-table tr.region td { color: var(--muted); font-size: 12px; padding-top: 14px; }
+.stat-table .icon { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.stat-table.titles td:not(:first-child), .stat-table.titles th { white-space: nowrap; }
+.profile-wrap { container-type: inline-size; }
+@container (max-width: 860px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-rubrics .rubric-body, .profile-modal .rubric-body { max-height: none; overflow: visible; }
+}
+.title-about { display: flex; flex-direction: column; gap: 2px; }
+.title-about:empty { display: none; }
+.title-about b { display: flex; align-items: center; gap: 6px; }
 .stat-nums.three { grid-template-columns: repeat(3, 1fr); margin: 0; }
 
 /* chat ------------------------------------------------------------------------ */
@@ -732,6 +772,13 @@ html.mobile .page { padding: 18px 16px 28px; }
 html.mobile h1 { font-size: 21px; }
 html.mobile .page-head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 16px; }
 html.mobile .page-head .row { flex-wrap: wrap; }
+/* the back arrow of a page (settings, profile) always stays beside its title, however long the text under it */
+html.mobile .page-head .row.top { flex-wrap: nowrap; }
+html.mobile .page-head .row.top > div { min-width: 0; }
+html.mobile .page-head .row.top > .btn { flex: none; }
+/* a text and its button side by side on the PC: the text above, the button under it on the phone */
+html.mobile .stack-phone { flex-direction: column; align-items: flex-start; }
+html.mobile .stack-phone > .grow { width: 100%; }
 html.mobile .btn { height: 40px; }
 html.mobile .btn.small { height: 34px; }
 html.mobile .btn.icon-only { width: 40px; }
@@ -742,10 +789,17 @@ html.mobile textarea.input { height: auto; }
 html.mobile .card { padding: 14px 16px; }
 html.mobile .room-head { flex-direction: column; gap: 12px; }
 html.mobile .room-head > .row { flex-wrap: wrap; }
+/* the room's name gets the width it needs, its labels go under it when they do not fit beside */
+html.mobile .room-head h1 { flex-wrap: wrap; gap: 6px 10px; overflow-wrap: anywhere; }
 html.mobile .action-bar { flex-wrap: wrap; gap: 10px; }
 /* the text on its own line, the buttons under it */
 html.mobile .action-bar > .grow { flex-basis: 100%; }
 html.mobile .action-bar > .btn { flex: 1 1 auto; }
+/* kept low: the bar stays over the page while it scrolls */
+html.mobile .action-bar { margin-top: 18px; padding: 10px 12px; gap: 8px; }
+html.mobile .action-bar b { font-size: 14px; }
+/* a message waits above that bar rather than over its buttons */
+html.mobile:has(.main .action-bar) .toasts { bottom: 190px; }
 html.mobile .slot { min-height: 0; }
 html.mobile .slot.empty { padding: 10px 16px; }
 html.mobile .table { font-size: 13px; }
@@ -755,7 +809,13 @@ html.mobile .rule-row:has(> .switch) { flex-wrap: nowrap; align-items: flex-star
 html.mobile .rule-row:has(> .switch) > .grow { flex-basis: auto; }
 html.mobile .rule-row:has(> .switch) > .switch { margin-top: 2px; }
 html.mobile .rule-row .seg { flex-wrap: wrap; }
-html.mobile .keymap { grid-template-columns: 1fr; }
+/* two keys per line: the whole keyboard in half the height */
+html.mobile .keymap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+html.mobile .key-row { padding: 5px 6px 5px 10px; gap: 6px; }
+html.mobile .key-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.mobile .kbd { min-width: 54px; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+/* the profile's picture smaller, so its text beside it keeps some width */
+html.mobile .profile-photo .avatar.xl { width: 64px; height: 64px; font-size: 26px; flex: none; }
 html.mobile .toasts { left: 10px; right: 10px; bottom: 74px; }
 html.mobile .toast { min-width: 0; max-width: none; }
 html.mobile .modal-back { padding: 10px; align-items: end; }
@@ -778,6 +838,7 @@ html.mobile ::-webkit-scrollbar { width: 0; height: 0; }
 }
 .tab-item:hover { text-decoration: none; }
 .tab-item .icon { width: 22px; height: 22px; }
+.tab-item > span:not(.count):not(.avatar) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab-item .avatar.s { width: 22px; height: 22px; font-size: 11px; }
 .tab-item .avatar .presence { display: none; }
 .tab-item.active { color: var(--accent); }
@@ -809,13 +870,22 @@ html.mobile .mode-head { gap: 12px; margin-bottom: 12px; }
 html.mobile .mode-head img { width: 40px; height: 40px; }
 html.mobile .mode-head p { font-size: 13px; }
 /* many tabs (a room) scroll sideways rather than overflow */
-html.mobile .tabs { overflow-x: auto; scrollbar-width: none; }
-html.mobile .tabs button { padding: 10px 8px; flex: 1 0 auto; white-space: nowrap; }
+html.mobile .tabs { overflow-x: auto; scrollbar-width: none; gap: 2px; }
+html.mobile .tabs button { padding: 10px 6px; flex: 1 0 auto; white-space: nowrap; }
+/* an edge fades where more tabs are hidden (scrollTabs in ui.js) */
+html.mobile .tabs.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+html.mobile .tabs.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+html.mobile .tabs.more-left.more-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
 
-/* « Moi »: the profile and the settings */
+/* « Mon compte »: the settings, and the profile from them */
 .me-card { display: flex; align-items: center; gap: 14px; color: var(--text); }
 .me-card:hover { text-decoration: none; }
-.me-card b { display: block; font-size: 16px; }
+.me-card > .grow { min-width: 0; }
+.me-card b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-card > .small { flex: none; }
 .list-card { padding: 2px 16px; }
 .list-link { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--text); }
 .list-link:last-child { border-bottom: 0; }

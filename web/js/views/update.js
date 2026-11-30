@@ -1,5 +1,5 @@
-// Updates of SLT (GitHub releases): what is new, then download, install and
-// restart in one click. The new SLT opens its own window; when SLT does not own
+// Updates of Cable Club (GitHub releases): what is new, then download, install and
+// restart in one click. The new Cable Club opens its own window; when Cable Club does not own
 // this window, the page waits for the new version and reloads itself.
 
 import { h, mount, modal, btn, icon, act, toast } from '../ui.js';
@@ -54,7 +54,7 @@ async function waitForRestart(version, setText) {
         setText(`Cable Club a redémarré sans changer de version : voyez le fichier mise-a-jour.log du dossier data.`);
         return;
       }
-    } catch { /* SLT is restarting */ }
+    } catch { /* Cable Club is restarting */ }
     if (Date.now() - started > 180000) {
       setText('Cable Club ne répond pas encore : relancez-le si besoin.');
       return;
@@ -140,7 +140,7 @@ export function updateSettings(switchEl, save) {
     else toast(s.state === 'uptodate' ? `Cable Club ${s.current} est à jour.` : (s.error || 'Vérification impossible.'), s.state === 'uptodate' ? 'ok' : 'warn');
   }), { iconName: 'refresh' });
   return h('div', { class: 'stack' },
-    h('div', { class: 'row' },
+    h('div', { class: 'row stack-phone' },
       h('div', { class: 'grow' }, h('b', null, `Version installée : ${store.state?.version || '?'}`),
         h('div', { class: 'small muted' }, line, when ? ` (vérifié le ${when})` : '')),
       u.state === 'available' ? btn('Voir la mise à jour', () => openUpdate(), { kind: 'primary', iconName: 'download' }) : check),

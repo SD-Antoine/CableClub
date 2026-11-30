@@ -21,8 +21,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 $Dist = if ($Out) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out) } else { Join-Path $Root 'dist' }
-$Version = ([regex]'VERSION = "([^"]+)"').Match((Get-Content -Raw (Join-Path $Root 'src\slt\Version.java'))).Groups[1].Value
-if (-not $Version) { throw 'Version introuvable dans src\slt\Version.java' }
+$Version = ([regex]'VERSION = "([^"]+)"').Match((Get-Content -Raw (Join-Path $Root 'src\cableclub\Version.java'))).Groups[1].Value
+if (-not $Version) { throw 'Version introuvable dans src\cableclub\Version.java' }
 function Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 
 # the JDK (as build.ps1)

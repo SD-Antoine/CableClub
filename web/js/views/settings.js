@@ -22,6 +22,7 @@ export const SETTINGS_MENU = [
   { id: 'controles', label: 'Contrôles', about: mobile ? 'Les boutons à l’écran, la manette et le clavier.' : 'Les touches du clavier et la manette.' },
   { id: 'personnalisation', label: 'Personnalisation', about: 'L’arrière-plan et les couleurs de l’interface.' },
   { id: 'serveur', label: 'Serveur', about: mobile ? 'Le serveur auquel vous êtes connecté.' : 'Le serveur auquel vous êtes connecté, ou celui que ce PC héberge.' },
+  { id: 'confidentialite', label: 'Confidentialité', about: 'Qui voit votre profil et l’historique de vos parties.' },
   { id: 'autres', label: 'Autres', children: [
     { id: 'mise-a-jour', label: 'Mise à jour', about: 'La version de Cable Club et sa recherche de mises à jour.' },
     { id: 'donnees', label: 'Données', about: 'Où Cable Club garde vos salles, vos sauvegardes et vos ROMs.' },
@@ -53,7 +54,7 @@ export function renderSettings(container, { applyTheme, tab }) {
     const link = store.state?.link || {};
     const host = store.state?.host || {};
     const keys = keymap(cfg);
-    const address = h('input', { class: 'input', value: link.server || '', placeholder: 'Code d’invitation (SLT1-…) ou adresse' });
+    const address = h('input', { class: 'input', value: link.server || '', placeholder: 'Code d’invitation (CC1-…) ou adresse' });
 
     const pages = {
       jeu: () => section('Jeu', h('div', { class: 'list' },
@@ -116,6 +117,26 @@ export function renderSettings(container, { applyTheme, tab }) {
                 draw();
               } catch (err) { toast(err.message, 'danger'); draw(); }
             }))))),
+
+      confidentialite: () => {
+        const me = link.user || {};
+        const set = (patch, done) => act(null, async () => {
+          await local.post('/api/me/profile', patch);
+          await refreshState();
+          toast(done, 'ok');
+          draw();
+        });
+        return section('Confidentialité', h('div', { class: 'list' },
+          h('div', { class: 'rule-row stack-phone' }, h('div', { class: 'grow' }, h('b', null, 'Mon profil'),
+            h('small', null, 'Qui voit la partie droite de votre profil : votre historique et vos titres. Votre nom, votre photo, votre bio, vos préférés et votre temps de jeu restent visibles par tous.')),
+          seg([['public', 'Public'], ['friends', 'Amis'], ['private', 'Privé']], me.profileVisibility || 'public',
+            (v) => set({ profileVisibility: v }, v === 'public' ? 'Votre profil est visible par tout le monde.'
+              : v === 'friends' ? 'Votre profil n’est plus visible que par vos amis.' : 'Votre profil est privé.'))),
+          h('div', { class: 'rule-row stack-phone' }, h('div', { class: 'grow' }, h('b', null, 'L’historique de mes parties'),
+            h('small', null, 'Qui peut ouvrir la liste de vos parties terminées depuis votre profil (si votre profil le leur montre).')),
+          seg([['all', 'Tout le monde'], ['friends', 'Amis'], ['none', 'Personne']], me.historyVisibility || 'friends',
+            (v) => set({ historyVisibility: v }, 'Réglage enregistré.')))));
+      },
 
       'mise-a-jour': () => section('Mise à jour', updateSettings(switchEl, async (patch) => { await save(patch); draw(); })),
 

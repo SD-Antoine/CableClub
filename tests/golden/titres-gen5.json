@@ -1,0 +1,38 @@
+{
+  "title": "Vanilla, 5e génération : Blanc 2 (le champion des dragons au 7e badge), l'organisation, le Conseil 4 après une défaite",
+  "mode": "vanilla",
+  "game": {"id": "white2", "name": "Pokémon Version Blanche 2", "gen": 5},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"495": 495}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 495, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le premier champion et son badge", "events": [
+      {"type": "milestone", "id": "g5.gym1b"},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "les badges suivants relus d'un coup : pas de titre", "events": [
+      {"type": "badges", "count": 6, "mask": 63}]},
+    {"by": "alice", "note": "le champion des dragons donne ici le 7e badge : son titre", "events": [
+      {"type": "milestone", "id": "g5.gym8a"},
+      {"type": "badges", "count": 7, "mask": 127}]},
+    {"by": "alice", "note": "le savant, puis le chef de l'organisation", "events": [
+      {"type": "milestone", "id": "g5.plasma4"},
+      {"type": "milestone", "id": "g5.plasma3"}]},
+    {"by": "alice", "note": "le dernier champion", "events": [
+      {"type": "milestone", "id": "g5.gym8c"},
+      {"type": "badges", "count": 8, "mask": 255}]},
+    {"by": "alice", "note": "un membre déjà battu compte dès le début du combat, puis l'équipe K.O. : à recommencer", "events": [
+      {"type": "milestone", "id": "g5.elite1"},
+      {"type": "milestone", "id": "g5.elite2"},
+      {"type": "whiteout"}]},
+    {"by": "alice", "note": "les quatre d'une traite, puis la Maître", "events": [
+      {"type": "milestone", "id": "g5.elite1"},
+      {"type": "milestone", "id": "g5.elite2"},
+      {"type": "milestone", "id": "g5.elite3"},
+      {"type": "milestone", "id": "g5.elite4"},
+      {"type": "champion"}]}
+  ]
+}

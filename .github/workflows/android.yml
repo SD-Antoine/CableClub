@@ -15,7 +15,7 @@ on:
     paths:
       - 'android/**'
       - 'src/**'
-      - '!src/slt/server/**'
+      - '!src/cableclub/server/**'
       - 'web/**'
       - 'CHANGELOG.md'
       - 'cores.lock.json'
@@ -27,7 +27,7 @@ on:
     paths:
       - 'android/**'
       - 'src/**'
-      - '!src/slt/server/**'
+      - '!src/cableclub/server/**'
       - 'web/**'
       - 'CHANGELOG.md'
       - 'cores.lock.json'

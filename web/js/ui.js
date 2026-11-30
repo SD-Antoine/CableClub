@@ -65,6 +65,7 @@ const ICONS = {
   x: 'M18 6L6 18M6 6l12 12',
   check: 'M20 6L9 17l-5-5',
   crown: 'M3 7l4 5 5-7 5 7 4-5-2 12H5z',
+  star: 'M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z',
   link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   folder: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -130,6 +131,26 @@ export function seg(options, value, onChange, { disabled = false } = {}) {
     h('button', { type: 'button', class: v === value ? 'active' : '', disabled, onclick: () => onChange(v) }, label)));
 }
 
+/**
+ * A row of tabs that may be wider than the screen (the phone): it scrolls sideways, the chosen tab is brought into
+ * view (the row is drawn again at each change) and an edge fades where more tabs are hidden.
+ */
+export function scrollTabs(el) {
+  const edges = () => {
+    el.classList.toggle('more-left', el.scrollLeft > 2);
+    el.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+  el.addEventListener('scroll', edges, { passive: true });
+  requestAnimationFrame(() => {
+    const active = el.querySelector('.active');
+    if (active && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft += active.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - active.offsetWidth) / 2;
+    }
+    edges();
+  });
+  return el;
+}
+
 export function field(label, control, hint) {
   return h('label', { class: 'field' }, h('span', null, label), control, hint ? h('small', null, hint) : null);
 }
@@ -151,11 +172,12 @@ export function setProfileOpener(fn) { profileOpener = fn; }
 
 /**
  * A player's round picture: their profile picture when they have one ({@code id} + {@code pic}, its version),
- * else the first letter of their name on their colour. With an id, a click shows their profile.
+ * else the first letter of their name on their colour. With an id, a click shows their profile, unless
+ * {@code opens} is false (a picture inside a link: the whole link is then one target).
  */
-export function avatar(name, slot, { size = '', online = null, id = null, pic = 0 } = {}) {
+export function avatar(name, slot, { size = '', online = null, id = null, pic = 0, opens = true } = {}) {
   const letter = (name || '?').trim().charAt(0).toUpperCase() || '?';
-  const open = id && profileOpener ? (e) => { e.preventDefault(); e.stopPropagation(); profileOpener(id); } : null;
+  const open = opens && id && profileOpener ?(e) => { e.preventDefault(); e.stopPropagation(); profileOpener(id); } : null;
   return h('span', { class: ['avatar', size, open && 'click'], style: { background: colorFor(slot) }, title: name, onclick: open },
     pic && id ? h('img', { src: `/api/avatar/${encodeURIComponent(id)}?v=${pic}`, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : null,
     pic && id ? null : letter,

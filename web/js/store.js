@@ -1,5 +1,5 @@
 // Shared state of the interface, kept up to date by the event stream of the
-// local application (its own events + the SLT server's, relayed).
+// local application (its own events + the Cable Club server's, relayed).
 
 import { local, srv } from './api.js';
 

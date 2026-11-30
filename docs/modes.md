@@ -1,9 +1,9 @@
 # Fichiers de mode (`.ccmode.json`)
 
 Un mode de jeu Cable Club est un **fichier déclaratif** : il compose les primitives du moteur
-(`src/slt/server/Mode.java`) avec les règles d'un catalogue fermé. Il ne contient **jamais** de code,
+(`src/cableclub/server/Mode.java`) avec les règles d'un catalogue fermé. Il ne contient **jamais** de code,
 de binaire, d'image, de son ni d'adresse : tout ce qui sort du format est refusé, avec un message
-clair, par le validateur `src/slt/server/ModeSpec.java`. Les modes officiels sont eux-mêmes des
+clair, par le validateur `src/cableclub/server/ModeSpec.java`. Les modes officiels sont eux-mêmes des
 fichiers de ce format (`web/js/data/modes/`), lus et vérifiés comme les autres.
 
 ## Exemple
@@ -58,13 +58,18 @@ voisines près) ni « Cable Club » dans son nom ou son auteur. Fichier de 32 Ko
 | Primitive | Valeurs |
 |---|---|
 | `links` | `shared` : les Pokémon d'une même zone sont liés entre les joueurs (une mort tue les âmes liées) ; `none` : chacun sa partie |
-| `encounters` | `firstPerZone` : la première rencontre de chaque zone compte ; `shiniesOnly` : seuls les chromatiques se capturent (un combat n'épuise jamais une zone) |
+| `encounters` | `firstPerZone` : la première rencontre de chaque zone compte ; `shiniesOnly` : seuls les chromatiques se capturent (un combat n'épuise jamais une zone) ; `free` : le jeu classique (ci-dessous) |
 | `team` | `free` ; `one` : un seul Pokémon vivant dans l'équipe, un autre du PC prend la relève quand il meurt |
 
 Les 8 combinaisons tournent sur le même moteur. Les modes historiques en sont quatre : Soul Link
 (`shared`, `firstPerZone`, `free`), Nuzlocke (`none`, `firstPerZone`, `free`), Sololocke (`none`,
 `firstPerZone`, `one`), Shinylocke (`none`, `shiniesOnly`, `free`). Les quatre autres sont couvertes
 par les scénarios `tests/golden/combo-*.json`.
+
+`encounters: free` est le **jeu classique** (le mode Vanilla) : toutes les captures sont gardées, aucune
+zone n'est consommée, un Pokémon K.O. n'est que K.O., rien n'est appliqué dans le jeu et la partie continue
+après la Ligue. Il demande `links: none` et `team: free`, des `win` et `lose` vides, et sa seule règle
+possible est `saveStates`.
 
 ## Règles du catalogue
 

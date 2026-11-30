@@ -1,4 +1,4 @@
-// The game, inside the SLT window: emulator image in the centre, the other
+// The game, inside the Cable Club window: emulator image in the centre, the other
 // players live on the side, the room's pauses over the game.
 // On the phone: touch buttons (or a gamepad), the partners without their screens, and the side panel on the
 // right when the phone is held sideways, at the bottom when it is upright.
@@ -36,7 +36,7 @@ export async function renderPlay(container, roomId) {
     // phone held upright: the side panel is a sheet at the bottom, open or reduced to its tabs
     sheet: false, gamepad: false,
     // whose game the side panel shows: '' = every partner
-    stream: (() => { try { return sessionStorage.getItem(`slt.stream.${roomId}`) || ''; } catch { return ''; } })(),
+    stream: (() => { try { return sessionStorage.getItem(`cableclub.stream.${roomId}`) || ''; } catch { return ''; } })(),
   };
   const ds = room.game?.platform === 'nds';
 
@@ -57,10 +57,10 @@ export async function renderPlay(container, roomId) {
       ui.connecting = false;
       ui.closed = false;
       drawVeil();
-      // paused by SLT when the player left this screen: resume
+      // paused by Cable Club when the player left this screen: resume
       try {
-        if (sessionStorage.getItem(`slt.autopause.${roomId}`)) {
-          sessionStorage.removeItem(`slt.autopause.${roomId}`);
+        if (sessionStorage.getItem(`cableclub.autopause.${roomId}`)) {
+          sessionStorage.removeItem(`cableclub.autopause.${roomId}`);
           screen.cmd('pause', { on: false });
         }
       } catch { /* storage unavailable */ }
@@ -404,7 +404,7 @@ export async function renderPlay(container, roomId) {
       const picker = !mobile && partners.length > 1 ? h('select', { class: 'input stream-pick', title: 'Direct affiché',
         onchange: (e) => {
           ui.stream = e.target.value;
-          try { sessionStorage.setItem(`slt.stream.${roomId}`, ui.stream); } catch { /* storage unavailable */ }
+          try { sessionStorage.setItem(`cableclub.stream.${roomId}`, ui.stream); } catch { /* storage unavailable */ }
           e.target.blur();
           drawSide();
         } },
@@ -454,7 +454,7 @@ export async function renderPlay(container, roomId) {
       const visible = ui.side && ui.sideTab === 'partners' && showsScreen(m.userId) || ui.big === m.userId;
       if (visible && m.online !== false) {
         try {
-          const res = await fetch(`/api/live/${roomId}/${m.userId}?since=${st.seq}`, { headers: { 'X-SLT': '1' } });
+          const res = await fetch(`/api/live/${roomId}/${m.userId}?since=${st.seq}`, { headers: { 'X-CableClub': '1' } });
           if (res.status === 200) {
             const blob = await res.blob();
             if (st.url) URL.revokeObjectURL(st.url);
@@ -508,7 +508,7 @@ export async function renderPlay(container, roomId) {
       return false;
     }),
   ];
-  // the game pauses while the player looks at another screen of SLT (or another app of the phone)
+  // the game pauses while the player looks at another screen of Cable Club (or another app of the phone)
   const hide = (hidden) => {
     if (store.state?.config?.pauseHidden === false) return;
     if (hidden && !ui.userPaused && screen.connected) { ui.autoPaused = true; pad?.releaseAll(); screen.cmd('pause', { on: true }); }
@@ -533,7 +533,7 @@ export async function renderPlay(container, roomId) {
     if (screen.connected && !ui.userPaused) {
       // leaving the game screen: the game waits (resumed when coming back)
       screen.cmd('pause', { on: true });
-      try { sessionStorage.setItem(`slt.autopause.${roomId}`, '1'); } catch { /* storage unavailable */ }
+      try { sessionStorage.setItem(`cableclub.autopause.${roomId}`, '1'); } catch { /* storage unavailable */ }
       toast('Jeu en pause. « Reprendre » dans la salle pour continuer.', 'info', { ms: 3500 });
     }
     screen.close();

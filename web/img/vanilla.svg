@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vanilla">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1b1a1f"/>
+  <!-- two linked game controllers: the game as it is, played together -->
+  <g fill="#e8e3d3">
+    <path d="M9 30c0-5 3-8 8-8h10c5 0 8 3 8 8v4c0 6-3 9-7 9-3 0-4-3-6.5-3h-3c-2.5 0-3.5 3-6.5 3-4 0-3-3-3-9z" opacity=".55"/>
+    <path d="M29 26c0-5 3-8 8-8h10c5 0 8 3 8 8v5c0 6-1 9-5 9-3 0-4-3-6.5-3h-3c-2.5 0-3.5 3-6.5 3-4 0-5-3-5-9z"/>
+  </g>
+  <g fill="#1b1a1f">
+    <rect x="34" y="25" width="7" height="2.4" rx="1"/>
+    <rect x="36.3" y="22.7" width="2.4" height="7" rx="1"/>
+    <circle cx="48" cy="24.5" r="1.8"/>
+    <circle cx="51.5" cy="28" r="1.8"/>
+  </g>
+</svg>

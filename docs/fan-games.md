@@ -14,7 +14,7 @@ charge un jeu qui est soumis.
 | **3. Fan games qui reprennent une franchise tierce** (personnages, créatures, noms, cartes, sprites, musiques, textes d'un jeu existant) | la grande majorité des fan games et ROM hacks Pokémon | **refusés** : ni distribués, ni hébergés, ni listés, ni mis en avant, ni pris en charge |
 
 Pour la catégorie 3, même un simple module serait un référencement : son manifeste nommerait le jeu et
-donnerait son empreinte. Le validateur (`src/slt/server/AdapterManifest.java`) refuse donc toute autre
+donnerait son empreinte. Le validateur (`src/cableclub/server/AdapterManifest.java`) refuse donc toute autre
 catégorie que `homebrew` et `licensed`, ainsi qu'un nom de jeu qui reprend une franchise tierce
 (« Pokémon », « Pocket Monsters »…), quelle que soit la catégorie déclarée. La catégorie déclarée par
 l'auteur du module est **vérifiée par un mainteneur** avant toute fusion (voir `CONTRIBUTING.md`).

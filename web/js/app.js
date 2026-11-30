@@ -19,6 +19,7 @@ import { watchBattles } from './views/battle.js';
 import { renderMe } from './views/me.js';
 import { mobile } from './platform.js';
 import { loadCapabilities } from './data/capabilities.js';
+import { loadKnownRoms } from './data/known-roms.js';
 import { loadModes, familyOf } from './data/modes.js';
 import { renderModes } from './views/modes.js';
 
@@ -41,7 +42,7 @@ let othersOpen = false;
 export function applyTheme(theme) {
   const t = ['onyx', 'blanc', 'nuit'].includes(theme) ? theme : 'onyx';
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('slt.theme', t); } catch { /* storage unavailable */ }
+  try { localStorage.setItem('cableclub.theme', t); } catch { /* storage unavailable */ }
 }
 
 export function go(hash) {
@@ -97,7 +98,7 @@ function rail(active, route) {
     h('div', { class: 'spacer' }),
     updateLink(),
     h('a', { class: ['me', active === 'profile' && 'active'], href: '#/profil', title: `Mon profil · ${link.server || ''}` },
-      avatar(user?.name, 1, { size: 's', online: !!link.connected, id: user?.avatar ? user.id : null, pic: user?.avatar || 0 }),
+      avatar(user?.name, 1, { size: 's', online: !!link.connected, id: user?.avatar ? user.id : null, pic: user?.avatar || 0, opens: false }),
       h('div', { class: 'me-text' }, h('b', null, user?.name || '—'),
         h('small', null, link.connected ? 'Connecté' : 'Hors ligne'))));
 }
@@ -125,7 +126,8 @@ function settingsMenu(route) {
 
 /**
  * The phone's bottom bar (on the side when the phone is held sideways): the rooms of the game modes, the friends,
- * the chat, the ROMs and « Moi » (profile and settings).
+ * the chat, the ROMs and « Mon compte » (the settings, and the profile from them). The account's tab is one target:
+ * its picture does not open the player's profile card.
  */
 function tabBar(active) {
   const user = me();
@@ -134,14 +136,14 @@ function tabBar(active) {
   const invites = pendingInvites().length;
   const upd = store.state?.update?.state === 'available';
   const tab = (id, hash, label, iconName, count) => h('a', { class: ['tab-item', active === id && 'active'], href: hash },
-    iconName === 'me' ? avatar(user?.name, 1, { size: 's', id: user?.avatar ? user.id : null, pic: user?.avatar || 0 }) : icon(iconName),
+    iconName === 'me' ? avatar(user?.name, 1, { size: 's', id: user?.avatar ? user.id : null, pic: user?.avatar || 0, opens: false }) : icon(iconName),
     h('span', null, label), count ? h('span', { class: 'count' }, count > 99 ? '99+' : count) : null);
   return h('nav', { class: 'tabbar' },
     tab('rooms', '#/', 'Salles', 'rooms', invites),
     tab('friends', '#/amis', 'Amis', 'friends', friendsCount),
     tab('chat', '#/chat', 'Chat', 'chat', unread),
     tab('library', '#/roms', 'ROMs', 'rom', 0),
-    tab('me', '#/moi', 'Moi', 'me', upd ? '1' : 0));
+    tab('me', '#/moi', 'Mon compte', 'me', upd ? '1' : 0));
 }
 
 function activeTab(r) {
@@ -263,6 +265,7 @@ async function refreshAll() {
 async function boot() {
   document.documentElement.classList.toggle('mobile', mobile);
   await loadCapabilities(); // what each game can do (rules and modes offered), before any screen
+  await loadKnownRoms(); // the official copies, for the mode Vanilla
   await loadModes(); // the official modes and the catalog of rules (the files the server reads too)
   try {
     await refreshState();

@@ -13,7 +13,7 @@ const GAME_FILES = new Set(['.gb', '.gbc', '.gba', '.agb', '.nds', '.dsi', '.srl
 const MEDIA = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico', '.bmp', '.avif', '.tif', '.tiff',
     '.wav', '.mp3', '.ogg', '.oga', '.flac', '.m4a', '.aac', '.opus', '.mid', '.midi', '.mp4', '.webm']);
 
-const ROM_PATCH = 'SltPatches.java et Rando.java modifient une copie de la ROM : statut juridique ⚠️. '
+const ROM_PATCH = 'CableClubPatches.java et Rando.java modifient une copie de la ROM : statut juridique ⚠️. '
     + 'Préférer une modification de la RAM (CJUE Sony c. Datel, C-159/23) et signaler à l\'utilisateur '
     + 'tout changement de statut juridique avant de l\'implémenter.';
 const NETWORK = 'RoomRoms.java, ServerLink.java et ServerApi.java touchent au réseau : aucune ROM, aucun BIOS, '
@@ -46,7 +46,7 @@ function gameFile(name) {
 function warnings(rel) {
     const out = [];
     const base = path.posix.basename(rel);
-    if (base === 'SltPatches.java' || base === 'Rando.java') out.push(ROM_PATCH);
+    if (base === 'CableClubPatches.java' || base === 'Rando.java') out.push(ROM_PATCH);
     if (base === 'RoomRoms.java' || base === 'ServerLink.java' || base === 'ServerApi.java') out.push(NETWORK);
     if (/^(web|site|docs)\//.test(rel) && MEDIA.has(path.posix.extname(base).toLowerCase())) out.push(MEDIA_NOTE);
     return out;

@@ -1,8 +1,8 @@
 # Schéma des événements
 
 Le **vocabulaire commun** entre les deux couches basses de Cable Club : les **adaptateurs de jeux**
-(`src/slt/player/track/*`, plus `TrackerHost`) lisent la mémoire de l'émulateur et **émettent** ces
-événements ; le **serveur arbitre** (`src/slt/server/Room.java`) les **consomme** et en déduit le
+(`src/cableclub/player/track/*`, plus `TrackerHost`) lisent la mémoire de l'émulateur et **émettent** ces
+événements ; le **serveur arbitre** (`src/cableclub/server/Room.java`) les **consomme** et en déduit le
 journal et les directives. Un adaptateur ne connaît que ce vocabulaire ; il n'expose jamais d'adresse
 mémoire. C'est le contrat que le point 1 du plan d'évolution stabilise.
 
@@ -12,7 +12,7 @@ mémoire. C'est le contrat que le point 1 du plan d'évolution stabilise.
 - Unités : `level` 1–100 ; `species` = numéro National Dex ; `item`/`move` = identifiants **internes au
   jeu** (dépendent de la génération, voir `ItemRules`) ; `map` = identifiant de carte interne ; les
   identifiants `uid` sont des chaînes propres à la partie.
-- Le validateur `slt.server.EventSchema` applique ce tableau (champs et types), et le harnais de
+- Le validateur `cableclub.server.EventSchema` applique ce tableau (champs et types), et le harnais de
   non-régression (`tests/golden.ps1`) le passe sur chaque scénario. Le serveur, lui, **reste tolérant**
   (il lit les champs avec des valeurs par défaut et ignore un type inconnu) : ce schéma documente et
   teste le contrat, il ne fait pas rejeter un événement en production.
@@ -103,12 +103,27 @@ Consommé par `live()` → `parkCheck()` (Sololocke, plafond Hardcore).
 
 Consommé par `live()` → `hmCheck()` (l'expérience d'un Pokémon de CS).
 
-### `badges` — nombre de badges
+### `badges` — les badges obtenus
 | champ | type | |
 |---|---|---|
 | `count` | nombre | obligatoire |
+| `mask` | nombre | optionnel — quels badges : le bit `i` est le badge `i` du jeu, dans l'ordre du jeu (2e génération, HeartGold et SoulSilver : bits 0-7 pour Johto, bits 8-15 pour Kanto) |
 
-Consommé par `badges()` (Hardcore : relève le plafond de niveau).
+Consommé par `badges()` (Hardcore : relève le plafond de niveau ; le masque de la dernière lecture est gardé
+avec le joueur). Émis aussi quand le masque change sans que le nombre change, et dès la première lecture même
+sans badge : le serveur reconnaît ainsi une nouvelle partie (en 1re génération, cette lecture arrive avec le
+premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'un titre en dépende.
+
+### `milestone` — un combat majeur est gagné
+| champ | type | |
+|---|---|---|
+| `id` | chaîne | obligatoire — identifiant neutre du combat (`g1.gym1`, `g1.elite2`, `g1.boss1`), celui des besoins de `web/js/data/titles.json` |
+| `map` | nombre | optionnel — carte au moment de la victoire |
+
+Émis quand le drapeau « dresseur battu » du jeu se lève pendant la partie : ni pour ce que trouve la première
+lecture, ni quand plusieurs se lèvent d'un coup (une sauvegarde relue). Consommé dans une salle du mode Vanilla.
+Origine : toutes les générations (Rouge Feu et Vert Feuille émettent les identifiants
+de la 1re génération, `g1.*`, HeartGold et SoulSilver ceux de la 2e, `g2.*`) ; chaque adaptateur garde sa table drapeau → identifiant, le serveur ne voit jamais d'adresse.
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).
@@ -141,6 +156,16 @@ Consommé par `items()` (statistiques, remboursements, Hardcore : objet en comba
 
 ### `champion` — le Maître de la Ligue est battu
 Aucun champ. Consommé par `champion()` (fin automatique selon `endWhen`/`autoEnd`).
+
+### `playtime` — du temps passé en jeu
+| champ | type | |
+|---|---|---|
+| `ms` | nombre | obligatoire — temps réel écoulé pendant que le jeu tourne (hors pause), depuis le précédent |
+
+Émis par la session de jeu (`Session`, pas un adaptateur) environ chaque minute, et à la fermeture du jeu. Consommé
+par `playTime()` : le total de la salle pour ce joueur (`stats.playTime`) et le temps de son compte, par mode et par
+version (`PlayTimes`, montré sur le profil). Un événement compte 2 minutes au plus ; une salle qui n'est pas en cours
+n'en compte aucun. Origine : tous.
 
 ### `balls` — le sac contient (ou non) des Poké Balls
 | champ | type | |

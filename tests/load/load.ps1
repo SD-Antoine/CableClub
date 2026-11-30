@@ -48,27 +48,27 @@ $java = Join-Path $JavaHome 'bin\java.exe'
 $logical = [Environment]::ProcessorCount
 if ($Cores -lt 1 -or $Cores -ge $logical) { throw "-Cores doit laisser au moins un coeur au client (ce PC en a $logical)." }
 
-# the bench and the server classes it reaches (Accounts, Rooms, SltServer), compiled from src
+# the bench and the server classes it reaches (Accounts, Rooms, CableClubServer), compiled from src
 $Classes = Join-Path $Root 'build\load-classes'
 if (Test-Path $Classes) { Remove-Item -Recurse -Force $Classes }
 & (Join-Path $JavaHome 'bin\javac.exe') -encoding UTF-8 --release 21 --enable-preview -Xlint:-preview -nowarn `
     -d $Classes -sourcepath (Join-Path $Root 'src') `
-    (Join-Path $PSScriptRoot 'java\slt\server\LoadBench.java') (Join-Path $Root 'src\slt\server\SltServer.java')
+    (Join-Path $PSScriptRoot 'java\cableclub\server\LoadBench.java') (Join-Path $Root 'src\cableclub\server\CableClubServer.java')
 if ($LASTEXITCODE -ne 0) { throw 'Compilation du banc impossible' }
-$web = "-Dslt.web=$(Join-Path $Root 'web')"
+$web = "-Dcableclub.web=$(Join-Path $Root 'web')"
 
 $Data = Join-Path $env:TEMP ('cableclub-charge-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $server = $null
 $code = 1
 try {
     Write-Host "Joueurs factices : $Players (donnees dans $Data)"
-    & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' $Classes 'slt.server.LoadBench' 'seed' $Data $Players
+    & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' $Classes 'cableclub.server.LoadBench' 'seed' $Data $Players
     if ($LASTEXITCODE -ne 0) { throw 'Preparation impossible' }
 
     $serverArgs = @('--enable-preview', "-XX:ActiveProcessorCount=$Cores", "-Xmx$Heap", '-Dstdout.encoding=UTF-8', $web)
     if ($MaxIdle -gt 0) { $serverArgs += "-Dsun.net.httpserver.maxIdleConnections=$MaxIdle" }
     if ($NoDelay) { $serverArgs += '-Dsun.net.httpserver.nodelay=true' }
-    $serverArgs += @('-cp', $Classes, 'slt.server.SltServer', '--bind=127.0.0.1', "--port=$Port", "--data=$Data",
+    $serverArgs += @('-cp', $Classes, 'cableclub.server.CableClubServer', '--bind=127.0.0.1', "--port=$Port", "--data=$Data",
         '--name=CableClub-charge')
     $server = Start-Process -FilePath $java -ArgumentList $serverArgs -PassThru -WindowStyle Hidden `
         -RedirectStandardOutput (Join-Path $Data 'serveur-sortie.txt') -RedirectStandardError (Join-Path $Data 'serveur-erreurs.txt')
@@ -83,7 +83,7 @@ try {
     $clientMask = ([long][math]::Pow(2, $logical) - 1) -bxor ([long][math]::Pow(2, $Cores) - 1)
     $client = Start-Process -FilePath $java -NoNewWindow -PassThru -ArgumentList @('--enable-preview',
         '-Dstdout.encoding=UTF-8', '-Djdk.internal.httpclient.disableHostnameVerification=true', '-Xmx4g', '-cp', $Classes,
-        'slt.server.LoadBench', 'run', $Port, $Data, $server.Id, $Warmup, $Seconds, $Watching, $(if ($OldClient) { 1 } else { 0 }))
+        'cableclub.server.LoadBench', 'run', $Port, $Data, $server.Id, $Warmup, $Seconds, $Watching, $(if ($OldClient) { 1 } else { 0 }))
     $null = $client.Handle # keeps the exit code readable once the process is gone
     $client.ProcessorAffinity = [IntPtr]$clientMask
     $client.WaitForExit()

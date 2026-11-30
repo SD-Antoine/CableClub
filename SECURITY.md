@@ -20,8 +20,8 @@ que tout le monde ait pu se mettre à jour). Projet personnel et bénévole : le
 
 ## Portée
 
-Entrent dans le périmètre : le serveur (`src/slt/server/`), l'application d'un joueur et son API locale
-(`src/slt/client/`), le lecteur de jeu (`src/slt/player/`), et les mises à jour automatiques.
+Entrent dans le périmètre : le serveur (`src/cableclub/server/`), l'application d'un joueur et son API locale
+(`src/cableclub/client/`), le lecteur de jeu (`src/cableclub/player/`), et les mises à jour automatiques.
 
 **Hors périmètre** : les tests d'intrusion contre le serveur public `play.cableclub.app` ne sont pas
 autorisés (données réelles des joueurs, service partagé). Montez une instance de test locale

@@ -10,19 +10,19 @@ plugins {
 // ---------------------------------------------------------------- the same Cable Club as on the PC
 
 val repo: File = rootProject.projectDir.parentFile
-val appVersion: String = Regex("VERSION = \"([^\"]+)\"").find(File(repo, "src/slt/Version.java").readText())!!.groupValues[1]
+val appVersion: String = Regex("VERSION = \"([^\"]+)\"").find(File(repo, "src/cableclub/Version.java").readText())!!.groupValues[1]
 val versionNumber: Int = appVersion.split('.', '-').take(3).map { it.takeWhile(Char::isDigit).ifEmpty { "0" }.toInt() }
     .let { it.getOrElse(0) { 0 } * 10000 + it.getOrElse(1) { 0 } * 100 + it.getOrElse(2) { 0 } }
 
 // the sources of the PC version that Android runs as they are; the others have an Android version in src/main/java
 // (same class names: the rest of the program does not see the difference)
 val pcOnly = listOf(
-    "slt/Desktop.java", "slt/Icon.java", "slt/Images.java", "slt/Main.java", "slt/Net.java",
-    "slt/server/**",
-    "slt/client/ClientApp.java", "slt/client/Firewall.java", "slt/client/GameProcess.java", "slt/client/Hosting.java",
-    "slt/client/Updates.java", "slt/client/Upnp.java",
-    "slt/player/AudioOut.java", "slt/player/Controls.java", "slt/player/CoreHost.java", "slt/player/Cores.java",
-    "slt/player/PlayerMain.java", "slt/player/Retro.java", "slt/player/ScriptRunner.java",
+    "cableclub/Desktop.java", "cableclub/Icon.java", "cableclub/Images.java", "cableclub/Main.java", "cableclub/Net.java",
+    "cableclub/server/**",
+    "cableclub/client/ClientApp.java", "cableclub/client/Firewall.java", "cableclub/client/GameProcess.java", "cableclub/client/Hosting.java",
+    "cableclub/client/Updates.java", "cableclub/client/Upnp.java",
+    "cableclub/player/AudioOut.java", "cableclub/player/Controls.java", "cableclub/player/CoreHost.java", "cableclub/player/Cores.java",
+    "cableclub/player/PlayerMain.java", "cableclub/player/Retro.java", "cableclub/player/ScriptRunner.java",
 )
 val shared = layout.buildDirectory.dir("shared")
 

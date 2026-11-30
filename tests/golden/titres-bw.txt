@@ -1,0 +1,118 @@
+# Vanilla, 5e génération : Noir (le champion des dragons au 8e badge), le roi, la Ligue finie par le chef après une défaite
+mode vanilla, Pokémon Version Noire, génération 5, joueurs alice (chef)
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 1 joueur(s) sur Pokémon Version Noire.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, badges — nouvelle partie
+
+3. alice : milestone, badges — l'un des trois frères et le 1er badge
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Trio élémentaire »  {"title":"g5.gym1"}
+  avis [alice] info : Nouveau titre : « Trio élémentaire ».
+
+4. alice : milestone — le premier combat contre le roi
+  journal title [alice] : Alice obtient le titre « Vérité ou idéal »  {"title":"g5.boss1"}
+  avis [alice] info : Nouveau titre : « Vérité ou idéal ».
+
+5. alice : badges — les badges suivants relus d'un coup : pas de titre
+  journal badge [alice] : Alice obtient son 7e badge  {"count":7}
+
+6. alice : milestone, badges — le champion des dragons donne ici le 8e badge : son titre
+  journal badge [alice] : Alice obtient son 8e badge  {"count":8}
+  journal title [alice] : Alice obtient le titre « Guerrier dragon »  {"title":"g5.gym8a"}
+  avis [alice] info : Nouveau titre : « Guerrier dragon ».
+
+7. alice : milestone, milestone, milestone, milestone, whiteout — le Conseil 4 d'une traite, puis l'équipe K.O. contre le chef : à recommencer
+  journal title [alice] : Alice obtient le titre « Quatre à quatre »  {"title":"g5.elite"}
+  journal whiteout [alice] : L'équipe de Alice est entièrement K.O.
+  avis [alice] info : Nouveau titre : « Quatre à quatre ».
+
+8. alice : milestone, milestone, milestone, milestone, milestone — le Conseil 4 à nouveau, puis le chef dans le château : la Ligue
+  journal title [alice] : Alice obtient le titre « Tyran »  {"title":"g5.boss2"}
+  journal title [alice] : Alice obtient le titre « Le meilleur d'Unys »  {"title":"g5.champion"}
+  avis [alice] info : Nouveau titre : « Tyran ».
+  avis [alice] info : Nouveau titre : « Le meilleur d'Unys ».
+
+9. alice : milestone — après l'histoire, le Maître de la Ligue
+  journal title [alice] : Alice obtient le titre « Sagesse du maître »  {"title":"g5.postgame1"}
+  avis [alice] info : Nouveau titre : « Sagesse du maître ».
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, 5e génération : Noir (le champion des dragons au 8e badge), le roi, la Ligue finie par le chef après une défaite",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"black","name":"Pokémon Version Noire","gen":5},
+    "maxPlayers": 1,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 8,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 255
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": [
+          "g5.elite1",
+          "g5.elite2",
+          "g5.elite3",
+          "g5.elite4",
+          "g5.gym1",
+          "g5.gym8a",
+          "g5.plasma1",
+          "g5.plasma2",
+          "g5.post1"
+        ],
+        "liveBadges": 129,
+        "titles": ["g5.boss1","g5.boss2","g5.champion","g5.elite","g5.gym1","g5.gym8a","g5.postgame1"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":498,"level":5}],"at":0}

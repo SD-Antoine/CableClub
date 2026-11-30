@@ -1,0 +1,38 @@
+{
+  "title": "Vanilla, 4e génération : Platine (ses arènes dans un autre ordre), l'organisation, le Conseil 4 après une défaite",
+  "mode": "vanilla",
+  "game": {"id": "platinum", "name": "Pokémon Platine", "gen": 4},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"387": 387}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 387, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "les deux premiers champions et leurs badges", "events": [
+      {"type": "milestone", "id": "g4.gym1"},
+      {"type": "badges", "count": 1, "mask": 1},
+      {"type": "milestone", "id": "g4.gym2"},
+      {"type": "badges", "count": 2, "mask": 3}]},
+    {"by": "alice", "note": "une commandante, puis le chef dans les ruines", "events": [
+      {"type": "milestone", "id": "g4.galactic2"},
+      {"type": "milestone", "id": "g4.galactic1"}]},
+    {"by": "alice", "note": "la 3e arène de Platine donne le 5e badge du jeu : le titre de ce badge", "events": [
+      {"type": "milestone", "id": "g4.gym5"},
+      {"type": "badges", "count": 3, "mask": 19}]},
+    {"by": "alice", "note": "les badges suivants relus d'un coup : pas de titre", "events": [
+      {"type": "badges", "count": 8, "mask": 255}]},
+    {"by": "alice", "note": "trois membres du Conseil 4, puis l'équipe K.O. : à recommencer", "events": [
+      {"type": "milestone", "id": "g4.elite1"},
+      {"type": "milestone", "id": "g4.elite2"},
+      {"type": "milestone", "id": "g4.elite3"},
+      {"type": "whiteout"}]},
+    {"by": "alice", "note": "les quatre d'une traite, puis le Maître", "events": [
+      {"type": "milestone", "id": "g4.elite1"},
+      {"type": "milestone", "id": "g4.elite2"},
+      {"type": "milestone", "id": "g4.elite3"},
+      {"type": "milestone", "id": "g4.elite4"},
+      {"type": "champion"}]}
+  ]
+}

@@ -4,6 +4,7 @@
 import { h, mount, btn, modal, act, toast, errorToast, field, confirmDialog, dateTime } from '../ui.js';
 import { local, srv, openPage } from '../api.js';
 import { store, refreshState } from '../store.js';
+import { gameName } from '../data/games.js';
 
 const REASONS = [
   ['harassment', 'Harcèlement ou insultes'],
@@ -87,6 +88,32 @@ export async function adminDeleteAccount(p, onDone) {
     toast(`Compte de ${p.name} supprimé.`, 'ok');
     if (onDone) onDone();
   } catch (e) { errorToast(e); }
+}
+
+/**
+ * For the moderators: every title of a player (its v2 not shown yet included), with the game, the room and the date,
+ * and a button to take each one back.
+ */
+export async function openTitlesModeration(p) {
+  let titles;
+  try { titles = (await srv.get(`/admin/users/${encodeURIComponent(p.id)}/titles`)).titles || []; } catch (e) { errorToast(e); return; }
+  const body = h('div', { class: 'stack' });
+  const draw = () => mount(body, titles.length ? titles.map((t) => h('div', { class: 'report-row' },
+    h('div', { class: 'small' }, h('b', null, t.name), t.variant === 'v2' ? h('span', { class: 'title-mention' }, 'v2') : null),
+    h('div', { class: 'tiny muted' }, [t.game ? gameName(t.game) : null, t.room ? `salle ${t.room}` : null, t.at ? dateTime(t.at) : null].filter(Boolean).join(' · ')),
+    h('div', { class: 'row wrap' }, btn('Retirer', async (e) => {
+      const b = e.currentTarget;
+      if (!await confirmDialog(`Retirer « ${t.name} »${t.variant === 'v2' ? ' (v2)' : ''}`,
+        `Le titre est retiré du compte de ${p.name}. Il pourra le regagner dans une nouvelle partie.`, { okLabel: 'Retirer', danger: true })) return;
+      act(b, async () => {
+        await srv.post('/admin/titles/revoke', { userId: p.id, titleId: t.id, variant: t.variant });
+        titles = titles.filter((x) => x !== t);
+        toast('Titre retiré.', 'ok');
+        draw();
+      });
+    }, { kind: 'ghost small danger' })))) : h('p', { class: 'muted small' }, 'Aucun titre.'));
+  draw();
+  modal({ title: `Titres de ${p.name}`, body, wide: true });
 }
 
 /** The legal links (terms, privacy, deleting the account from the web). */

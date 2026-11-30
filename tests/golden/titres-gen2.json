@@ -1,0 +1,30 @@
+{
+  "title": "Vanilla, 2e génération : champions de Johto, Kanto tout entier, cadres de l'organisation, Red",
+  "mode": "vanilla",
+  "game": {"id": "crystal", "name": "Pokémon Cristal", "gen": 2},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"155": 155}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 155, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le 5e champion et son badge (le bit 4, dans l'ordre du jeu) : son titre", "events": [
+      {"type": "milestone", "id": "g2.gym5", "map": 2561},
+      {"type": "badges", "count": 1, "mask": 16}]},
+    {"by": "alice", "note": "la lieutenante, une première fois : son titre ; la seconde fois : rien de plus", "events": [
+      {"type": "milestone", "id": "g2.rocket3", "map": 1287},
+      {"type": "milestone", "id": "g2.rocket2", "map": 2830}]},
+    {"by": "alice", "note": "le chef de l'organisation", "events": [
+      {"type": "milestone", "id": "g2.rocket1", "map": 2831}]},
+    {"by": "alice", "note": "sept arènes de Kanto : pas encore", "events": [
+      {"type": "milestone", "id": "g2.kanto1"}, {"type": "milestone", "id": "g2.kanto2"}, {"type": "milestone", "id": "g2.kanto3"},
+      {"type": "milestone", "id": "g2.kanto4"}, {"type": "milestone", "id": "g2.kanto5"}, {"type": "milestone", "id": "g2.kanto6"},
+      {"type": "milestone", "id": "g2.kanto7"}]},
+    {"by": "alice", "note": "la huitième : « Here we go again »", "events": [
+      {"type": "milestone", "id": "g2.kanto8"}]},
+    {"by": "alice", "note": "Red, au sommet", "events": [
+      {"type": "milestone", "id": "g2.red", "map": 4867}]}
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Vanilla : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement",
+  "mode": "vanilla",
+  "game": {"id": "red", "name": "Pokémon Rouge", "gen": 1},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"4": 4}},
+    {"id": "bob", "name": "Bob", "families": {"4": 4}},
+    {"id": "carol", "name": "Carol", "families": {"4": 4}},
+    {"id": "dan", "name": "Dan", "families": {"4": 4}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie : une équipe vide ne compte pas, puis le premier Pokémon, aucun badge", "events": [
+      {"type": "team", "mons": []},
+      {"type": "team", "mons": [{"uid": "1", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "bob", "note": "un jeu qui a déjà des badges : un message, pas de titre", "events": [
+      {"type": "team", "mons": [{"uid": "2", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 2, "mask": 3}]},
+    {"by": "carol", "note": "aucun badge mais une équipe déjà avancée : un message, pas de titre", "events": [
+      {"type": "badges", "count": 0, "mask": 0},
+      {"type": "team", "mons": [{"uid": "3", "species": 4, "level": 50}]}]},
+    {"by": "dan", "note": "aucun badge mais plusieurs Pokémon d'emblée : un message, pas de titre", "events": [
+      {"type": "team", "mons": [{"uid": "4", "species": 4, "level": 5}, {"uid": "5", "species": 4, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "le combat du premier champion, puis son badge : le titre", "events": [
+      {"type": "milestone", "id": "g1.gym1", "map": 54},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "la même lecture : rien de plus", "events": [
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "bob", "note": "un combat et un badge dans le jeu déjà avancé : toujours pas de titre", "events": [
+      {"type": "milestone", "id": "g1.gym3", "map": 92},
+      {"type": "badges", "count": 3, "mask": 7}]},
+    {"by": "carol", "note": "avec l'équipe déjà avancée : pas de titre", "events": [
+      {"type": "milestone", "id": "g1.gym1", "map": 54},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "dan", "note": "avec plusieurs Pokémon d'emblée : pas de titre", "events": [
+      {"type": "milestone", "id": "g1.gym1", "map": 54},
+      {"type": "badges", "count": 1, "mask": 1}]},
+    {"by": "alice", "note": "l'équipe grandit ensuite : rien ne change", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 5, "level": 20}, {"uid": "6", "species": 16, "level": 15}]}]},
+    {"by": "alice", "note": "un badge sans combat vu : pas de titre", "events": [
+      {"type": "badges", "count": 2, "mask": 3}]},
+    {"by": "alice", "note": "trois badges d'un coup, même avec un combat vu : une sauvegarde relue", "events": [
+      {"type": "milestone", "id": "g1.gym3", "map": 92},
+      {"type": "badges", "count": 4, "mask": 15}]},
+    {"by": "alice", "note": "un combat inconnu du catalogue est ignoré", "events": [
+      {"type": "milestone", "id": "g9.inconnu"}]},
+    {"by": "alice", "note": "le chef de l'organisation : son titre", "events": [
+      {"type": "milestone", "id": "g1.boss1", "map": 181}]},
+    {"by": "alice", "note": "le cinquième champion : son titre", "events": [
+      {"type": "milestone", "id": "g1.gym5", "map": 157},
+      {"type": "badges", "count": 5, "mask": 31}]},
+    {"by": "alice", "note": "tous les badges (un à un dans le jeu), pour la Ligue", "events": [
+      {"type": "badges", "count": 8, "mask": 255}]},
+    {"by": "alice", "note": "trois du Conseil 4, puis l'équipe K.O. : il recommence", "events": [
+      {"type": "milestone", "id": "g1.elite1", "map": 245},
+      {"type": "milestone", "id": "g1.elite2", "map": 246},
+      {"type": "milestone", "id": "g1.elite3", "map": 247},
+      {"type": "whiteout"},
+      {"type": "milestone", "id": "g1.elite4", "map": 113}]},
+    {"by": "alice", "note": "les quatre d'une traite : son titre", "events": [
+      {"type": "milestone", "id": "g1.elite1", "map": 245},
+      {"type": "milestone", "id": "g1.elite2", "map": 246},
+      {"type": "milestone", "id": "g1.elite3", "map": 247}]},
+    {"by": "alice", "note": "le Maître : le titre de la Ligue", "events": [
+      {"type": "champion"}]},
+    {"by": "alice", "note": "un badge perdu (sauvegarde plus ancienne) ne retire rien", "events": [
+      {"type": "badges", "count": 4, "mask": 15}]}
+  ]
+}

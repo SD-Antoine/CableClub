@@ -1,0 +1,252 @@
+# Vanilla : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement
+mode vanilla, Pokémon Rouge, génération 1, joueurs alice (chef), bob, carol, dan
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 4 joueur(s) sur Pokémon Rouge.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [bob] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [carol] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [dan] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : team, team, badges — nouvelle partie : une équipe vide ne compte pas, puis le premier Pokémon, aucun badge
+
+3. bob : team, badges — un jeu qui a déjà des badges : un message, pas de titre
+  journal badge [bob] : Bob obtient son 2e badge  {"count":2}
+  avis [bob] info : Ce jeu n'est pas une nouvelle partie : cette partie ne donnera aucun titre.
+
+4. carol : badges, team — aucun badge mais une équipe déjà avancée : un message, pas de titre
+  avis [carol] info : Ce jeu n'est pas une nouvelle partie : cette partie ne donnera aucun titre.
+
+5. dan : team, badges — aucun badge mais plusieurs Pokémon d'emblée : un message, pas de titre
+  avis [dan] info : Ce jeu n'est pas une nouvelle partie : cette partie ne donnera aucun titre.
+
+6. alice : milestone, badges — le combat du premier champion, puis son badge : le titre
+  journal badge [alice] : Alice obtient son 1er badge  {"count":1}
+  journal title [alice] : Alice obtient le titre « Dur comme la pierre »  {"title":"g1.gym1"}
+  avis [alice] info : Nouveau titre : « Dur comme la pierre ».
+
+7. alice : badges — la même lecture : rien de plus
+
+8. bob : milestone, badges — un combat et un badge dans le jeu déjà avancé : toujours pas de titre
+  journal badge [bob] : Bob obtient son 3e badge  {"count":3}
+
+9. carol : milestone, badges — avec l'équipe déjà avancée : pas de titre
+  journal badge [carol] : Carol obtient son 1er badge  {"count":1}
+
+10. dan : milestone, badges — avec plusieurs Pokémon d'emblée : pas de titre
+  journal badge [dan] : Dan obtient son 1er badge  {"count":1}
+
+11. alice : team — l'équipe grandit ensuite : rien ne change
+
+12. alice : badges — un badge sans combat vu : pas de titre
+  journal badge [alice] : Alice obtient son 2e badge  {"count":2}
+
+13. alice : milestone, badges — trois badges d'un coup, même avec un combat vu : une sauvegarde relue
+  journal badge [alice] : Alice obtient son 4e badge  {"count":4}
+
+14. alice : milestone — un combat inconnu du catalogue est ignoré
+
+15. alice : milestone — le chef de l'organisation : son titre
+  journal title [alice] : Alice obtient le titre « Le parrain »  {"title":"g1.boss1"}
+  avis [alice] info : Nouveau titre : « Le parrain ».
+
+16. alice : milestone, badges — le cinquième champion : son titre
+  journal badge [alice] : Alice obtient son 5e badge  {"count":5}
+  journal title [alice] : Alice obtient le titre « Nin ! Nin ! »  {"title":"g1.gym5"}
+  avis [alice] info : Nouveau titre : « Nin ! Nin ! ».
+
+17. alice : badges — tous les badges (un à un dans le jeu), pour la Ligue
+  journal badge [alice] : Alice obtient son 8e badge  {"count":8}
+
+18. alice : milestone, milestone, milestone, whiteout, milestone — trois du Conseil 4, puis l'équipe K.O. : il recommence
+  journal whiteout [alice] : L'équipe de Alice est entièrement K.O.
+
+19. alice : milestone, milestone, milestone — les quatre d'une traite : son titre
+  journal title [alice] : Alice obtient le titre « Quatre à la suite »  {"title":"g1.elite"}
+  avis [alice] info : Nouveau titre : « Quatre à la suite ».
+
+20. alice : champion — le Maître : le titre de la Ligue
+  journal champion [alice] : 🏆 Alice bat le Maître de la Ligue !
+  journal title [alice] : Alice obtient le titre « Le meilleur de Kanto »  {"title":"g1.champion"}
+  avis [alice] info : Nouveau titre : « Le meilleur de Kanto ».
+
+21. alice : badges — un badge perdu (sauvegarde plus ancienne) ne retire rien
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla : un combat majeur vu pendant la partie donne son titre, dans une nouvelle partie seulement",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"red","name":"Pokémon Rouge","gen":1},
+    "maxPlayers": 4,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "champion",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 8,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 15
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": ["champion","g1.boss1","g1.elite1","g1.elite2","g1.elite3","g1.elite4","g1.gym1","g1.gym3","g1.gym5"],
+        "liveBadges": 19,
+        "titles": ["g1.boss1","g1.champion","g1.elite","g1.gym1","g1.gym5"]
+      },
+      {
+        "userId": "bob",
+        "name": "Bob",
+        "joinedAt": 0,
+        "slot": 2,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 3,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 7
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "notNewGame": true,
+        "fights": ["g1.gym3"],
+        "liveBadges": 4
+      },
+      {
+        "userId": "carol",
+        "name": "Carol",
+        "joinedAt": 0,
+        "slot": 3,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 1,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 1
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "notNewGame": true,
+        "fights": ["g1.gym1"],
+        "liveBadges": 1
+      },
+      {
+        "userId": "dan",
+        "name": "Dan",
+        "joinedAt": 0,
+        "slot": 4,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 1,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {},
+          "badgeMask": 1
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "notNewGame": true,
+        "fights": ["g1.gym1"],
+        "liveBadges": 1
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":5,"level":20},{"uid":"6","species":16,"level":15}],"at":0}
+Vue en direct [bob] {"team":[{"uid":"2","species":4,"level":5}],"at":0}
+Vue en direct [carol] {"team":[{"uid":"3","species":4,"level":50}],"at":0}
+Vue en direct [dan] {"team":[{"uid":"4","species":4,"level":5},{"uid":"5","species":4,"level":5}],"at":0}

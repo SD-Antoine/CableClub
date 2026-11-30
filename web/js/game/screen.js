@@ -1,4 +1,4 @@
-// The game inside the SLT window: images from the player (WebSocket, RGBA),
+// The game inside the Cable Club window: images from the player (WebSocket, RGBA),
 // keyboard, mouse or finger (and on the phone the touch buttons and gamepads) back to it.
 
 import { BUTTONS, keyName } from './keys.js';

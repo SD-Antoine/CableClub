@@ -1,8 +1,8 @@
-// The tab of a game mode: its rooms, its public rooms and its history. Each historical
-// mode of Cable Club has its own tab (Soul Link, Nuzlocke, Sololocke, Shinylocke); the other modes (the Nuzlocke
-// Hardcore, the player's own) show in the tab of the mode they are closest to (modes.js, familyOf).
+// The tab of a game mode: its rooms, its public rooms and its history. Each main mode of Cable Club has its own tab
+// (Vanilla, Soul Link, Nuzlocke, Sololocke, Shinylocke); the other modes (the Nuzlocke Hardcore, the player's own)
+// show in the tab of the mode they are closest to (modes.js, familyOf).
 
-import { h, mount, btn } from '../ui.js';
+import { h, mount, btn, scrollTabs } from '../ui.js';
 import { renderHome } from './home.js';
 import { renderPublic } from './public.js';
 import { renderHistory } from './history.js';
@@ -10,6 +10,14 @@ import { renderLeaderboard } from './leaderboard.js';
 import { mobile } from '../platform.js';
 
 export const MODES = {
+  vanilla: {
+    name: 'Vanilla',
+    logo: 'img/vanilla.svg',
+    hash: '#/vanilla',
+    blurb: 'De 1 à 10 joueurs, le jeu sans aucune modification, chacun sa partie : aucune règle, et les grands combats gagnés donnent des titres. Sur une copie reconnue du jeu.',
+    // no leaderboard: nothing is won or lost, the titles show on the profiles
+    noLeaderboard: true,
+  },
   soullink: {
     name: 'Soul Link',
     logo: 'img/soullink.svg',
@@ -42,7 +50,8 @@ const PHONE_TABS = [['salles', 'Salles'], ['publiques', 'Publiques'], ['historiq
 
 export function renderMode(container, mode, tab) {
   const m = MODES[mode]?.soon ? MODES.soullink : MODES[mode] || MODES.soullink;
-  const current = TABS.some(([id]) => id === tab) ? tab : 'salles';
+  const tabs = (mobile ? PHONE_TABS : TABS).filter(([id]) => !(m.noLeaderboard && id === 'classements'));
+  const current = tabs.some(([id]) => id === tab) ? tab : 'salles';
   const page = h('div', { class: 'page' });
   const body = h('div');
   mount(page,
@@ -53,8 +62,8 @@ export function renderMode(container, mode, tab) {
       h('div', { class: 'grow' }, h('h1', null, m.name), h('p', { class: 'muted' }, m.blurb))),
     // the player's own modes: the rooms of a mode close to this one also show here
     mobile ? h('div', { class: 'row mb' }, btn('Mes modes', () => { location.hash = '#/modes'; }, { kind: 'small ghost', iconName: 'edit' })) : null,
-    h('div', { class: 'tabs' }, (mobile ? PHONE_TABS : TABS).map(([id, label]) => h('button', { class: current === id ? 'active' : '',
-      onclick: () => { location.hash = id === 'salles' ? m.hash : `${m.hash}/${id}`; } }, label))),
+    scrollTabs(h('div', { class: 'tabs' }, tabs.map(([id, label]) => h('button', { class: current === id ? 'active' : '',
+      onclick: () => { location.hash = id === 'salles' ? m.hash : `${m.hash}/${id}`; } }, label)))),
     body);
   container.appendChild(page);
   const opts = { mode: MODES[mode]?.soon ? 'soullink' : MODES[mode] ? mode : 'soullink' };
