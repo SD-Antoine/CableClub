@@ -1,17 +1,14 @@
 package slt.server;
 
-import slt.Ghosts;
 import slt.Http;
 import slt.Ids;
 import slt.Json;
 import slt.Log;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,24 +28,39 @@ import java.util.regex.Pattern;
 public final class Rooms {
 
     private static final Pattern GAME_ID = Pattern.compile("[a-z0-9]{2,16}");
-    private static final int MAX_SCREEN = 400_000;
-    private static final int MAX_SAVE = 4 * 1024 * 1024;
     /** Rooms a player may lead that are not over (lobby or running): each one is a file on the server's disk. */
     static final int MAX_OPEN_ROOMS = 30;
     /** Rooms a player may create in a window of time. */
     static final int MAX_CREATIONS = 10;
     static final long CREATION_WINDOW_MS = 10 * 60_000L;
 
-    private record Screen(long seq, byte[] jpeg, long at) {
-    }
-
     private final Path dir;
-    private final Path logDir;
-    private final Path saveDir;
     private final Accounts accounts;
     private final Hub hub;
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
-    private final Map<String, Screen> screens = new ConcurrentHashMap<>();
+    /** Live images of the games (point 4), positions in game, journals, cloud saves: their own classes (point 8). */
+    final LiveScreens screens = new LiveScreens();
+    private final RoomGhosts ghosts;
+    private final RoomJournal journal;
+    private final CloudSaves saves;
+    /**
+     * Finished rooms not used lately, kept as a summary only (point 6b of the follow-up of the audit of 2026-11-10):
+     * a finished run weighs about 265 KB in memory, and nobody plays in it any more. Its file is read again when it
+     * is asked for ({@link #find}), and it goes back to sleep {@link #SLEEP_AFTER_MS} after its last use. Its results
+     * stay here for the statistics and the leaderboards. A room is in rooms or here (both an instant while it moves:
+     * then rooms counts).
+     */
+    record Asleep(String id, String code, String outcome, Set<String> history, Set<String> members, Set<String> invites,
+                  List<Records.Run> runs, Map<String, Object> card) {
+    }
+
+    private final Map<String, Asleep> asleep = new ConcurrentHashMap<>();
+    /** Finished rooms awake: their last use (ms), from the first sweep after they ended. */
+    private final Map<String, Long> used = new ConcurrentHashMap<>();
+    static final long SLEEP_AFTER_MS = 30 * 60_000L;
+    /** Taken after the lock of a room, never before: a room is woken without holding any other. */
+    private final Object wakeLock = new Object();
+
     final Map<String, Deque<Long>> creations = new ConcurrentHashMap<>();
     ModeGallery gallery; // the public modes (set by the server; null: none)   // by user: when they created a room
     /** A room was deleted (its chat goes with it). */
@@ -56,29 +68,118 @@ public final class Rooms {
 
     Rooms(Path base, Accounts accounts, Hub hub) throws IOException {
         this.dir = base.resolve("salles");
-        this.logDir = base.resolve("journaux");
-        this.saveDir = base.resolve("sauvegardes");
         this.accounts = accounts;
         this.hub = hub;
         Files.createDirectories(dir);
-        Files.createDirectories(logDir);
-        Files.createDirectories(saveDir);
+        this.ghosts = new RoomGhosts(hub);
+        this.journal = new RoomJournal(base.resolve("journaux"));
+        this.saves = new CloudSaves(base.resolve("sauvegardes"));
         load();
     }
 
     // ------------------------------------------------------------- queries
 
     Room get(String id) {
-        Room r = id == null ? null : rooms.get(id);
+        Room r = find(id);
         if (r == null) {
             throw new Http.Fail(404, "Salle introuvable.");
         }
         return r;
     }
 
-    /** The room, or null. */
+    /** A room, or null; a finished room asleep is read again from its file. */
     Room find(String id) {
-        return id == null ? null : rooms.get(id);
+        if (id == null) {
+            return null;
+        }
+        Room r = rooms.get(id);
+        if (r == null) {
+            return asleep.containsKey(id) ? wake(id) : null;
+        }
+        used.computeIfPresent(id, (k, t) -> System.currentTimeMillis());
+        return r;
+    }
+
+    private static boolean over(Room r) {
+        return !"lobby".equals(r.state) && !"running".equals(r.state);
+    }
+
+    /** What a finished room keeps asleep: its players, its results and its card in the history (a few KB). */
+    private Asleep summary(Room r) {
+        Set<String> members = new java.util.LinkedHashSet<>();
+        for (Room.Member m : r.members) {
+            members.add(m.userId);
+        }
+        return new Asleep(r.id, r.code, r.ended == null ? null : r.ended.outcome(), Set.copyOf(r.history),
+                Set.copyOf(members), Set.copyOf(r.invites), List.copyOf(Records.of(r)),
+                Json.obj(Json.copy(historyCard(r)))); // a copy: nothing of the room is kept
+    }
+
+    /** A room as the history shows it. */
+    private Map<String, Object> historyCard(Room r) {
+        Map<String, Object> v = r.view(hub, false);
+        v.put("summary", r.ended != null ? r.ended.summary() : r.summary());
+        return v;
+    }
+
+    /** A finished room read from its file, kept awake (its last use: now). Null if it cannot be read. */
+    private Room wake(String id) {
+        synchronized (wakeLock) {
+            Room r = rooms.get(id);
+            if (r != null || !asleep.containsKey(id)) {
+                return r;
+            }
+            r = read(id);
+            if (r == null) {
+                return null;
+            }
+            used.put(id, System.currentTimeMillis());
+            rooms.put(id, r);
+            asleep.remove(id);
+            return r;
+        }
+    }
+
+    /** A room as its file holds it (not kept). */
+    private Room read(String id) {
+        try {
+            return Room.fromStore(Json.parseObject(Files.readString(dir.resolve(id + ".json"))));
+        } catch (IOException | RuntimeException e) {
+            Log.warn("Serveur : salle illisible " + id + " : " + e.getMessage());
+            return null;
+        }
+    }
+
+    /** Whether a room is asleep (for the tests). */
+    boolean isAsleep(String id) {
+        return asleep.containsKey(id) && !rooms.containsKey(id);
+    }
+
+    /**
+     * Puts to sleep the finished rooms not used for {@link #SLEEP_AFTER_MS}: called every few minutes by the server.
+     * A room that just ended starts its time at the first call.
+     */
+    void sweep(long now) {
+        for (Room r : new ArrayList<>(rooms.values())) {
+            synchronized (r) {
+                if (!over(r)) {
+                    used.remove(r.id);
+                    continue;
+                }
+                Long t = used.putIfAbsent(r.id, now);
+                if (t == null || now - t < SLEEP_AFTER_MS) {
+                    continue;
+                }
+                synchronized (wakeLock) {
+                    if (rooms.get(r.id) != r) {
+                        continue;
+                    }
+                    asleep.put(r.id, summary(r));
+                    rooms.remove(r.id);
+                    used.remove(r.id);
+                }
+            }
+        }
     }
 
     /** Rooms this user plays in that are not over (lobby or running). */
@@ -161,7 +262,9 @@ public final class Rooms {
         long played = 0;
         long won = 0;
         long running = 0;
+        Set<String> seen = new java.util.HashSet<>();
         for (Room r : rooms.values()) {
+            seen.add(r.id);
             synchronized (r) {
                 if (!r.history.contains(userId) || "lobby".equals(r.state)) {
                     continue;
@@ -169,7 +272,15 @@ public final class Rooms {
                 played++;
                 if ("running".equals(r.state)) {
                     running++;
-                } else if (r.ended != null && "victory".equals(Json.str(r.ended, "outcome"))) {
+                } else if (r.ended != null && r.ended.victory()) {
+                    won++;
+                }
+            }
+        }
+        for (Asleep a : asleep.values()) {
+            if (!seen.contains(a.id()) && a.history().contains(userId)) {
+                played++;
+                if ("victory".equals(a.outcome())) {
                     won++;
                 }
             }
@@ -204,6 +315,14 @@ public final class Rooms {
         for (Room r : rooms.values()) {
             if (c.equals(r.code)) {
                 return r;
+            }
+        }
+        for (Asleep a : asleep.values()) {
+            if (c.equals(a.code())) {
+                Room r = wake(a.id());
+                if (r != null) {
+                    return r;
+                }
             }
         }
         throw new Http.Fail(404, "Aucune salle avec ce code.");
@@ -248,9 +367,16 @@ public final class Rooms {
     /** Every finished run on this server (statistics and leaderboards). */
     List<Records.Run> runs() {
         List<Records.Run> out = new ArrayList<>();
+        Set<String> seen = new java.util.HashSet<>();
         for (Room r : rooms.values()) {
+            seen.add(r.id);
             synchronized (r) {
                 out.addAll(Records.of(r));
+            }
+        }
+        for (Asleep a : asleep.values()) {
+            if (!seen.contains(a.id())) {
+                out.addAll(a.runs());
             }
         }
         return out;
@@ -259,15 +385,32 @@ public final class Rooms {
     /** Every Soul Link the user took part in (history). */
     List<Object> history(Accounts.User user) {
         List<Object> out = new ArrayList<>();
+        Set<String> seen = new java.util.HashSet<>();
         for (Room r : rooms.values()) {
+            seen.add(r.id);
             synchronized (r) {
                 if (!r.history.contains(user.id) || "lobby".equals(r.state)) {
                     continue;
                 }
-                Map<String, Object> v = r.view(hub, false);
-                v.put("summary", r.ended != null ? r.ended.get("summary") : r.summary());
-                out.add(v);
+                out.add(historyCard(r));
             }
+        }
+        // the finished rooms asleep: their card kept, with who is online and their pictures of now
+        for (Asleep a : asleep.values()) {
+            if (seen.contains(a.id()) || !a.history().contains(user.id)) {
+                continue;
+            }
+            Map<String, Object> v = Json.obj(Json.copy(a.card()));
+            List<Object> ms = Json.arr(v.get("members"));
+            if (ms != null) {
+                for (Object o : ms) {
+                    Map<String, Object> m = Json.obj(o);
+                    String uid = Json.str(m, "userId");
+                    m.put("online", hub.online(uid));
+                    m.put("avatar", hub.avatar(uid));
+                }
+            }
+            out.add(v);
         }
         out.sort((a, b) -> Long.compare(Json.num(Json.obj(b), "launchedAt", 0), Json.num(Json.obj(a), "launchedAt", 0)));
         return out;
@@ -354,9 +497,8 @@ public final class Rooms {
         r.name = cleanName(Json.str(body, "name"), user.display + " — " + Json.str(game, "name"));
         r.leaderId = user.id;
         r.createdAt = System.currentTimeMillis();
-        r.game = Json.map("gameId", gameId, "name", Json.str(game, "name"), "gen", Json.num(game, "gen", 0),
-                "platform", Json.str(game, "platform"), "romCode", Json.str(game, "romCode"), "lang", Json.str(game, "lang"),
-                "crc", Json.str(game, "crc"));
+        r.game = RoomGame.of(gameId, Json.str(game, "name"), Json.num(game, "gen", 0), Json.str(game, "platform"),
+                Json.str(game, "romCode"), Json.str(game, "lang"), Json.str(game, "crc"));
         Object modeFile = body.get("modeFile");
         if (modeFile != null) {
             // an imported mode: checked like any mode file, kept in the room (its own copy)
@@ -413,7 +555,7 @@ public final class Rooms {
         m.name = user.display;
         m.joinedAt = System.currentTimeMillis();
         m.slot = slot;
-        m.rom.put("status", "missing");
+        m.rom = MemberRom.missing();
         return m;
     }
 
@@ -439,7 +581,7 @@ public final class Rooms {
                 if (changed.stream().anyMatch(Room.ROM_RULES::contains)) {
                     // a rule of the ROM (no evolution): every generated ROM is now outdated
                     for (Room.Member m : r.members) {
-                        m.rom = new LinkedHashMap<>(Map.of("status", "missing"));
+                        m.rom = MemberRom.missing();
                         m.ready = false;
                     }
                 }
@@ -478,7 +620,7 @@ public final class Rooms {
                 }
                 // every generated ROM is now outdated
                 for (Room.Member m : r.members) {
-                    m.rom = new LinkedHashMap<>(Map.of("status", "missing"));
+                    m.rom = MemberRom.missing();
                     m.ready = false;
                 }
             }
@@ -602,6 +744,8 @@ public final class Rooms {
             }
             Collection<String> before = audience(r);
             rooms.remove(r.id);
+            asleep.remove(r.id);
+            used.remove(r.id);
             deleteFiles(r);
             hub.send(before, "room-deleted", Json.map("roomId", r.id));
             onDeleted.accept(r.id);
@@ -613,10 +757,8 @@ public final class Rooms {
         synchronized (r) {
             Room.Member m = r.member(user.id);
             String status = Json.str(body, "status");
-            Map<String, Object> rom = Json.map("status", status == null ? "missing" : status,
-                    "crc", Json.str(body, "crc"), "sourceCrc", Json.str(body, "sourceCrc"), "lang", Json.str(body, "lang"),
-                    "gameId", Json.str(body, "gameId"), "error", Json.str(body, "error"), "at", System.currentTimeMillis());
-            m.rom = rom;
+            m.rom = MemberRom.of(status == null ? "missing" : status, Json.str(body, "crc"), Json.str(body, "sourceCrc"),
+                    Json.str(body, "lang"), Json.str(body, "gameId"), Json.str(body, "error"), System.currentTimeMillis());
             List<Object> fam = Json.arr(body.get("families"));
             if (fam != null && fam.size() < 2000) {
                 m.families = new int[fam.size()];
@@ -638,7 +780,7 @@ public final class Rooms {
                 return;
             }
             Room.Member m = r.member(user.id);
-            if (ready && !"ready".equals(Json.str(m.rom, "status"))) {
+            if (ready && !m.rom.ready()) {
                 throw new Http.Fail(409, "Votre ROM n'est pas encore prête.");
             }
             m.ready = ready;
@@ -668,7 +810,7 @@ public final class Rooms {
             if (!Json.bool(r.rando, "perPlayer", false)) {
                 String crc = null;
                 for (Room.Member m : r.members) {
-                    String c = Json.str(m.rom, "crc");
+                    String c = m.rom.crc();
                     if (crc != null && c != null && !crc.equals(c)) {
                         throw new Http.Fail(409, "Les ROMs générées ne sont pas identiques (versions ou langues différentes ?). "
                                 + "Chaque joueur doit utiliser la même version du jeu, ou activez « une ROM par joueur ».");
@@ -722,9 +864,9 @@ public final class Rooms {
             Room.Member m = r.member(user.id);
             Room.Out out = new Room.Out();
             switch (String.valueOf(Json.str(body, "action"))) {
-                case "offer" -> r.offerTrade(m, Json.str(body, "to"), Json.str(body, "uid"), out);
-                case "answer" -> r.answerTrade(m, Json.str(body, "trade"), Json.bool(body, "accept", false), Json.str(body, "uid"), out);
-                case "cancel" -> r.cancelTrade(m, Json.str(body, "trade"), out);
+                case "offer" -> r.trades.offer(m, Json.str(body, "to"), Json.str(body, "uid"), out);
+                case "answer" -> r.trades.answer(m, Json.str(body, "trade"), Json.bool(body, "accept", false), Json.str(body, "uid"), out);
+                case "cancel" -> r.trades.cancel(m, Json.str(body, "trade"), out);
                 default -> throw new Http.Fail(400, "Action inconnue");
             }
             out.changed = true;
@@ -738,7 +880,7 @@ public final class Rooms {
         synchronized (r) {
             Room.Member m = r.member(user.id);
             Room.Out out = new Room.Out();
-            r.tradeData(m, Json.str(body, "id"), Json.str(body, "phase"), Json.str(body, "blob"), out);
+            r.trades.data(m, Json.str(body, "id"), Json.str(body, "phase"), Json.str(body, "blob"), out);
             if (out.changed || !out.logs.isEmpty()) {
                 commit(r, out);
             }
@@ -754,7 +896,7 @@ public final class Rooms {
             Room.Member m = r.member(user.id);
             Room.Out out = new Room.Out();
             // what the game shows right now (field, dialogue, battle), from the position it sends to the room
-            Map<String, Object> seen = ghosts.get(r.id + "/" + m.userId);
+            Map<String, Object> seen = ghosts.latest(r.id, m.userId);
             Object shown = seen == null || System.currentTimeMillis() - Json.num(seen, "at", 0) > 10_000 ? null : seen.get("st");
             m.shown = shown == null ? null : shown.toString();
             for (Object o : events) {
@@ -811,9 +953,12 @@ public final class Rooms {
         for (Map<String, Object> l : out.logs) {
             l.put("seq", ++r.logSeq);
             l.put("at", System.currentTimeMillis());
-            appendLog(r, l);
+            journal.append(r, l);
         }
         save(r);
+        if (rooms.get(r.id) != r) {
+            asleep.computeIfPresent(r.id, (k, a) -> summary(r));
+        }
         Collection<String> who = audience(r);
         for (Map<String, Object> l : out.logs) {
             Map<String, Object> msg = new LinkedHashMap<>(l);
@@ -837,7 +982,7 @@ public final class Rooms {
         }
     }
 
-    private Collection<String> audience(Room r) {
+    static Collection<String> audience(Room r) {
         List<String> out = new ArrayList<>();
         for (Room.Member m : r.members) {
             out.add(m.userId);
@@ -863,15 +1008,6 @@ public final class Rooms {
 
     // ----------------------------------------------------------- journal
 
-    private void appendLog(Room r, Map<String, Object> line) {
-        try {
-            Files.writeString(logDir.resolve(r.id + ".jsonl"), Json.stringify(line) + "\n", StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (IOException e) {
-            Log.warn("Serveur : journal non écrit : " + e.getMessage());
-        }
-    }
-
     List<Object> logs(String id, Accounts.User user, long after, int limit) {
         Room r = get(id);
         synchronized (r) {
@@ -879,204 +1015,75 @@ public final class Rooms {
                 throw new Http.Fail(403, "Vous ne faites pas partie de cette salle.");
             }
         }
-        Path f = logDir.resolve(r.id + ".jsonl");
-        List<Object> out = new ArrayList<>();
-        if (!Files.isRegularFile(f)) {
-            return out;
-        }
-        try {
-            List<String> lines = Files.readAllLines(f, StandardCharsets.UTF_8);
-            for (String line : lines) {
-                if (line.isBlank()) {
-                    continue;
-                }
-                Map<String, Object> l = Json.parseObject(line);
-                if (Json.num(l, "seq", 0) > after) {
-                    out.add(l);
+        return journal.read(r, after, limit);
+    }
+
+    /** How many rooms in each state, players online in a running one, live screens kept and watched (numbers only). */
+    Map<String, Object> metrics(Hub hub) {
+        long lobby = 0;
+        long running = 0;
+        long over = 0;
+        long playing = 0;
+        Set<String> seen = new java.util.HashSet<>();
+        for (Room r : rooms.values()) {
+            seen.add(r.id);
+            synchronized (r) {
+                switch (r.state == null ? "" : r.state) {
+                    case "lobby" -> lobby++;
+                    case "running" -> {
+                        running++;
+                        for (Room.Member m : r.members) {
+                            if (hub.online(m.userId)) {
+                                playing++;
+                            }
+                        }
+                    }
+                    default -> over++;
                 }
             }
-        } catch (IOException | RuntimeException e) {
-            throw new Http.Fail(500, "Journal illisible : " + e.getMessage());
         }
-        if (out.size() > limit) {
-            return new ArrayList<>(out.subList(out.size() - limit, out.size()));
-        }
-        return out;
+        long sleeping = asleep.keySet().stream().filter(id -> !seen.contains(id)).count();
+        long now = System.currentTimeMillis();
+        return Json.map("lobby", lobby, "running", running, "over", over + sleeping, "asleep", sleeping,
+                "playersInRunning", playing, "screens", screens.kept(), "screensWatched", screens.watching(now));
     }
 
     // ------------------------------------------------------ live screens
 
-    void putScreen(String id, Accounts.User user, byte[] jpeg) {
-        Room r = memberRoom(id, user);
-        if (jpeg.length > MAX_SCREEN) {
-            throw new Http.Fail(413, "Image trop grande");
-        }
-        String key = r.id + "/" + user.id;
-        Screen prev = screens.get(key);
-        screens.put(key, new Screen(prev == null ? 1 : prev.seq() + 1, jpeg, System.currentTimeMillis()));
+    /** The latest image of a player's game (see {@link LiveScreens#put}): whether another member watches it. */
+    boolean putScreen(String id, Accounts.User user, byte[] jpeg) {
+        return screens.put(memberRoom(id, user), user, jpeg);
     }
 
-    /** Latest image of a player's game, or null if nothing newer than {@code since}. */
+    /** Latest image of a player's game, or null if nothing newer than {@code since}; the image is watched. */
     Map<String, Object> screen(String id, Accounts.User user, String target, long since) {
-        Room r = memberRoom(id, user);
-        Screen s = screens.get(r.id + "/" + target);
-        if (s == null || s.seq() <= since || System.currentTimeMillis() - s.at() > 20_000) {
-            return null;
-        }
-        return Json.map("seq", s.seq(), "jpeg", s.jpeg());
+        return screens.get(memberRoom(id, user), user, target, since);
     }
 
     // ------------------------------------------------- presence in game
 
-    private final Map<String, Map<String, Object>> ghosts = new ConcurrentHashMap<>();
-
-    /**
-     * Where a player stands in their game: relayed at once to the other
-     * members, who draw them in their own game. The way walked since the
-     * previous message ("pts") lets them replay it smoothly; each sprite
-     * travels once ("sprs"). The server keeps the latest position and every
-     * sprite for newcomers.
-     */
+    /** Where a player stands in their game, relayed to the other members ({@link RoomGhosts#put}). */
     void ghost(String id, Accounts.User user, Map<String, Object> body) {
-        Room r = memberRoom(id, user);
-        String key = r.id + "/" + user.id;
-        Map<String, Object> g = new LinkedHashMap<>();
-        for (String k : List.of("map", "x", "y", "z", "ow", "st", "sid", "spr", "sw", "sh", "t", "pts", "sprs")) {
-            if (body.containsKey(k)) {
-                g.put(k, body.get(k));
-            }
-        }
-        Object spr = g.get("spr");
-        if (spr != null && spr.toString().length() > 20_000) {
-            throw new Http.Fail(413, "Sprite trop grand");
-        }
-        List<Object> pts = Json.arr(g.get("pts"));
-        if (pts != null) {
-            g.put("pts", Ghosts.trimPoints(pts));
-        } else {
-            g.remove("pts");
-        }
-        Map<String, Object> sprs = Json.obj(g.get("sprs"));
-        if (sprs != null && (sprs.size() > Ghosts.MAX_SPRITES || Json.stringify(sprs).length() > 400_000)) {
-            throw new Http.Fail(413, "Sprites trop grands");
-        } else if (sprs == null) {
-            g.remove("sprs");
-        }
-        Map<String, Object> prev = ghosts.get(key);
-        Map<String, Object> stored = new LinkedHashMap<>(g);
-        stored.remove("pts");
-        if (spr == null && prev != null) {
-            stored.put("spr", prev.get("spr"));
-            stored.put("sw", prev.get("sw"));
-            stored.put("sh", prev.get("sh"));
-        }
-        Map<String, Object> known = prev == null ? null : Json.obj(prev.get("sprs"));
-        if (known != null || sprs != null) {
-            Map<String, Object> all = new LinkedHashMap<>(known == null ? Map.of() : known);
-            if (sprs != null) {
-                all.putAll(sprs);
-            }
-            stored.put("sprs", Ghosts.trimSprites(all));
-        }
-        stored.put("at", System.currentTimeMillis());
-        ghosts.put(key, stored);
-        Map<String, Object> msg = new LinkedHashMap<>(g);
-        msg.put("roomId", r.id);
-        msg.put("userId", user.id);
-        List<String> others = new ArrayList<>();
-        synchronized (r) {
-            for (Room.Member m : r.members) {
-                if (!m.userId.equals(user.id)) {
-                    others.add(m.userId);
-                }
-            }
-        }
-        hub.send(others, "ghost", msg);
-        battleFromGame(r, user.id, Json.str(g, "st"));
-    }
-
-    /**
-     * "In battle" in the list of players follows what the game itself shows: the encounters seen by the tracker can be
-     * false (a Pokémon of the player found in the memory of a DS game, no battle), and a DS game tells nothing of
-     * trainer battles. A game on the field clears the mark, a game in battle sets it.
-     */
-    private void battleFromGame(Room r, String userId, String state) {
-        if (!"battle".equals(state) && !"free".equals(state) && !"dialogue".equals(state)) {
-            return;
-        }
-        synchronized (r) {
-            Room.Member m = r.member(userId);
-            if (m == null) {
-                return;
-            }
-            boolean marked = m.live.containsKey("battle");
-            if ("battle".equals(state) == marked) {
-                return;
-            }
-            if (marked) {
-                m.live.remove("battle");
-            } else {
-                m.live.put("battle", "game");
-            }
-            hub.send(audience(r), "live", Json.map("roomId", r.id, "userId", m.userId, "live", m.live));
-        }
+        ghosts.put(memberRoom(id, user), user, body);
     }
 
     /** Latest position (and sprite) of every player of the room. */
     List<Object> ghosts(String id, Accounts.User user) {
-        Room r = memberRoom(id, user);
-        List<Object> out = new ArrayList<>();
-        for (Map.Entry<String, Map<String, Object>> e : ghosts.entrySet()) {
-            if (e.getKey().startsWith(r.id + "/")) {
-                Map<String, Object> g = new LinkedHashMap<>(e.getValue());
-                g.put("userId", e.getKey().substring(r.id.length() + 1));
-                out.add(g);
-            }
-        }
-        return out;
+        return ghosts.of(memberRoom(id, user));
     }
 
     // ------------------------------------------------------ cloud saves
 
     void putSave(String id, Accounts.User user, byte[] data, String name) {
-        Room r = memberRoom(id, user);
-        if (data.length == 0 || data.length > MAX_SAVE) {
-            throw new Http.Fail(413, "Sauvegarde invalide");
-        }
-        try {
-            Path d = saveDir.resolve(r.id);
-            Files.createDirectories(d);
-            Path tmp = d.resolve(user.id + ".tmp");
-            Files.write(tmp, data);
-            Files.move(tmp, d.resolve(user.id + ".sav"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            Files.writeString(d.resolve(user.id + ".json"), Json.stringify(Json.map("name", name, "size", (long) data.length,
-                    "at", System.currentTimeMillis())));
-        } catch (IOException e) {
-            throw new Http.Fail(500, "Sauvegarde non enregistrée : " + e.getMessage());
-        }
+        saves.put(memberRoom(id, user), user, data, name);
     }
 
     byte[] getSave(String id, Accounts.User user) {
-        Room r = memberRoom(id, user);
-        Path f = saveDir.resolve(r.id).resolve(user.id + ".sav");
-        if (!Files.isRegularFile(f)) {
-            return null;
-        }
-        try {
-            return Files.readAllBytes(f);
-        } catch (IOException e) {
-            throw new Http.Fail(500, e.getMessage());
-        }
+        return saves.get(memberRoom(id, user), user);
     }
 
     Map<String, Object> saveInfo(String id, Accounts.User user) {
-        Room r = memberRoom(id, user);
-        Path f = saveDir.resolve(r.id).resolve(user.id + ".json");
-        try {
-            return Files.isRegularFile(f) ? Json.parseObject(Files.readString(f)) : null;
-        } catch (IOException e) {
-            return null;
-        }
+        return saves.info(memberRoom(id, user), user);
     }
 
     // ------------------------------------------------- account deletion
@@ -1090,6 +1097,11 @@ public final class Rooms {
      * A room nobody else played in goes with it.
      */
     void accountDeleted(Accounts.User user) {
+        for (Asleep a : new ArrayList<>(asleep.values())) {
+            if (a.history().contains(user.id) || a.members().contains(user.id) || a.invites().contains(user.id)) {
+                wake(a.id());
+            }
+        }
         for (Room r : new ArrayList<>(rooms.values())) {
             synchronized (r) {
                 Room.Member m = r.member(user.id);
@@ -1108,6 +1120,7 @@ public final class Rooms {
                 if (!others) {
                     Collection<String> before = audience(r);
                     rooms.remove(r.id);
+                    used.remove(r.id);
                     deleteFiles(r);
                     hub.send(before, "room-deleted", Json.map("roomId", r.id));
                     onDeleted.accept(r.id);
@@ -1125,45 +1138,16 @@ public final class Rooms {
                         }
                     }
                 }
-                anonymizeLog(r, user);
+                journal.anonymize(r, user);
                 try {
-                    Files.deleteIfExists(saveDir.resolve(r.id).resolve(user.id + ".sav"));
-                    Files.deleteIfExists(saveDir.resolve(r.id).resolve(user.id + ".json"));
+                    saves.forget(r.id, user.id);
                 } catch (IOException e) {
                     Log.warn("Serveur : sauvegarde de " + user.username + " non supprimée : " + e.getMessage());
                 }
-                screens.remove(r.id + "/" + user.id);
-                ghosts.remove(r.id + "/" + user.id);
+                screens.forget(r.id, user.id);
+                ghosts.forget(r.id, user.id);
                 commit(r, new Room.Out());
             }
-        }
-    }
-
-    /** The journal of a room without the name of a deleted account. */
-    private void anonymizeLog(Room r, Accounts.User user) {
-        Path f = logDir.resolve(r.id + ".jsonl");
-        if (!Files.isRegularFile(f)) {
-            return;
-        }
-        try {
-            StringBuilder sb = new StringBuilder();
-            for (String line : Files.readAllLines(f, StandardCharsets.UTF_8)) {
-                if (line.isBlank()) {
-                    continue;
-                }
-                Map<String, Object> m = Json.parseObject(line);
-                if (user.id.equals(Json.str(m, "user"))) {
-                    m.put("name", DELETED);
-                }
-                String text = Json.str(m, "text");
-                if (text != null && user.display.length() >= 2) {
-                    m.put("text", text.replace(user.display, DELETED));
-                }
-                sb.append(Json.stringify(m)).append('\n');
-            }
-            Accounts.write(f, sb.toString());
-        } catch (IOException | RuntimeException e) {
-            Log.warn("Serveur : journal de la salle " + r.id + " non anonymisé : " + e.getMessage());
         }
     }
 
@@ -1176,21 +1160,13 @@ public final class Rooms {
     private void deleteFiles(Room r) {
         try {
             Files.deleteIfExists(dir.resolve(r.id + ".json"));
-            Files.deleteIfExists(logDir.resolve(r.id + ".jsonl"));
-            Path saves = saveDir.resolve(r.id);
-            if (Files.isDirectory(saves)) {
-                try (DirectoryStream<Path> ds = Files.newDirectoryStream(saves)) {
-                    for (Path p : ds) {
-                        Files.deleteIfExists(p);
-                    }
-                }
-                Files.deleteIfExists(saves);
-            }
+            journal.delete(r.id);
+            saves.forgetRoom(r.id);
         } catch (IOException e) {
             Log.warn("Serveur : fichiers de la salle " + r.id + " non supprimés : " + e.getMessage());
         }
-        screens.keySet().removeIf(k -> k.startsWith(r.id + "/"));
-        ghosts.keySet().removeIf(k -> k.startsWith(r.id + "/"));
+        screens.forgetRoom(r.id);
+        ghosts.forgetRoom(r.id);
     }
 
     private void load() throws IOException {
@@ -1198,13 +1174,17 @@ public final class Rooms {
             for (Path p : ds) {
                 try {
                     Room r = Room.fromStore(Json.parseObject(Files.readString(p)));
-                    rooms.put(r.id, r);
+                    if (over(r)) {
+                        asleep.put(r.id, summary(r));
+                    } else {
+                        rooms.put(r.id, r);
+                    }
                 } catch (IOException | RuntimeException e) {
                     Log.warn("Serveur : salle illisible " + p.getFileName() + " : " + e.getMessage());
                 }
             }
         }
-        Log.info("Serveur : " + rooms.size() + " salle(s) chargée(s)");
+        Log.info("Serveur : " + rooms.size() + " salle(s) chargée(s), " + asleep.size() + " partie(s) terminée(s) en résumé");
     }
 
     Set<String> ids() {

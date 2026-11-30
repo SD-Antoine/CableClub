@@ -91,7 +91,7 @@ final class LocalApi {
         r.on("POST", "/api/update/check", (ex, p) -> Http.json(ex, 200, app.updates.check()));
         r.on("POST", "/api/update/install", (ex, p) ->
                 Http.json(ex, 200, Json.map("job", app.jobs.start("Mise à jour de Cable Club", app.updates::install))));
-        // a page of the web, in the browser: the legal pages of the server in use, the Cable Club site
+        // a page of the web, in the browser: the legal pages of the server in use, the Cable Club site, its support page
         r.on("POST", "/api/open", (ex, p) -> {
             String base = app.link.base() != null ? app.link.base() : "https://play.cableclub.app";
             String page = Json.str(Http.readJson(ex), "page");
@@ -101,6 +101,7 @@ final class LocalApi {
                 case "suppression" -> base + "/compte/suppression";
                 case "site" -> "https://cableclub.app";
                 case "source" -> "https://github.com/SD-Antoine/CableClub";
+                case "soutien" -> "https://buymeacoffee.com/xsolla";
                 default -> throw new Http.Fail(400, "Page inconnue.");
             });
             Http.ok(ex);
