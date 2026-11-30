@@ -5,6 +5,7 @@ import cableclub.Http;
 import cableclub.Json;
 import cableclub.Log;
 import cableclub.Sse;
+import cableclub.Version;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -53,6 +54,11 @@ final class ServerApi {
                         "message", "Serveur Cable Club. Connectez-vous depuis l'application Cable Club."));
                 return;
             }
+            String tooOld = tooOld(ex, path);
+            if (tooOld != null) {
+                Http.error(ex, 426, tooOld);
+                return;
+            }
             if (!router.dispatch(ex, path)) {
                 Http.error(ex, 404, "Route inconnue : " + path);
             }
@@ -62,6 +68,24 @@ final class ServerApi {
             Log.error("Serveur : erreur sur " + ex.getRequestMethod() + " " + path, e);
             Http.error(ex, 500, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
         }
+    }
+
+    /**
+     * Why this request comes from an application older than the server accepts (CableClubServer.minVersion), null when
+     * it may go on. Left open: the server's name (an older application still finds the server, then reads this message
+     * on its next request) and the public routes, which a browser asks without the application.
+     */
+    private String tooOld(HttpExchange ex, String path) {
+        String min = server.minVersion;
+        if (min == null || "/api/server".equals(path) || path.startsWith("/api/public/")) {
+            return null;
+        }
+        String version = ex.getRequestHeaders().getFirst(Version.HEADER);
+        if (version != null && version.length() <= 20 && Version.compare(version, min) >= 0) {
+            return null;
+        }
+        return "Cette version de Cable Club est trop ancienne pour ce serveur, qui demande la " + min + " ou une plus récente. "
+                + "Mettez Cable Club à jour : Réglages › Autres › Mise à jour.";
     }
 
     /**

@@ -98,6 +98,10 @@ Noms d'avant (SLT) gardés exprès pour les versions installées, à ne pas reno
 (cherché par leur outil de mise à jour), l'alias `slt` des certificats, `SLT_KEYSTORE_PASSWORD` (lu après
 `CABLECLUB_KEYSTORE_PASSWORD`), les codes `SLT1-` (lus, les nouveaux sont `CC1-`), `%LOCALAPPDATA%\SLT`
 (déplacé une fois vers `%LOCALAPPDATA%\CableClub`), le thème `slt.theme` relu, l'ancien `SLT.exe` supprimé.
+Depuis la 0.12, l'application envoie sa version (`Version.HEADER`, `X-CableClub-Version`) à chaque requête au serveur,
+et `CableClub.exe --server --min-version=x.y` refuse les plus anciennes (426, message affiché par l'application ;
+`/api/server` et `/api/public/*` restent ouverts). Une fois le serveur officiel à `--min-version=0.12`, la signature
+peut devenir `"CableClub"` ; `slt.jar` attend une version dont l'outil de mise à jour accepte les deux noms.
 
 ## Conventions
 

@@ -419,23 +419,6 @@ final class Updates {
 
     /** Compares two versions "1.2.3" number by number (missing parts count as 0). */
     static int compare(String a, String b) {
-        String[] x = a.split("[.-]");
-        String[] y = b.split("[.-]");
-        for (int i = 0; i < Math.max(x.length, y.length); i++) {
-            int u = i < x.length ? leadingInt(x[i]) : 0;
-            int v = i < y.length ? leadingInt(y[i]) : 0;
-            if (u != v) {
-                return Integer.compare(u, v);
-            }
-        }
-        return 0;
-    }
-
-    private static int leadingInt(String s) {
-        int n = 0;
-        for (int i = 0; i < s.length() && Character.isDigit(s.charAt(i)); i++) {
-            n = n * 10 + (s.charAt(i) - '0');
-        }
-        return n;
+        return Version.compare(a, b);
     }
 }

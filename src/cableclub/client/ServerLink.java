@@ -5,6 +5,7 @@ import cableclub.Invitation;
 import cableclub.Json;
 import cableclub.Log;
 import cableclub.Net;
+import cableclub.Version;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -246,7 +247,7 @@ final class ServerLink {
         boolean tls = url.startsWith("https://");
         Net net = Net.client(tls ? PinnedTls.context(() -> pin, seen, acceptAny) : null, tls ? PinnedTls.pinnedBy(() -> pin, acceptAny) : null, 5000);
         try {
-            Net.Response r = net.send("GET", url + "/api/server", null, null, 7000);
+            Net.Response r = net.send("GET", url + "/api/server", Map.of(Version.HEADER, Version.VERSION), null, 7000);
             Map<String, Object> info;
             try {
                 info = Json.parseObject(r.text());
@@ -422,6 +423,8 @@ final class ServerLink {
             throw new Http.Fail(400, "Aucun serveur configuré.");
         }
         Map<String, String> headers = new HashMap<>();
+        // this application's version: a server can refuse the versions it no longer accepts
+        headers.put(Version.HEADER, Version.VERSION);
         if (auth) {
             String token = config.str("token");
             if (token == null) {
@@ -475,7 +478,7 @@ final class ServerLink {
             return null;
         }
         try {
-            Net.Response r = http.send("GET", base() + path, Map.of("Authorization", "Bearer " + token), null, 15_000);
+            Net.Response r = http.send("GET", base() + path, Map.of("Authorization", "Bearer " + token, Version.HEADER, Version.VERSION), null, 15_000);
             return r.status() == 200 ? r : null;
         } catch (IOException e) {
             return null;
@@ -489,7 +492,7 @@ final class ServerLink {
         }
         try {
             return http.send("POST", base() + path, Map.of("Authorization", "Bearer " + token,
-                    "Content-Type", "application/octet-stream"), data, 30_000).status() == 200;
+                    "Content-Type", "application/octet-stream", Version.HEADER, Version.VERSION), data, 30_000).status() == 200;
         } catch (IOException e) {
             return false;
         }
@@ -555,7 +558,8 @@ final class ServerLink {
         int failures = 0;
         while (gen == generation && loggedIn()) {
             try {
-                Net.Stream r = http.open(base() + "/api/stream", Map.of("Authorization", "Bearer " + config.str("token")));
+                Net.Stream r = http.open(base() + "/api/stream", Map.of("Authorization", "Bearer " + config.str("token"),
+                        Version.HEADER, Version.VERSION));
                 if (r.status() == 401) {
                     r.close();
                     sessionLost();

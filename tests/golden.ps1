@@ -38,7 +38,7 @@ $web = "-Dcableclub.web=$(Join-Path $Root 'web')"
 foreach ($check in @('cableclub.server.EventSchemaTest', 'cableclub.server.CapabilitiesTest', 'cableclub.server.ModeSpecTest',
         'cableclub.server.RecordsTest', 'cableclub.server.RunChecksTest', 'cableclub.player.DsShinyTest', 'cableclub.player.DsSaveTest',
         'cableclub.player.track.NdsMapTest', 'cableclub.server.ShinyRamTest', 'cableclub.server.TitleRunTest',
-        'cableclub.player.track.BadgeMaskTest', 'cableclub.server.TitlesTest', 'cableclub.server.ProfileTest',
+        'cableclub.player.track.BadgeMaskTest', 'cableclub.server.TitlesTest', 'cableclub.server.ProfileTest', 'cableclub.server.MinVersionTest',
         'cableclub.InvitationTest')) {
     # the repository on the class path too: the public pages of the server (web\legal) are read from it
     & $java '--enable-preview' '-Dstdout.encoding=UTF-8' $web '-cp' ($Classes + [IO.Path]::PathSeparator + $Root) $check

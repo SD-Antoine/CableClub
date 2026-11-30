@@ -38,6 +38,11 @@ public final class CableClubServer {
     final Titles titles;
     final PlayTimes playTimes;
     final String name;
+    /**
+     * The oldest application this server accepts (--min-version), null for every one. The versions before 0.12 send no
+     * version (Version.HEADER) and count as older than any minimum.
+     */
+    volatile String minVersion;
     private final java.util.concurrent.ScheduledExecutorService timer =
             Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "cableclub-server-timer");
@@ -156,13 +161,17 @@ public final class CableClubServer {
         return accounts.count();
     }
 
-    /** {@code CableClub.exe --server [--port=47330] [--data=dossier] [--bind=0.0.0.0] [--name=…] [--keystore=f.p12 --keystore-password=…]} */
+    /**
+     * {@code CableClub.exe --server [--port=47330] [--data=dossier] [--bind=0.0.0.0] [--name=…] [--min-version=0.12]
+     * [--keystore=f.p12 --keystore-password=…]}
+     */
     public static void main(String[] args) throws Exception {
         int port = DEFAULT_PORT;
         String bind = "0.0.0.0";
         String data = null;
         String name = null;
         String keystore = null;
+        String minVersion = null;
         // the name of before (SLT) still read: a server set up with it keeps its certificate
         String keystorePassword = System.getenv("CABLECLUB_KEYSTORE_PASSWORD") != null ? System.getenv("CABLECLUB_KEYSTORE_PASSWORD")
                 : System.getenv("SLT_KEYSTORE_PASSWORD");
@@ -175,6 +184,11 @@ public final class CableClubServer {
                 data = a.substring(7);
             } else if (a.startsWith("--name=")) {
                 name = a.substring(7);
+            } else if (a.startsWith("--min-version=")) {
+                minVersion = a.substring(14).trim();
+                if (!minVersion.matches("\\d{1,4}(\\.\\d{1,4}){0,2}")) {
+                    throw new IllegalArgumentException("--min-version : une version comme 0.12 ou 0.12.1 est attendue");
+                }
             } else if (a.startsWith("--keystore=")) {
                 keystore = a.substring(11);
             } else if (a.startsWith("--keystore-password=")) {
@@ -185,6 +199,10 @@ public final class CableClubServer {
         Path dir = Path.of(data != null ? data : "serveur").toAbsolutePath();
         Log.init(dir, "serveur.log");
         CableClubServer s = new CableClubServer(dir, name);
+        s.minVersion = minVersion;
+        if (minVersion != null) {
+            Log.info("Serveur : applications acceptées à partir de la version " + minVersion);
+        }
         if (keystore == null && !plain) {
             // encrypted by default with the server's own certificate; friends join with the invitation code
             Certificates.Cert cert = Certificates.ensure(dir);

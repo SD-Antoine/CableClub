@@ -246,8 +246,10 @@ serveur Cable Club :
 - **Dans l'application** : Réglages → Serveur → Avancé → « Héberger un serveur sur ce PC »
   (port TCP 47330). Windows demande d'autoriser Cable Club dans le pare-feu.
 - **Seul**, sur un PC ou un serveur allumé en permanence :
-  `CableClub.exe --server [--port=47330] [--data=dossier] [--name="Mon serveur"]`
-  (le code d'invitation s'affiche dans son journal).
+  `CableClub.exe --server [--port=47330] [--data=dossier] [--name="Mon serveur"] [--min-version=0.12]`
+  (le code d'invitation s'affiche dans son journal). `--min-version` refuse les applications plus anciennes
+  que cette version (et celles d'avant la 0.12, qui n'envoient pas leur version), avec un message qui
+  invite à mettre Cable Club à jour.
 
 **Jouer avec des amis à distance, sans VPN** (ce que Hamachi ou Tailscale
 feraient, intégré à Cable Club) :
