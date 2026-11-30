@@ -101,7 +101,9 @@ Noms d'avant (SLT) gardés exprès pour les versions installées, à ne pas reno
 Depuis la 0.12, l'application envoie sa version (`Version.HEADER`, `X-CableClub-Version`) à chaque requête au serveur,
 et `CableClub.exe --server --min-version=x.y` refuse les plus anciennes (426, message affiché par l'application ;
 `/api/server` et `/api/public/*` restent ouverts). Une fois le serveur officiel à `--min-version=0.12`, la signature
-peut devenir `"CableClub"` ; `slt.jar` attend une version dont l'outil de mise à jour accepte les deux noms.
+peut devenir `"CableClub"`. L'outil de mise à jour accepte `app\cableclub.jar` ou `app\slt.jar` depuis la 0.12
+(`Updates.complete`) : `slt.jar` deviendra `cableclub.jar` (`build.ps1`, `start-test-server.ps1`, `deploy-vps.ps1`,
+service du VPS) une fois les versions jusqu'à 0.11 coupées du serveur officiel.
 
 ## Conventions
 
@@ -135,7 +137,7 @@ node tests/capabilities.test.mjs # ce que l'interface propose pour chaque jeu (c
 node tests/objectives.test.mjs   # objectifs des modes et progression des joueurs
 node tests/titles.test.mjs       # copies reconnues pour le mode Vanilla, affichage des titres
 node tests/assets-check.mjs      # aucune ressource tierce dans le dépôt (--package <dossier> : un paquet)
-.\tests\security\security-tests.ps1      # tests de sécurité et fuzzers (contrôle Host, JSON, sauvegardes DS, modes, galerie)
+.\tests\security\security-tests.ps1      # tests de sécurité et fuzzers (contrôle Host, JSON, sauvegardes DS, modes, galerie, archive de mise à jour)
 .\tests\security\start-test-server.ps1   # instance de test locale (127.0.0.1:47399), seule cible permise des scans
 ```
 

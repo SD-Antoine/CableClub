@@ -31,7 +31,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Compilation des tests de sécurité impossible
 
 $failed = 0
 # the mode files (official modes, catalog of rules) are read from web\ as in development
-foreach ($cls in @('cableclub.client.LocalApiHostTest', 'cableclub.JsonFuzz', 'cableclub.client.DsSavesFuzz', 'cableclub.server.ModeSpecFuzz', 'cableclub.server.RoomsLimitTest', 'cableclub.server.ModeGalleryTest', 'cableclub.server.AdapterManifestTest')) {
+foreach ($cls in @('cableclub.client.LocalApiHostTest', 'cableclub.JsonFuzz', 'cableclub.client.DsSavesFuzz', 'cableclub.server.ModeSpecFuzz', 'cableclub.server.RoomsLimitTest', 'cableclub.server.ModeGalleryTest', 'cableclub.server.AdapterManifestTest', 'cableclub.client.UpdatesArchiveTest')) {
     & (Join-Path $JavaHome 'bin\java.exe') '--enable-preview' '-Dstdout.encoding=UTF-8' "-Dcableclub.web=$(Join-Path $Root 'web')" '-cp' "$Classes;$Upr" $cls
     if ($LASTEXITCODE -ne 0) { $failed++ }
 }

@@ -157,6 +157,7 @@ if (Test-Path (Join-Path $Root '.git')) {
 $manifest = Join-Path $Build 'MANIFEST.MF'
 "Main-Class: cableclub.Main`r`nClass-Path: upr-zx.jar`r`nImplementation-Version: $Version`r`n" | Set-Content -Encoding ascii $manifest
 # still slt.jar, the name of before: the updater of the versions up to 0.11 looks for app/slt.jar in the new archive
+# (from 0.12 it also takes app/cableclub.jar: rename once the official server refuses the versions up to 0.11)
 $AppJar = Join-Path $Lib 'slt.jar'
 if (Test-Path $AppJar) { Remove-Item $AppJar }
 Exec $jar @('--create', '--file', $AppJar, '--manifest', $manifest, '-C', $appClasses, '.')

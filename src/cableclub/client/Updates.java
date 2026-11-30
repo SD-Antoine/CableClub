@@ -316,9 +316,14 @@ final class Updates {
         return null;
     }
 
-    private static boolean complete(Path dir) {
+    /**
+     * Whether a folder holds a whole Cable Club: CableClub.exe, runtime\ and the program's jar in app\, slt.jar (its
+     * name until now) or cableclub.jar (its name once the versions up to 0.11, which only know slt.jar, are gone).
+     */
+    static boolean complete(Path dir) {
+        Path app = dir.resolve("app");
         return Files.isRegularFile(dir.resolve("CableClub.exe"))
-                && Files.isRegularFile(dir.resolve("app").resolve("slt.jar"))
+                && (Files.isRegularFile(app.resolve("cableclub.jar")) || Files.isRegularFile(app.resolve("slt.jar")))
                 && Files.isDirectory(dir.resolve("runtime"));
     }
 
