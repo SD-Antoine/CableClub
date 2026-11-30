@@ -295,7 +295,8 @@ public final class Rooms {
      * {"modes": {family: {gameId: {played, won, running, time}}}}
      */
     Map<String, Object> history(String userId) {
-        Map<String, Map<String, long[]>> byMode = new LinkedHashMap<>();
+        // sorted (mode, then version): the same answer whichever rooms are awake or asleep
+        Map<String, Map<String, long[]>> byMode = new java.util.TreeMap<>();
         Set<String> seen = new java.util.HashSet<>();
         for (Room r : rooms.values()) {
             seen.add(r.id);
@@ -338,7 +339,7 @@ public final class Rooms {
     }
 
     private static long[] historyLine(Map<String, Map<String, long[]>> byMode, String family, String game) {
-        return byMode.computeIfAbsent(family == null ? "?" : family, k -> new LinkedHashMap<>())
+        return byMode.computeIfAbsent(family == null ? "?" : family, k -> new java.util.TreeMap<>())
                 .computeIfAbsent(game == null ? "?" : game, k -> new long[4]);
     }
 
