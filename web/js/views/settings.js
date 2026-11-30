@@ -25,7 +25,7 @@ export const SETTINGS_MENU = [
   { id: 'autres', label: 'Autres', children: [
     { id: 'mise-a-jour', label: 'Mise à jour', about: 'La version de Cable Club et sa recherche de mises à jour.' },
     { id: 'donnees', label: 'Données', about: 'Où Cable Club garde vos salles, vos sauvegardes et vos ROMs.' },
-    { id: 'a-propos', label: 'À propos', about: 'Licence, conditions d’utilisation, confidentialité et code source.' },
+    { id: 'a-propos', label: 'À propos', about: 'Licence, conditions d’utilisation, confidentialité, code source et soutien.' },
   ] },
 ];
 
@@ -133,7 +133,12 @@ export function renderSettings(container, { applyTheme, tab }) {
         h('div', { class: 'row wrap' },
           [['Conditions d’utilisation', 'conditions'], ['Politique de confidentialité', 'confidentialite'],
           ['Site de Cable Club', 'site'], ['Code source', 'source']].map(([label, which]) =>
-            btn(label, () => openPage(which).catch((e) => toast(e.message, 'danger')), { kind: 'small ghost', iconName: 'globe' }))))),
+            btn(label, () => openPage(which).catch((e) => toast(e.message, 'danger')), { kind: 'small ghost', iconName: 'globe' }))),
+        // a donation link is not offered in the Play Store version (Google Play's payment rules)
+        store.state?.update?.state === 'store' ? null : h('div', { class: 'stack' },
+          h('p', { class: 'small muted' }, 'Cable Club est gratuit et le restera. Si vous voulez soutenir son développement (le serveur, le temps passé), vous pouvez offrir un café :'),
+          h('div', { class: 'row wrap' },
+            btn('Buy me a coffee', () => openPage('soutien').catch((e) => toast(e.message, 'danger')), { kind: 'small', iconName: 'globe' }))))),
     };
 
     // the page is drawn again after each change (a key given, a switch…): the scrolling stays where it was
