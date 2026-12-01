@@ -26,9 +26,9 @@ jobs:
   release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -78,7 +78,7 @@ jobs:
       - name: Unsigned Windows build
         id: unsigned
         if: steps.signpath.outputs.ok == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CableClub-windows-non-signe
           path: dist/CableClub/
@@ -148,7 +148,7 @@ jobs:
 
       - name: Play Store bundle
         if: steps.signing.outputs.ok == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: CableClub-play-aab
           path: dist/CableClub-*-play.aab
