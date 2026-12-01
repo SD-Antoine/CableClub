@@ -47,22 +47,22 @@ jobs:
       # one build per run: no daemon left holding the cached files
       GRADLE_OPTS: -Dorg.gradle.daemon=false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
           cache: gradle
 
       - name: Coeurs d'emulation (cache)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/cores-android
           key: cores-android-${{ hashFiles('cores.lock.json') }}
 
       - name: Moteur de randomisation (cache)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/lib/upr-zx.jar
           key: upr-zx-${{ hashFiles('build.ps1') }}
@@ -79,7 +79,7 @@ jobs:
         shell: powershell
         run: .\build-android.ps1 -Debug -Out dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: apk-debug
           path: dist/*-android-debug.apk*
