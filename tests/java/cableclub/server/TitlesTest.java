@@ -69,6 +69,10 @@ public final class TitlesTest {
                     leagues.merge(g, 1, Integer::sum);
                 }
             }
+            if (t.get("badgeOnly") != null) {
+                check(Json.arr(t.get("games")).containsAll(Json.arr(t.get("badgeOnly"))) && Json.num(t, "badge", -1) >= 0,
+                        id + " : « badgeOnly », des jeux du titre et un badge");
+            }
             if (t.get("v2") != null) {
                 check(java.util.Collections.disjoint(Json.arr(t.get("v2")), Json.arr(t.get("games"))), id + " : un remake n'est pas un jeu du titre");
             }
@@ -153,12 +157,21 @@ public final class TitlesTest {
         // generation 5: Black 2 and White 2 (the leader of the dragons there with the 7th badge)
         check(ids(Titles.won("black2", Set.of("g5.gym1b"), 1, 1)).equals(Set.of("g5.gym1b"))
                 && ids(Titles.won("white2", Set.of("g5.gym8a"), 1 << 6, 0x7F)).equals(Set.of("g5.gym8a"))
-                && Titles.won("white2", Set.of("g5.gym8a"), 1 << 7, 0xFF).isEmpty(), "les champions d'Unys, par badge");
+                && ids(Titles.won("white2", Set.of("g5.gym8a"), 1 << 7, 0xFF)).equals(Set.of("g5.gym8c")), "les champions d'Unys, par badge");
+        // their gym leaders raise no flag of the game: the badge seen being won is enough there, not in Black and White
+        check(ids(Titles.won("white2", Set.of(), 1, 1)).equals(Set.of("g5.gym1b"))
+                && ids(Titles.won("black2", Set.of(), 1 << 6, 0x7F)).equals(Set.of("g5.gym8a"))
+                && ids(Titles.won("white2", Set.of(), 1 << 2, 0b111)).equals(Set.of("g5.gym3")), "Noir 2 et Blanc 2 : le badge vu gagné suffit");
+        check(Titles.won("white2", Set.of(), 0, 1).isEmpty() && Titles.won("white2", Set.of(), 0, 0xFF).isEmpty(),
+                "Noir 2 et Blanc 2 : des badges seulement relus ne donnent rien");
+        check(Titles.won("white", Set.of(), 1 << 2, 0b111).isEmpty() && Titles.won("black", Set.of(), 1 << 7, 0xFF).isEmpty(),
+                "Noir et Blanc : le combat reste demandé");
         Set<String> unova = new HashSet<>(Set.of("g5.elite1", "g5.elite2", "g5.elite3", "g5.elite4", "champion"));
         check(ids(Titles.won("black2", unova, 0, 0xFF)).equals(Set.of("g5.elite", "g5.champion2")), "la Ligue d'Unys, deux ans plus tard");
         check(ids(Titles.won("white2", Set.of("g5.plasma3", "g5.plasma5"), 0, 0)).equals(Set.of("g5.boss3", "g5.boss5")), "le chef, le savant et le sage");
         check("base".equals(Titles.variant(Titles.byId("g5.gym3"), "black2")), "une suite, pas un remake : pas de v2");
-        check(Titles.won("black2", Set.of("g4.gym1", "g2.gym1"), 1, 1).isEmpty()
+        // (the badge alone gives its own title there: never one of another region)
+        check(ids(Titles.won("black2", Set.of("g4.gym1", "g2.gym1"), 1, 1)).equals(Set.of("g5.gym1b"))
                 && Titles.won("platinum", Set.of("g5.gym1b"), 1, 1).isEmpty(), "ni Sinnoh ni Johto à Unys, ni l'inverse");
 
         // Black and White: the titles met again two years later, the 8th gym leader of each version, the League ended by the boss
@@ -177,7 +190,7 @@ public final class TitlesTest {
         check(ids(Titles.won("white", Set.of("g5.post1"), 0, 0xFF)).equals(Set.of("g5.postgame1"))
                 && Titles.won("white2", Set.of("g5.post1"), 0, 0xFF).isEmpty(), "le Maître de Noir et Blanc, après l'histoire");
         check(ids(Titles.won("white", unova, 0, 0xFF)).equals(Set.of("g5.elite"))
-                && Titles.won("black2", Set.of("g5.gym1", "g5.plasma1"), 1, 1).isEmpty(), "chaque paire de jeux ses propres titres");
+                && ids(Titles.won("black2", Set.of("g5.gym1", "g5.plasma1"), 1, 1)).equals(Set.of("g5.gym1b")), "chaque paire de jeux ses propres titres");
         check(ids(Titles.won("heartgold", Set.of("g2.gym6"), 1 << 4, 0x1F)).equals(Set.of("g2.gym6"))
                 && ids(Titles.won("gold", Set.of("g2.gym6"), 1 << 5, 0x3F)).equals(Set.of("g2.gym6")), "« badgeIn » pour un remake aussi");
     }

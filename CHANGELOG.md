@@ -1,5 +1,10 @@
 # Nouveautés de Cable Club (anciennement SLT)
 
+## 0.12.1
+
+- **Titres d'arène en Noire 2 et Blanche 2** : battre un champion d'arène en mode Vanilla ne donnait aucun titre. Le jeu ne marque pas ces combats comme il marque ceux des autres dresseurs, et Cable Club attendait cette marque. Le titre vient maintenant du badge, à condition de le voir gagné pendant la partie (une sauvegarde déjà avancée n'en donne toujours aucun). Corrigé côté serveur, sans mise à jour de l'application : dans une partie en cours, une arène déjà faite donne son titre dès la mise à jour du serveur, puisque son badge avait été vu gagné.
+- **Mode Vanilla** : il demande maintenant la version 0.12.0 de l'application. La 0.11.2 pouvait rejoindre une salle Vanilla sans jamais pouvoir y gagner un titre de combat.
+
 ## 0.12.0 — 2026-12-01
 
 - **Créer ses propres modes** : l'onglet « Mes modes » compose un mode à partir d'un mode officiel (joueurs liés ou non, première rencontre ou chromatiques seuls, équipe libre ou d'un seul Pokémon, règles proposées et leurs valeurs, règles fixées, objectifs), vérifié par le serveur à chaque changement. Un mode s'exporte en fichier `.ccmode.json` (ou se copie), s'importe d'un fichier ou d'un texte collé, et sert à créer une salle. Un mode ne contient que des règles et des textes : ni code, ni image, ni son, ni adresse. Un mode qu'un jeu ne peut pas appliquer n'est pas proposé pour ce jeu, avec la raison.

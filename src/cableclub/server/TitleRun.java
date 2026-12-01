@@ -17,9 +17,10 @@ final class TitleRun {
 
     /**
      * The oldest client that may play one. Clients before this class never send their version, so they are refused
-     * whatever this says; raise it when a released client turns out to read the games wrongly.
+     * whatever this says; raise it when a released client turns out to read the games wrongly. 0.12.0: the 0.11.2
+     * released never tells a fight won (event « milestone »), so it could play a room that gives no title at all.
      */
-    static final String MIN_CLIENT = "0.11.2";
+    static final String MIN_CLIENT = "0.12.0";
 
     /** The highest level in the first team of a new game: every game of these generations gives a starter at level 5. */
     static final int MAX_START_LEVEL = 10;
