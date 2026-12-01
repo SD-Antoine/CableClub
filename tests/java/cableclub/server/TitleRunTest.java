@@ -96,6 +96,8 @@ public final class TitleRunTest {
         expectRefused(() -> rooms.ready(r.id, alice, true), "client sans version refusé");
         rooms.rom(r.id, alice, rom(RED_FR, RED_FR, "0.1.0"));
         expectRefused(() -> rooms.ready(r.id, alice, true), "client trop ancien refusé");
+        rooms.rom(r.id, alice, rom(RED_FR, RED_FR, "0.11.2"));
+        expectRefused(() -> rooms.ready(r.id, alice, true), "0.11.2 refusée : elle ne signale aucun combat gagné");
         rooms.rom(r.id, alice, rom(RED_FR, RED_FR, cableclub.Version.VERSION));
         rooms.ready(r.id, alice, true);
         check(r.members.get(0).ready, "copie reconnue, intacte, client à jour : prêt");

@@ -124,6 +124,8 @@ premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'u
 lecture, ni quand plusieurs se lèvent d'un coup (une sauvegarde relue). Consommé dans une salle du mode Vanilla.
 Origine : toutes les générations (Rouge Feu et Vert Feuille émettent les identifiants
 de la 1re génération, `g1.*`, HeartGold et SoulSilver ceux de la 2e, `g2.*`) ; chaque adaptateur garde sa table drapeau → identifiant, le serveur ne voit jamais d'adresse.
+Sauf les champions d'arène de Noire 2 et Blanche 2 : leur combat ne lève aucun drapeau « dresseur battu » (relevé sur
+Blanche 2), leur titre vient du badge vu gagné (`badgeOnly` dans `titles.json`).
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).

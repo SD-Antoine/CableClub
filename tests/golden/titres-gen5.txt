@@ -8,7 +8,7 @@ règles {"saveStates":false}
 
 2. alice : team, badges — nouvelle partie
 
-3. alice : milestone, badges — le premier champion et son badge
+3. alice : badges — le premier champion : son badge seul (le jeu ne signale pas ce combat)
   journal badge [alice] : Alice obtient son 1er badge  {"count":1}
   journal title [alice] : Alice obtient le titre « Retour aux bases »  {"title":"g5.gym1b"}
   avis [alice] info : Nouveau titre : « Retour aux bases ».
@@ -16,7 +16,7 @@ règles {"saveStates":false}
 4. alice : badges — les badges suivants relus d'un coup : pas de titre
   journal badge [alice] : Alice obtient son 6e badge  {"count":6}
 
-5. alice : milestone, badges — le champion des dragons donne ici le 7e badge : son titre
+5. alice : badges — le champion des dragons donne ici le 7e badge : son titre
   journal badge [alice] : Alice obtient son 7e badge  {"count":7}
   journal title [alice] : Alice obtient le titre « Guerrier dragon »  {"title":"g5.gym8a"}
   avis [alice] info : Nouveau titre : « Guerrier dragon ».
@@ -27,7 +27,7 @@ règles {"saveStates":false}
   avis [alice] info : Nouveau titre : « Expérience concluante ».
   avis [alice] info : Nouveau titre : « Menace tenace ».
 
-7. alice : milestone, badges — le dernier champion
+7. alice : badges — le dernier champion
   journal badge [alice] : Alice obtient son 8e badge  {"count":8}
   journal title [alice] : Alice obtient le titre « Sur la vague »  {"title":"g5.gym8c"}
   avis [alice] info : Nouveau titre : « Sur la vague ».
@@ -93,18 +93,7 @@ règles {"saveStates":false}
         "capLeague": 0,
         "hmNext": false,
         "teamSeen": true,
-        "fights": [
-          "champion",
-          "g5.elite1",
-          "g5.elite2",
-          "g5.elite3",
-          "g5.elite4",
-          "g5.gym1b",
-          "g5.gym8a",
-          "g5.gym8c",
-          "g5.plasma3",
-          "g5.plasma4"
-        ],
+        "fights": ["champion","g5.elite1","g5.elite2","g5.elite3","g5.elite4","g5.plasma3","g5.plasma4"],
         "liveBadges": 193,
         "titles": ["g5.boss3","g5.boss4","g5.champion2","g5.elite","g5.gym1b","g5.gym8a","g5.gym8c"]
       }
