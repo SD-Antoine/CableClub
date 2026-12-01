@@ -3,7 +3,7 @@ package cableclub;
 /** Version of Cable Club (application, player and server share it). */
 public final class Version {
 
-    public static final String VERSION = "0.11.2";
+    public static final String VERSION = "0.12.0";
 
     /**
      * The header that carries the application's version on each request to a server (from 0.12): a server can then
