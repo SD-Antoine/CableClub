@@ -220,6 +220,16 @@ public final class NdsReader implements GameReader {
     private static final int PT_VARS = 0xDAC;
     private static final int PT_VAR_JUBILIFE = 0x4077;
 
+    /**
+     * Black / White: the event work comes right before the flags too (318 variables, 16 bits each, from 0x4000: the flags
+     * at 0x2037C less 0x27C, as in PKHeX; the numbering checked on a save of the French White 2, where it comes 431 variables
+     * before the flags). Variable 0x4085 (the state of the player's home in the scripts of the French Black and White) is
+     * 1 from the start of the game, 2 once the story is over, and 3 at the end of the scene where the agent of the
+     * international police comes to the home and meets the player: « g5.agent ». No other script writes it.
+     */
+    private static final int BW_VARS = 0x20100;
+    private static final int BW_VAR_HOME = 0x4085;
+
     private static Map<Integer, String> fights(Layout layout) {
         return layout == DP ? DP_FIGHTS : layout == PT ? PT_FIGHTS : layout == HGSS ? HGSS_FIGHTS
                 : layout == GEN5 ? B2W2_FIGHTS : layout == BW ? BW_FIGHTS : null;
@@ -429,6 +439,11 @@ public final class NdsReader implements GameReader {
             int jubilife = b + PT_VARS + 2 * (PT_VAR_JUBILIFE - 0x4000);
             if (layout == PT && jubilife + 2 <= d.length && (d[jubilife] != 0 || d[jubilife + 1] != 0)) {
                 milestones.add("g4.agent");
+            }
+            int home = b + BW_VARS + 2 * (BW_VAR_HOME - 0x4000);
+            // 0xFFFF is no state of the scripts
+            if (layout == BW && home + 2 <= d.length && NdsPkm.u16(d, home) >= 3 && NdsPkm.u16(d, home) <= 0xFF) {
+                milestones.add("g5.agent");
             }
         }
         return new Snapshot(party, badges, map, ot, lastWild, -1, balls(d, b), bag(d, b), money, cleared, List.of(), badgeMask,

@@ -171,6 +171,8 @@
       "name": "Quelle est cette mélodie ?", "text": "A battu une ancienne Maître de Sinnoh. Cette musique ? La peur s'en inspire." },
     { "id": "g4.story1", "kind": "story", "gen": 4, "games": ["platinum"], "needs": ["g4.agent"],
       "name": "Enquêteur", "text": "A fait la connaissance d'un agent de la police internationale, en pleine filature." },
+    { "id": "g5.story1", "kind": "story", "gen": 5, "games": ["black", "white"], "needs": ["g5.agent"],
+      "name": "Informateur", "text": "A reçu chez lui un agent de la police internationale, venu chercher de l'aide après l'histoire." },
     { "id": "any.smallstock", "kind": "feat", "needs": ["stock99"],
       "name": "Petit monopole", "text": "A gardé 99 exemplaires d'un même objet dans son sac." },
     { "id": "any.stock", "kind": "feat", "needs": ["stock999"],

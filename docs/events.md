@@ -127,7 +127,9 @@ de la 1re génération, `g1.*`, HeartGold et SoulSilver ceux de la 2e, `g2.*`) ;
 Sauf les champions d'arène de Noire 2 et Blanche 2 : leur combat ne lève aucun drapeau « dresseur battu » (relevé sur
 Blanche 2), leur titre vient du badge vu gagné (`badgeOnly` dans `titles.json`).
 Un moment de l'histoire qui n'est pas un combat : `g4.agent`, la rencontre avec l'agent de la police internationale à
-Joliberge (Platine seulement : variable 0x4077 du jeu, l'état de la ville, qui quitte 0 à la fin de la scène).
+Joliberge (Platine seulement : variable 0x4077 du jeu, l'état de la ville, qui quitte 0 à la fin de la scène) ;
+`g5.agent`, sa visite chez le joueur après l'histoire (Noir et Blanc : variable 0x4085 du jeu, l'état de la maison, 1 dès
+le début, 2 une fois l'histoire finie, 3 à la fin de la scène).
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).

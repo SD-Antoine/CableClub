@@ -91,6 +91,10 @@ public final class TitlesTest {
         // the titles beyond the story: one of a single game, one of every game, those of the counters
         check(ids(Titles.won("platinum", Set.of("g4.agent"), 0, 0)).equals(Set.of("g4.story1"))
                 && Titles.won("diamond", Set.of("g4.agent"), 0, 0).isEmpty(), "l'agent de la police internationale : Platine seulement");
+        check(ids(Titles.won("black", Set.of("g5.agent"), 0, 0)).equals(Set.of("g5.story1"))
+                && ids(Titles.won("white", Set.of("g5.agent"), 0, 0)).equals(Set.of("g5.story1"))
+                && Titles.won("white2", Set.of("g5.agent"), 0, 0).isEmpty() && Titles.won("white", Set.of("g4.agent"), 0, 0).isEmpty()
+                && Titles.won("platinum", Set.of("g5.agent"), 0, 0).isEmpty(), "sa visite après l'histoire : Noir et Blanc seulement");
         check(ids(Titles.won("red", Set.of("stock999"), 0, 0)).equals(Set.of("any.stock"))
                 && ids(Titles.won("white2", Set.of("stock999"), 0, 0)).equals(Set.of("any.stock")), "un titre de tous les jeux, dans chacun");
         check(ids(Titles.won("red", Set.of("stock99"), 0, 0)).equals(Set.of("any.smallstock"))
