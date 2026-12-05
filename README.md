@@ -47,7 +47,8 @@ profil, et seulement des parties vérifiées (contrôles du serveur, signalement
 modération : [docs/run-checks.md](docs/run-checks.md)). Le mode **Vanilla** est le jeu
 sans aucune modification, à plusieurs et sans règle (sur une copie reconnue : les conditions
 sont dans le même document) ; chaque grand combat gagné y donne un titre, une fois par
-compte, visible sur le profil.
+compte, visible sur le profil, comme quelques exploits hors histoire (conversations et argent
+dépensé cumulés d'une partie à l'autre, un sac bien garni, une rencontre de Platine).
 
 Contribuer (modes, modules pour d'autres jeux, code) : [CONTRIBUTING.md](CONTRIBUTING.md) et
 [docs/fan-games.md](docs/fan-games.md) — les fan games reprenant une franchise tierce ne sont pas pris

@@ -149,6 +149,7 @@ final class ServerApi {
         reviews.forget(u.id);
         titles.forget(u.id);
         server.playTimes.forget(u.id);
+        server.tallies.forget(u.id);
         avatars.delete(u.id);
         accounts.delete(u);
         for (String f : told) {

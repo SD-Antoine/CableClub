@@ -39,9 +39,14 @@ import java.util.stream.Stream;
  *   {"do": "adventure", "open": false}                 the leader closes (or opens) the adventure
  *   {"do": "rules", "rules": {...}}                    the leader changes rules during the run
  *   {"do": "end", "outcome": "victory"}                the leader ends the run (victory, defeat, abandon)
+ *   {"by": id, "do": "counted", "talks": n, "spent": n} what the account counted in its earlier runs (titles of « count »)
  * </pre>
+ * The counters of the accounts (Tallies on the server) are kept in memory for one scenario, and shown at its end.
  */
 public final class RoomReplay {
+
+    /** The counters of the accounts during one scenario: "account/counter" -> total. */
+    private static final Map<String, Long> counters = new TreeMap<>();
 
     /** Times of the wall clock: replaced by 0 in the output. */
     private static final Set<String> TIMES = Set.of("at", "firstAt", "launchedAt", "createdAt", "joinedAt");
@@ -122,6 +127,8 @@ public final class RoomReplay {
     // ------------------------------------------------------------------ replay
 
     static String replay(Map<String, Object> sc) {
+        counters.clear();
+        Room.tallySink = (userId, key, n) -> counters.merge(userId + "/" + key, n, Long::sum);
         Room r = new Room();
         r.id = "salle";
         r.code = "CODE01";
@@ -241,6 +248,9 @@ public final class RoomReplay {
             }
         }
 
+        if (!counters.isEmpty()) {
+            out.append("\nCompteurs des comptes ").append(Json.stringify(new LinkedHashMap<String, Object>(counters))).append('\n');
+        }
         out.append("\nÉtat final\n  ");
         pretty(out, normalize(r.toStore()), "  ");
         out.append('\n');
@@ -348,6 +358,13 @@ public final class RoomReplay {
                 }
             }
             case "rules" -> rules(r, m, Json.obj(step.get("rules")), out);
+            case "counted" -> {
+                for (String key : List.of("talks", "spent")) {
+                    if (step.get(key) != null) {
+                        counters.put(m.userId + "/" + key, Json.num(step, key, 0));
+                    }
+                }
+            }
             case "end" -> {
                 // Rooms.end
                 String outcome = Json.str(step, "outcome");

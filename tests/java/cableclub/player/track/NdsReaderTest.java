@@ -84,6 +84,12 @@ public final class NdsReaderTest {
         check(s.badges() == 3 && s.money() == 4321 && s.map() == 300, n + " : badges, argent, lieu (" + s.badges() + ", " + s.money() + ", " + s.map() + ")");
         check(s.bag() != null && s.bag().get(4) == 6 && s.bag().get(17) == 2 && s.balls() == 1, n + " : sac (" + s.bag() + ")");
         check(r.stored(m, pids[0]) == Boolean.FALSE, n + " : PC vide");
+        // Platinum: the agent of the international police met in Jubilife (variable 0x4077 of the game, right before the flags)
+        check(s.milestones() != null && !s.milestones().contains("g4.agent"), n + " : pas encore de rencontre avec l'agent");
+        put16(ram, b + 0xDAC + 2 * 0x77, 1);
+        boolean met = r.read(m).milestones().contains("g4.agent");
+        check(met == (l == NdsReader.PT), n + (l == NdsReader.PT ? " : la rencontre avec l'agent, lue" : " : aucune rencontre avec l'agent hors de Platine"));
+        put16(ram, b + 0xDAC + 2 * 0x77, 0);
 
         // the party structure
         patch(m, first, r.zeroHp(m.read(first.address(), size), first));

@@ -1,0 +1,41 @@
+{
+  "title": "Vanilla, titres hors histoire : conversations et argent cumulés d'une partie à l'autre, un objet à 99 puis à 999, 20 objets à 50, l'agent de Platine",
+  "mode": "vanilla",
+  "game": {"id": "platinum", "name": "Pokémon Platine", "gen": 4},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"387": 387}},
+    {"id": "bob", "name": "Bob", "families": {"390": 390}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "do": "counted", "talks": 2490, "spent": 9000, "note": "ce que le compte d'Alice a compté dans ses parties d'avant"},
+    {"by": "alice", "note": "des conversations avant la première équipe vue : pas encore une partie à titres", "events": [
+      {"type": "tally", "talks": 5}]},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 387, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "six conversations, puis un envoi impossible (120 au plus) : 2 616, le titre", "events": [
+      {"type": "tally", "talks": 6},
+      {"type": "tally", "talks": 500}]},
+    {"by": "alice", "note": "dix Poké Balls achetées : 11 000 ₽ en tout, le premier palier", "events": [
+      {"type": "items", "changes": [{"item": 4, "name": "Poké Ball", "delta": 10, "count": 10}], "money": -2000, "battle": false}]},
+    {"by": "alice", "note": "une vente, de l'argent perdu sans achat, un objet pris en combat : rien de dépensé", "events": [
+      {"type": "items", "changes": [{"item": 17, "name": "Potion", "delta": -1, "count": 0}], "money": 150, "battle": false},
+      {"type": "items", "changes": [{"item": 18, "name": "Antidote", "delta": -1, "count": 2}], "money": -500, "battle": false},
+      {"type": "items", "changes": [{"item": 4, "name": "Poké Ball", "delta": 1, "count": 11}], "money": -200, "battle": true}]},
+    {"by": "alice", "note": "99 Potions : Petit monopole (40 700 ₽ dépensés, pas de nouveau palier)", "events": [
+      {"type": "items", "changes": [{"item": 17, "name": "Potion", "delta": 99, "count": 99}], "money": -29700, "battle": false}]},
+    {"by": "alice", "note": "19 objets différents à 50 ou plus : pas encore Marchand ; le 20e : Marchand", "events": [
+      {"type": "items", "changes": [{"item": 18, "name": "Antidote", "delta": 48, "count": 50}], "money": -4800, "battle": false, "many": 19},
+      {"type": "items", "changes": [{"item": 19, "name": "Anti-Brûle", "delta": 50, "count": 50}], "money": -12500, "battle": false, "many": 20}]},
+    {"by": "alice", "note": "le sac plein d'un même objet (999) : Monopole, et 255 800 ₽ dépensés", "events": [
+      {"type": "items", "changes": [{"item": 4, "name": "Poké Ball", "delta": 988, "count": 999}], "money": -197800, "battle": false}]},
+    {"by": "alice", "note": "la rencontre avec l'agent, au premier passage à Joliberge", "events": [
+      {"type": "milestone", "id": "g4.agent"}]},
+    {"by": "bob", "note": "pas une nouvelle partie : ni compteur, ni titre", "events": [
+      {"type": "team", "mons": [{"uid": "9", "species": 392, "level": 40}, {"uid": "8", "species": 395, "level": 41}]},
+      {"type": "tally", "talks": 50},
+      {"type": "items", "changes": [{"item": 4, "name": "Poké Ball", "delta": 999, "count": 999}], "money": -199800, "battle": false, "many": 25},
+      {"type": "milestone", "id": "g4.agent"}]}
+  ]
+}

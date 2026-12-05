@@ -348,6 +348,9 @@ public final class TrackerEngine {
         lastBattle = b;
     }
 
+    /** How many of one item make it count in « many » of the event « items » (the different items held this much). */
+    static final int MANY_EACH = 50;
+
     /** Items: what went down was used (or sold), what went up was bought (money spent) or obtained. */
     private void items(Snapshot s) {
         Map<Integer, Integer> bag = s.bag();
@@ -382,7 +385,8 @@ public final class TrackerEngine {
             }
             if (delta != 0) {
                 String name = info.itemName(id);
-                changes.add(Json.map("item", (long) id, "name", name == null ? "Objet #" + id : name, "delta", (long) delta));
+                changes.add(Json.map("item", (long) id, "name", name == null ? "Objet #" + id : name, "delta", (long) delta,
+                        "count", (long) bag.getOrDefault(id, 0)));
             }
         }
         if (changes.isEmpty() || changes.size() > MAX_ITEM_CHANGES) {
@@ -390,7 +394,8 @@ public final class TrackerEngine {
         }
         long money = s.money() >= 0 && moneyBefore >= 0 ? s.money() - moneyBefore : 0;
         boolean inBattle = s.battle() > 0 || pending != null;
-        Map<String, Object> ev = Json.map("type", "items", "changes", changes, "money", money, "battle", inBattle);
+        Map<String, Object> ev = Json.map("type", "items", "changes", changes, "money", money, "battle", inBattle,
+                "many", bag.values().stream().filter(q -> q >= MANY_EACH).count());
         if (s.battle() >= 0) {
             ev.put("fight", s.battle() > 0); // the game tells (generations 1 to 3); the DS games do not
         }

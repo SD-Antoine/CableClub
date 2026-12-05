@@ -211,6 +211,15 @@ public final class NdsReader implements GameReader {
             new int[]{0x969, trainer5(39), trainer5(144), trainer5(774), trainer5(779)}, "g5.elite3",
             new int[]{0x96A, trainer5(41), trainer5(146), trainer5(775), trainer5(780)}, "g5.elite4");
 
+    /**
+     * Platinum: the event work (the game's variables, 16 bits each, from 0x4000) comes right before the flags (PKHeX: 0xDAC,
+     * 288 variables). Variable 0x4077 (the state of Jubilife City in the decompilation of Platinum) leaves 0 at the end of the
+     * scene where the agent of the international police meets the player on their first arrival in the city, and never
+     * comes back to 0: « g4.agent ».
+     */
+    private static final int PT_VARS = 0xDAC;
+    private static final int PT_VAR_JUBILIFE = 0x4077;
+
     private static Map<Integer, String> fights(Layout layout) {
         return layout == DP ? DP_FIGHTS : layout == PT ? PT_FIGHTS : layout == HGSS ? HGSS_FIGHTS
                 : layout == GEN5 ? B2W2_FIGHTS : layout == BW ? BW_FIGHTS : null;
@@ -416,6 +425,10 @@ public final class NdsReader implements GameReader {
                 if (won && flag(d, at, f[0])) {
                     milestones.add(e.getValue());
                 }
+            }
+            int jubilife = b + PT_VARS + 2 * (PT_VAR_JUBILIFE - 0x4000);
+            if (layout == PT && jubilife + 2 <= d.length && (d[jubilife] != 0 || d[jubilife + 1] != 0)) {
+                milestones.add("g4.agent");
             }
         }
         return new Snapshot(party, badges, map, ot, lastWild, -1, balls(d, b), bag(d, b), money, cleared, List.of(), badgeMask,
