@@ -453,6 +453,21 @@ public final class Room {
     static volatile PlayTimeSink playTimeSink = (userId, mode, gameId, ms) -> { };
     /** The most one « playtime » event adds (ms): the game sends one about every minute, more is not believed. */
     static final long PLAY_MAX_MS = 120_000;
+    /** Adds to a counter of an account (titles of « count »), returns its new total. Set by the server ({@link Tallies#add}). */
+    interface TallySink {
+        long add(String userId, String key, long n);
+    }
+
+    static volatile TallySink tallySink = (userId, key, n) -> n;
+    /** The most one « tally » event adds: the game sends one about every minute, a conversation lasts more than a second. */
+    static final long TALKS_MAX = 120;
+    /** The most one purchase adds (the money a game can hold). */
+    static final long SPENT_MAX = 9_999_999;
+    /** How many of one item make « stock999 » (the most a bag holds, 4th and 5th generations) and « stock99 » (1st to 3rd). */
+    static final long STOCK_FULL = 999;
+    static final long STOCK_SOME = 99;
+    /** How many different items held 50 times or more (« many » of the event « items ») make « many50 ». */
+    static final long MANY_KINDS = 20;
     /** Whether an account holds a title itself, which its v2 waits for. Set by the server ({@link Titles#owns}). */
     static volatile java.util.function.BiPredicate<String, String> titleHeld = (userId, titleId) -> true;
     Map<String, Object> unreadMode;   // an imported mode this version cannot read (the room follows its family)
@@ -615,6 +630,12 @@ public final class Room {
             playTime(m, ev);
             return;
         }
+        if ("tally".equals(Json.str(ev, "type"))) {
+            if (titled()) {
+                count(m, "talks", Math.max(0, Math.min(TALKS_MAX, Json.num(ev, "talks", 0))), out);
+            }
+            return;
+        }
         long badgesBefore = m.stats.badgeMask;
         Mode.forRoom(this).handle(new Mode.Ctx(this, m, out), ev);
         if (!checks.isEmpty()) {
@@ -656,10 +677,61 @@ public final class Room {
             }
             case "champion" -> m.fights.add("champion");
             case "whiteout" -> m.fights.removeIf(Titles::sameAttempt);
+            case "items" -> titleItems(m, ev, out);
             default -> {
             }
         }
         grantTitles(m, out);
+    }
+
+    /**
+     * A room that gives titles, the bag changed: money spent on items bought (money down, an item up, out of battle) adds to
+     * the account's counter « spent »; one item held 99 or 999 times (« count » of the change) is « stock99 » or
+     * « stock999 », 20 different items held 50 times or more (« many ») « many50 ».
+     */
+    private void titleItems(Member m, Map<String, Object> ev, Out out) {
+        boolean bought = false;
+        List<Object> changes = Json.arr(ev.get("changes"));
+        for (Object o : changes == null ? List.of() : changes) {
+            Map<String, Object> c = Json.obj(o);
+            if (c == null) {
+                continue;
+            }
+            bought |= Json.num(c, "delta", 0) > 0;
+            long count = Json.num(c, "count", 0);
+            if (count >= STOCK_SOME && Titles.knownFight("stock99")) {
+                m.fights.add("stock99");
+            }
+            if (count >= STOCK_FULL && Titles.knownFight("stock999")) {
+                m.fights.add("stock999");
+            }
+        }
+        if (Json.num(ev, "many", 0) >= MANY_KINDS && Titles.knownFight("many50")) {
+            m.fights.add("many50");
+        }
+        long money = Json.num(ev, "money", 0);
+        if (bought && money < 0 && !Json.bool(ev, "battle", false)) {
+            count(m, "spent", Math.min(SPENT_MAX, -money), out);
+        }
+    }
+
+    /** Whether this run gives titles to this player: a new game (badges and team seen), no check flagged it. */
+    private static boolean givesTitles(Member m) {
+        return !m.notNewGame && m.teamSeen && m.flags.isEmpty();
+    }
+
+    /**
+     * A room that gives titles: {@code n} more of what the account counts over all its runs, and the titles of « count »
+     * its new total reaches. Only from a run that gives titles.
+     */
+    private void count(Member m, String key, long n, Out out) {
+        if (n <= 0 || !givesTitles(m)) {
+            return;
+        }
+        long total = tallySink.add(m.userId, key, n);
+        for (Map<String, Object> title : Titles.counted(key, total)) {
+            grant(m, title, out);
+        }
     }
 
     /** A room that gives titles: the first team seen says whether this is a new game. */
@@ -686,20 +758,25 @@ public final class Room {
      * or a team gives none, not even for the next ones; nor does a run a check flagged.
      */
     private void grantTitles(Member m, Out out) {
-        if (m.notNewGame || !m.teamSeen || !m.flags.isEmpty()) {
+        if (!givesTitles(m)) {
             return;
         }
+        for (Map<String, Object> title : Titles.won(game.gameId(), m.fights, m.liveBadges, m.stats.badgeMask)) {
+            grant(m, title, out);
+        }
+    }
+
+    /** The account earns this title in this run (once: nothing when it already holds it). */
+    private void grant(Member m, Map<String, Object> title, Out out) {
         String gameId = game.gameId();
-        for (Map<String, Object> title : Titles.won(gameId, m.fights, m.liveBadges, m.stats.badgeMask)) {
-            String titleId = Json.str(title, "id");
-            if (m.titles.add(titleId) && titleGrant.grant(m.userId, titleId, gameId, id)) {
-                boolean v2 = "v2".equals(Titles.variant(title, gameId));
-                String name = "« " + Json.str(title, "name") + " »" + (v2 ? " (v2)" : "");
-                out.log(m, "title", m.name + " obtient le titre " + name, v2 ? Json.map("title", titleId, "variant", "v2")
-                        : Json.map("title", titleId));
-                out.notice(m, "info", "Nouveau titre : " + name + "." + (v2 && !titleHeld.test(m.userId, titleId)
-                        ? " Il s'affichera sur le profil avec le même titre gagné dans le jeu d'origine." : ""));
-            }
+        String titleId = Json.str(title, "id");
+        if (m.titles.add(titleId) && titleGrant.grant(m.userId, titleId, gameId, id)) {
+            boolean v2 = "v2".equals(Titles.variant(title, gameId));
+            String name = "« " + Json.str(title, "name") + " »" + (v2 ? " (v2)" : "");
+            out.log(m, "title", m.name + " obtient le titre " + name, v2 ? Json.map("title", titleId, "variant", "v2")
+                    : Json.map("title", titleId));
+            out.notice(m, "info", "Nouveau titre : " + name + "." + (v2 && !titleHeld.test(m.userId, titleId)
+                    ? " Il s'affichera sur le profil avec le même titre gagné dans le jeu d'origine." : ""));
         }
     }
 

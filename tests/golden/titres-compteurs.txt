@@ -1,0 +1,157 @@
+# Vanilla, titres hors histoire : conversations et argent cumulés d'une partie à l'autre, un objet à 99 puis à 999, 20 objets à 50, l'agent de Platine
+mode vanilla, Pokémon Platine, génération 4, joueurs alice (chef), bob
+règles {"saveStates":false}
+
+1. alice (chef) : launch
+  journal launch : L'aventure commence ! 2 joueur(s) sur Pokémon Platine.
+  directives [alice] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+  directives [bob] room="salle", doomed=[], release=[], nicknames={}, pause=null, refunds=[], deathBox=false, shinyNum=0, shinyRate=0, park=[], parkWhy={}, levelCap=-1, setMode=false, ban=[], noHeld=false, noFly=false, saveStates=false, state="running", open=true, trade=null
+
+2. alice : counted — ce que le compte d'Alice a compté dans ses parties d'avant
+
+3. alice : tally — des conversations avant la première équipe vue : pas encore une partie à titres
+
+4. alice : team, badges — nouvelle partie
+
+5. alice : tally, tally — six conversations, puis un envoi impossible (120 au plus) : 2 616, le titre
+  journal title [alice] : Alice obtient le titre « Bavard »  {"title":"any.talks"}
+  avis [alice] info : Nouveau titre : « Bavard ».
+
+6. alice : items — dix Poké Balls achetées : 11 000 ₽ en tout, le premier palier
+  journal buy [alice] : Alice achète 10× Poké Ball  {"item":"Poké Ball","qty":10}
+  journal title [alice] : Alice obtient le titre « Client fidèle »  {"title":"any.spent1"}
+  avis [alice] info : Nouveau titre : « Client fidèle ».
+
+7. alice : items, items, items — une vente, de l'argent perdu sans achat, un objet pris en combat : rien de dépensé
+  journal sell [alice] : Alice vend 1× Potion  {"item":"Potion","qty":1}
+  journal item [alice] : Alice utilise 1× Antidote  {"item":"Antidote","qty":1,"battle":false}
+  journal buy [alice] : Alice achète 1× Poké Ball  {"item":"Poké Ball","qty":1}
+
+8. alice : items — 99 Potions : Petit monopole (40 700 ₽ dépensés, pas de nouveau palier)
+  journal buy [alice] : Alice achète 99× Potion  {"item":"Potion","qty":99}
+  journal title [alice] : Alice obtient le titre « Petit monopole »  {"title":"any.smallstock"}
+  avis [alice] info : Nouveau titre : « Petit monopole ».
+
+9. alice : items, items — 19 objets différents à 50 ou plus : pas encore Marchand ; le 20e : Marchand
+  journal buy [alice] : Alice achète 48× Antidote  {"item":"Antidote","qty":48}
+  journal buy [alice] : Alice achète 50× Anti-Brûle  {"item":"Anti-Brûle","qty":50}
+  journal title [alice] : Alice obtient le titre « Marchand »  {"title":"any.merchant"}
+  avis [alice] info : Nouveau titre : « Marchand ».
+
+10. alice : items — le sac plein d'un même objet (999) : Monopole, et 255 800 ₽ dépensés
+  journal buy [alice] : Alice achète 988× Poké Ball  {"item":"Poké Ball","qty":988}
+  journal title [alice] : Alice obtient le titre « Investisseur »  {"title":"any.spent2"}
+  journal title [alice] : Alice obtient le titre « Monopole »  {"title":"any.stock"}
+  avis [alice] info : Nouveau titre : « Investisseur ».
+  avis [alice] info : Nouveau titre : « Monopole ».
+
+11. alice : milestone — la rencontre avec l'agent, au premier passage à Joliberge
+  journal title [alice] : Alice obtient le titre « Enquêteur »  {"title":"g4.story1"}
+  avis [alice] info : Nouveau titre : « Enquêteur ».
+
+12. bob : team, tally, items, milestone — pas une nouvelle partie : ni compteur, ni titre
+  journal buy [bob] : Bob achète 999× Poké Ball  {"item":"Poké Ball","qty":999}
+  avis [bob] info : Ce jeu n'est pas une nouvelle partie : cette partie ne donnera aucun titre.
+
+Compteurs des comptes {"alice/spent":255800,"alice/talks":2616}
+
+État final
+  {
+    "version": 1,
+    "id": "salle",
+    "code": "CODE01",
+    "name": "Vanilla, titres hors histoire : conversations et argent cumulés d'une partie à l'autre, un objet à 99 puis à 999, 20 objets à 50, l'agent de Platine",
+    "mode": "vanilla",
+    "visibility": "private",
+    "leaderId": "alice",
+    "createdAt": 0,
+    "launchedAt": 0,
+    "game": {"gameId":"platinum","name":"Pokémon Platine","gen":4},
+    "maxPlayers": 2,
+    "state": "running",
+    "adventureOpen": true,
+    "linkStarted": false,
+    "rules": {"saveStates":false},
+    "rando": {},
+    "members": [
+      {
+        "userId": "alice",
+        "name": "Alice",
+        "joinedAt": 0,
+        "slot": 1,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 0,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {"Antidote":1},
+          "bought": {"Anti-Brûle":50,"Antidote":48,"Poké Ball":999,"Potion":99},
+          "badgeMask": 0
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "fights": ["g4.agent","many50","stock99","stock999"],
+        "titles": ["any.merchant","any.smallstock","any.spent1","any.spent2","any.stock","any.talks","g4.story1"]
+      },
+      {
+        "userId": "bob",
+        "name": "Bob",
+        "joinedAt": 0,
+        "slot": 2,
+        "ready": true,
+        "rom": {"status":"ready"},
+        "families": {},
+        "status": "playing",
+        "mons": {},
+        "refunds": [],
+        "stats": {
+          "captures": 0,
+          "deaths": 0,
+          "wildKills": 0,
+          "shinies": 0,
+          "encounters": 0,
+          "trainersBeaten": 0,
+          "badges": 0,
+          "fouls": 0,
+          "itemsBattle": {},
+          "itemsField": {},
+          "bought": {"Poké Ball":999}
+        },
+        "lastZone": null,
+        "hasBalls": false,
+        "soloUid": null,
+        "capGyms": null,
+        "capLeague": 0,
+        "hmNext": false,
+        "teamSeen": true,
+        "notNewGame": true,
+        "fights": ["g4.agent","many50","stock99","stock999"]
+      }
+    ],
+    "invites": [],
+    "history": [],
+    "zones": [],
+    "namingQueue": [],
+    "ended": null,
+    "logSeq": 0,
+    "refundSeq": 0,
+    "trades": []
+  }
+Vue en direct [alice] {"team":[{"uid":"1","species":387,"level":5}],"at":0}
+Vue en direct [bob] {"team":[{"uid":"9","species":392,"level":40},{"uid":"8","species":395,"level":41}],"at":0}

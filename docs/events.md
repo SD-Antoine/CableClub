@@ -114,7 +114,7 @@ avec le joueur). Émis aussi quand le masque change sans que le nombre change, e
 sans badge : le serveur reconnaît ainsi une nouvelle partie (en 1re génération, cette lecture arrive avec le
 premier Pokémon). L'ordre exact des bits se vérifie dans chaque jeu avant qu'un titre en dépende.
 
-### `milestone` — un combat majeur est gagné
+### `milestone` — un combat majeur est gagné (ou un moment de l'histoire)
 | champ | type | |
 |---|---|---|
 | `id` | chaîne | obligatoire — identifiant neutre du combat (`g1.gym1`, `g1.elite2`, `g1.boss1`), celui des besoins de `web/js/data/titles.json` |
@@ -126,6 +126,10 @@ Origine : toutes les générations (Rouge Feu et Vert Feuille émettent les iden
 de la 1re génération, `g1.*`, HeartGold et SoulSilver ceux de la 2e, `g2.*`) ; chaque adaptateur garde sa table drapeau → identifiant, le serveur ne voit jamais d'adresse.
 Sauf les champions d'arène de Noire 2 et Blanche 2 : leur combat ne lève aucun drapeau « dresseur battu » (relevé sur
 Blanche 2), leur titre vient du badge vu gagné (`badgeOnly` dans `titles.json`).
+Un moment de l'histoire qui n'est pas un combat : `g4.agent`, la rencontre avec l'agent de la police internationale à
+Joliberge (Platine seulement : variable 0x4077 du jeu, l'état de la ville, qui quitte 0 à la fin de la scène) ;
+`g5.agent`, sa visite chez le joueur après l'histoire (Noir et Blanc : variable 0x4085 du jeu, l'état de la maison, 1 dès
+le début, 2 une fois l'histoire finie, 3 à la fin de la scène).
 
 ### `whiteout` — toute l'équipe est K.O.
 Aucun champ. Consommé par `whiteout()` (Hardcore / `wipeEndsRun` : partie perdue).
@@ -149,12 +153,16 @@ Consommé par `battle()`. Non lu en 4e/5e génération (le jeu DS ne le signale 
 ### `items` — le sac change
 | champ | type | |
 |---|---|---|
-| `changes` | tableau d'objets | obligatoire — chacun : `item` (nombre), `name` (chaîne), `delta` (nombre, < 0 = utilisé/vendu, > 0 = obtenu/acheté) |
+| `changes` | tableau d'objets | obligatoire — chacun : `item` (nombre), `name` (chaîne), `delta` (nombre, < 0 = utilisé/vendu, > 0 = obtenu/acheté), `count` (nombre, optionnel : la quantité au sac après le changement) |
 | `money` | nombre | optionnel — variation d'argent (achat/vente) |
+| `many` | nombre | optionnel — combien d'objets différents le sac contient en 50 exemplaires ou plus |
 | `battle` | booléen | optionnel — pendant un combat |
 | `fight` | booléen | optionnel — le jeu l'affirme (générations 1–3) ; absent sur DS |
 
-Consommé par `items()` (statistiques, remboursements, Hardcore : objet en combat).
+Consommé par `items()` (statistiques, remboursements, Hardcore : objet en combat). Dans une salle qui donne des titres :
+l'argent dépensé (`money` négatif, un objet en hausse, hors combat) s'ajoute au compteur `spent` du compte ; un objet dont
+`count` atteint 99 donne « Petit monopole », 999 (le plus qu'un sac contient, 4e et 5e générations) « Monopole » ; `many`
+à 20 ou plus donne « Marchand ».
 
 ### `champion` — le Maître de la Ligue est battu
 Aucun champ. Consommé par `champion()` (fin automatique selon `endWhen`/`autoEnd`).
@@ -168,6 +176,17 @@ Aucun champ. Consommé par `champion()` (fin automatique selon `endWhen`/`autoEn
 par `playTime()` : le total de la salle pour ce joueur (`stats.playTime`) et le temps de son compte, par mode et par
 version (`PlayTimes`, montré sur le profil). Un événement compte 2 minutes au plus ; une salle qui n'est pas en cours
 n'en compte aucun. Origine : tous.
+
+### `tally` — des conversations en jeu
+| champ | type | |
+|---|---|---|
+| `talks` | nombre | obligatoire — conversations depuis le précédent envoi |
+
+Émis par la session de jeu (`Session`, pas un adaptateur) avec `playtime`, quand il y en a eu. Une conversation : une boîte
+de dialogue sur la carte (état de présence `dialogue`, personnages, panneaux et objets confondus) ; celle qui revient dans
+la seconde de jeu (60 images) est la même. Consommé dans une salle qui donne des titres, pour une partie qui en donne
+(nouvelle partie, aucun signalement) : le compteur `talks` du compte (`Tallies`, cumulé d'une partie à l'autre, jamais
+montré). Un événement compte 120 conversations au plus. Origine : toutes les générations (présence en jeu).
 
 ### `balls` — le sac contient (ou non) des Poké Balls
 | champ | type | |

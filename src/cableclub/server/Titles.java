@@ -123,11 +123,15 @@ final class Titles {
      * The titles of this game (or of a remake of it) this run has won: its fights (all those of « needs », one of those of « anyOf »: a
      * character fought twice), the badges seen being won, the badges it holds. A game may order the badges otherwise (a
      * remake, a sequel): « badgeIn » then gives the badge of the title there. In the games of « badgeOnly », the badge alone
-     * gives the title (Black 2 / White 2: the gym leaders raise no trainer flag).
+     * gives the title (Black 2 / White 2: the gym leaders raise no trainer flag). A title without « games » is one of every
+     * game; those of « count » are won by the account's counters ({@link #counted}), not here.
      */
     static List<Map<String, Object>> won(String gameId, Set<String> fights, long liveBadges, long badgeMask) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> t : catalogue()) {
+            if (t.get("count") != null) {
+                continue;
+            }
             List<Object> games = Json.arr(t.get("games"));
             List<Object> v2 = Json.arr(t.get("v2"));
             List<Object> needs = Json.arr(t.get("needs"));
@@ -140,9 +144,20 @@ final class Titles {
             // a game that never tells this fight: the badge seen being won stands for it
             List<Object> badgeOnly = Json.arr(t.get("badgeOnly"));
             fought |= badge >= 0 && badgeOnly != null && badgeOnly.contains(gameId);
-            if (((games != null && games.contains(gameId)) || remake) && fought
+            if ((games == null || games.contains(gameId) || remake) && fought
                     && (badge < 0 || (liveBadges & (1L << badge)) != 0)
                     && Long.bitCount(Math.max(badgeMask, 0)) >= Json.num(t, "minBadges", 0)) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    /** The titles of « count » this counter of an account reaches with this total (« atLeast »), in every game. */
+    static List<Map<String, Object>> counted(String key, long total) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Map<String, Object> t : catalogue()) {
+            if (key != null && key.equals(t.get("count")) && total >= Json.num(t, "atLeast", Long.MAX_VALUE)) {
                 out.add(t);
             }
         }
