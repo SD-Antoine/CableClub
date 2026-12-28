@@ -32,11 +32,28 @@ GitHub Actions ([`site.yml`](../.github/workflows/site.yml)) construit le site e
 4. *Gérer* › *Extraire ou déployer* : **Mettre à jour à partir du distant**, puis **Déployer le commit HEAD**.
 5. Ouvrir https://cableclub.app (le certificat HTTPS est posé par AutoSSL quelques minutes après le changement DNS).
 
-À chaque mise à jour : les deux boutons de l'étape 4. Pour que ce soit automatique, une tâche cron cPanel (toutes les 15 min) :
+À chaque mise à jour : les deux boutons de l'étape 4, ou la tâche cron ci-dessous, qui les fait toute seule.
+
+### Mise en ligne automatique (tâche cron)
+
+Sans elle, le site en ligne reste sur l'ancienne version tant que personne ne clique sur les deux boutons (il était resté
+en 0.11.2 un mois après la sortie de la 0.12.0). Avec elle, une version est en ligne au plus 15 minutes après que
+GitHub Actions a construit la branche `site`.
+
+cPanel › *Avancé* › **Tâches cron** › *Ajouter une nouvelle tâche cron* :
+
+- laisser *Paramètres communs* vide et remplir les champs : minute `*/15`, heure `*`, jour `*`, mois `*`,
+  jour de la semaine `*` (toutes les 15 minutes) ;
+- *Commande* :
 
 ```
 cd ~/repositories/cableclub-site && git pull -q && uapi VersionControlDeployment create repository_root=$HOME/repositories/cableclub-site >/dev/null
 ```
+
+puis *Ajouter une nouvelle tâche Cron*. La tâche apparaît dans *Tâches cron actuelles*, en bas de la même page.
+
+Si la commande échoue (dépôt déplacé, branche changée), cPanel envoie la sortie d'erreur par courriel à l'adresse
+choisie en haut de la page *Tâches cron* : une adresse vide n'envoie rien.
 
 ### Plus tard
 
