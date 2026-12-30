@@ -22,7 +22,7 @@ confidentialité, de conditions et de suppression de compte, et les signalements
 
 1. https://play.google.com/console → créer un compte **personnel** (25 $ une fois), avec vérification
    d'identité (pièce d'identité) et d'un numéro de téléphone.
-2. Nom du développeur affiché sur la fiche : par exemple « Cable Club » ou « SD-Antoine ».
+2. Nom du développeur affiché sur la fiche : par exemple « Cable Club » ou « Princesse Solla ».
 3. Adresse e-mail de contact publique (obligatoire) : prévoir `contact@cableclub.app` (redirection
    d'e-mail gratuite dans l'espace OVH du domaine), la même que dans la politique de confidentialité.
 

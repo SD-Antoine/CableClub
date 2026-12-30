@@ -26,8 +26,8 @@ GitHub Actions ([`site.yml`](../.github/workflows/site.yml)) construit le site e
 1. Domaine `cableclub.app` ajouté dans cPanel, A de `cableclub.app` et de `www` vers l'IP partagée du cPanel (fait).
 2. **Clé de déploiement** : cPanel › *Accès SSH* › *Gérer les clés SSH* › générer une clé **sans phrase secrète**, l'autoriser ;
    copier la clé publique dans GitHub › dépôt › *Settings* › *Deploy keys* › *Add deploy key* (lecture seule).
-   (Le dépôt étant public, l'adresse HTTPS `https://github.com/SD-Antoine/CableClub.git` marche aussi sans clé.)
-3. cPanel › *Git Version Control* › *Créer* : cloner `git@github.com:SD-Antoine/CableClub.git`, chemin par exemple
+   (Le dépôt étant public, l'adresse HTTPS `https://github.com/princesse-solla/CableClub.git` marche aussi sans clé.)
+3. cPanel › *Git Version Control* › *Créer* : cloner `git@github.com:princesse-solla/CableClub.git`, chemin par exemple
    `repositories/cableclub-site` (hors du dossier public). Puis *Gérer* › *Informations de base* › branche extraite : **`site`**.
 4. *Gérer* › *Extraire ou déployer* : **Mettre à jour à partir du distant**, puis **Déployer le commit HEAD**.
 5. Ouvrir https://cableclub.app (le certificat HTTPS est posé par AutoSSL quelques minutes après le changement DNS).

@@ -176,7 +176,7 @@ jobs:
           foreach ($l in (Get-Content -Encoding UTF8 .github/release-footer.md)) { $out.Add($l.Replace('{VERSION}', $env:VERSION)) }
           if ($env:SIGNED) {
             $out.Add('')
-            $out.Add('Signature de `CableClub.exe` : [Code signing policy](https://github.com/SD-Antoine/CableClub#code-signing-policy) — free code signing provided by SignPath.io, certificate by SignPath Foundation.')
+            $out.Add('Signature de `CableClub.exe` : [Code signing policy](https://github.com/princesse-solla/CableClub#code-signing-policy) — free code signing provided by SignPath.io, certificate by SignPath Foundation.')
           }
           [IO.File]::WriteAllLines("$PWD\notes.md", $out, (New-Object System.Text.UTF8Encoding $false))
 

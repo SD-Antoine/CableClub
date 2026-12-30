@@ -120,7 +120,7 @@ en bas à gauche, et Réglages > Autres > Mise à jour). « Mettre à jour et
 redémarrer » la télécharge, la met à la place de l'ancienne et relance
 Cable Club : vos données (dossier « data ») ne sont pas touchées. Quittez
 votre partie avant.
-Toutes les versions : https://github.com/SD-Antoine/CableClub/releases
+Toutes les versions : https://github.com/princesse-solla/CableClub/releases
 
 
 NOUVEL ORDINATEUR / ROM PERDUE

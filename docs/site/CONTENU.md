@@ -107,7 +107,7 @@ chaque publication pour ne rien écrire deux fois.
   publié à chaque modification) avec le domaine `cableclub.app` pointé chez OVH ; ou le VPS (déjà en place,
   mais un serveur web à ajouter devant le serveur de jeu). GitHub Pages est plus simple et ne charge pas le VPS.
 - Liens de téléchargement « toujours la dernière version » :
-  `https://github.com/SD-Antoine/CableClub/releases/latest/download/…` (les noms de fichiers contiennent la
+  `https://github.com/princesse-solla/CableClub/releases/latest/download/…` (les noms de fichiers contiennent la
   version : le site lit la dernière version via l'API GitHub, ou on ajoute des copies sans numéro).
 - Français d'abord ; anglais plus tard (la communauté Nuzlocke est surtout anglophone).
 - Référencement : titre et description clairs (« Soul Link et Nuzlocke à plusieurs »), une page par sujet de la

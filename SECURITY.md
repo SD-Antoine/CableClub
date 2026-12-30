@@ -6,7 +6,7 @@ en *issue* publique et ne publiez pas de détail exploitable tant qu'elle n'est 
 ## Signaler une faille
 
 - De préférence, par le signalement privé de GitHub : onglet **Security** du dépôt
-  [SD-Antoine/CableClub](https://github.com/SD-Antoine/CableClub) → **Report a vulnerability**
+  [princesse-solla/CableClub](https://github.com/princesse-solla/CableClub) → **Report a vulnerability**
   (*Privately report a security vulnerability*). La discussion reste privée jusqu'au correctif.
 
 Indiquez, si possible : la version concernée (voir « À propos » dans l'application), le composant

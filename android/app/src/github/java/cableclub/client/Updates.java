@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  */
 final class Updates {
 
-    static final String REPO = "SD-Antoine/CableClub";
+    static final String REPO = "princesse-solla/CableClub";
     static final String PAGE = "https://github.com/" + REPO + "/releases/latest";
     private static final String API = System.getProperty("cableclub.updates.api", "https://api.github.com/repos/" + REPO + "/releases/latest");
     private static final long PERIOD_MS = 6 * 3600_000L;
@@ -81,8 +81,7 @@ final class Updates {
             return status;
         }
         try {
-            Net.Response r = http.send("GET", API, Map.of("Accept", "application/vnd.github+json", "User-Agent", "CableClub-Android/" + Version.VERSION),
-                    null, 20_000);
+            Net.Response r = ask(API);
             if (r.status() == 404) {
                 publish(Json.map("state", "uptodate", "current", Version.VERSION, "checkedAt", System.currentTimeMillis()));
                 return status;
@@ -205,6 +204,33 @@ final class Updates {
         app.hub.send("update", s);
     }
 
+    /**
+     * Asks GitHub's API. An account or a repository that changed name answers with its new address, which is followed
+     * here (the app's HTTP client does not do it): 0.12.0 and before took that answer for an error.
+     */
+    private Net.Response ask(String url) throws IOException {
+        for (int hop = 0; hop < 5; hop++) {
+            Net.Response r = http.send("GET", url, Map.of("Accept", "application/vnd.github+json", "User-Agent", "CableClub-Android/" + Version.VERSION),
+                    null, 20_000);
+            String location = r.header("Location");
+            if (r.status() / 100 != 3 || location == null) {
+                return r;
+            }
+            url = redirected(url, location);
+        }
+        throw new IOException("trop de redirections");
+    }
+
+    /** Where a redirection leads: never from an encrypted address to one that is not. */
+    private static String redirected(String url, String location) throws IOException {
+        URL from = new URL(url);
+        URL to = new URL(from, location);
+        if ("https".equalsIgnoreCase(from.getProtocol()) && !"https".equalsIgnoreCase(to.getProtocol())) {
+            throw new IOException("redirection vers une adresse non chiffrée");
+        }
+        return to.toString();
+    }
+
     /** A file of a release, open for reading: GitHub sends it from another address, which is followed. */
     private static HttpURLConnection open(String url) throws IOException {
         for (int hop = 0; hop < 5; hop++) {
@@ -215,8 +241,9 @@ final class Updates {
             c.setRequestProperty("User-Agent", "CableClub-Android/" + Version.VERSION);
             int code = c.getResponseCode();
             if (code / 100 == 3 && c.getHeaderField("Location") != null) {
-                url = new URL(new URL(url), c.getHeaderField("Location")).toString();
+                String location = c.getHeaderField("Location");
                 c.disconnect();
+                url = redirected(url, location);
                 continue;
             }
             if (code != 200) {

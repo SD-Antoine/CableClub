@@ -1,7 +1,9 @@
 # Nouveautés de Cable Club (anciennement SLT)
 
-## 0.12.1
+## 0.12.1 — 2026-12-30
 
+- **Mises à jour sur téléphone** : la page de Cable Club sur GitHub a changé d'adresse, et les versions d'avant ne trouvent plus les mises à jour sur Android (« GitHub ne répond pas »). Installez celle-ci une fois à la main (le fichier `.apk` de la page de téléchargement), par-dessus l'ancienne : vos données restent, et les versions suivantes s'installeront depuis l'application. Un prochain changement d'adresse serait suivi tout seul.
+- **Sur PC** : la mise à jour se fait comme d'habitude, depuis l'application, qui utilise maintenant directement la nouvelle adresse.
 - **Titres d'arène en Noire 2 et Blanche 2** : battre un champion d'arène en mode Vanilla ne donnait aucun titre. Le jeu ne marque pas ces combats comme il marque ceux des autres dresseurs, et Cable Club attendait cette marque. Le titre vient maintenant du badge, à condition de le voir gagné pendant la partie (une sauvegarde déjà avancée n'en donne toujours aucun). Corrigé côté serveur, sans mise à jour de l'application : dans une partie en cours, une arène déjà faite donne son titre dès la mise à jour du serveur, puisque son badge avait été vu gagné.
 - **Mode Vanilla** : il demande maintenant la version 0.12.0 de l'application. La 0.11.2 pouvait rejoindre une salle Vanilla sans jamais pouvoir y gagner un titre de combat.
 

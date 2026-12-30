@@ -109,7 +109,7 @@ final class LocalApi {
                 case "conditions" -> base + "/conditions";
                 case "suppression" -> base + "/compte/suppression";
                 case "site" -> "https://cableclub.app";
-                case "source" -> "https://github.com/SD-Antoine/CableClub";
+                case "source" -> "https://github.com/princesse-solla/CableClub";
                 case "soutien" -> "https://buymeacoffee.com/xsolla";
                 default -> throw new Http.Fail(400, "Page inconnue.");
             });

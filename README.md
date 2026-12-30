@@ -53,7 +53,7 @@ Contribuer (modes, modules pour d'autres jeux, code) : [CONTRIBUTING.md](CONTRIB
 [docs/fan-games.md](docs/fan-games.md) — les fan games reprenant une franchise tierce ne sont pas pris
 en charge.
 
-**[⬇ Télécharger la dernière version](https://github.com/SD-Antoine/CableClub/releases/latest)**
+**[⬇ Télécharger la dernière version](https://github.com/princesse-solla/CableClub/releases/latest)**
 (`CableClub-x.y.z-windows-x64.zip` : décompressez-le et lancez `CableClub.exe`, rien à
 installer). Les nouveautés de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
@@ -362,10 +362,10 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 code de ce dépôt compilé par GitHub Actions ([release.yml](.github/workflows/release.yml)) ;
 rien d'autre n'est signé avec ce certificat. Chaque signature est approuvée à la main.
 
-- Auteurs (committers) et relecteurs (reviewers) : [membres du dépôt](https://github.com/SD-Antoine/CableClub/graphs/contributors),
-  aujourd'hui [SD-Antoine](https://github.com/SD-Antoine). Toute contribution extérieure passe par une
+- Auteurs (committers) et relecteurs (reviewers) : [membres du dépôt](https://github.com/princesse-solla/CableClub/graphs/contributors),
+  aujourd'hui [princesse-solla](https://github.com/princesse-solla). Toute contribution extérieure passe par une
   pull request relue.
-- Approbateurs (approvers) : [SD-Antoine](https://github.com/SD-Antoine).
+- Approbateurs (approvers) : [princesse-solla](https://github.com/princesse-solla).
 
 Confidentialité : Cable Club ne transmet des informations qu'aux serveurs que l'utilisateur choisit
 (serveur Cable Club, serveur d'un ami) et à GitHub pour les mises à jour ; voir la

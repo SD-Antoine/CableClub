@@ -13,7 +13,7 @@ const root = path.resolve(here, '..');
 const src = path.join(here, 'src');
 const out = path.join(here, 'dist');
 const offline = process.argv.includes('--offline');
-const REPO = 'SD-Antoine/CableClub';
+const REPO = 'princesse-solla/CableClub';
 const RELEASES = `https://github.com/${REPO}/releases/latest`;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -95,8 +95,8 @@ const signBlock = SIGNED ? `
 <p><b>Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>.</b></p>
 <p><code>CableClub.exe</code> (version Windows) est signé à chaque version publiée, à partir du code public de ce projet, compilé par GitHub Actions. Rien d’autre n’est signé avec ce certificat, et chaque signature est approuvée à la main.</p>
 <ul>
-  <li><b>Auteurs et relecteurs</b> : les membres du <a href="https://github.com/${REPO}">dépôt GitHub</a>, aujourd’hui <a href="https://github.com/SD-Antoine">SD-Antoine</a>. Toute contribution extérieure passe par une demande de fusion (pull request) relue.</li>
-  <li><b>Approbateur</b> : <a href="https://github.com/SD-Antoine">SD-Antoine</a>.</li>
+  <li><b>Auteurs et relecteurs</b> : les membres du <a href="https://github.com/${REPO}">dépôt GitHub</a>, aujourd’hui <a href="https://github.com/princesse-solla">princesse-solla</a>. Toute contribution extérieure passe par une demande de fusion (pull request) relue.</li>
+  <li><b>Approbateur</b> : <a href="https://github.com/princesse-solla">princesse-solla</a>.</li>
 </ul>
 <p><b>Confidentialité</b> : Cable Club ne transmet d’informations qu’aux serveurs que vous choisissez (le serveur Cable Club ou celui d’un ami) et à GitHub pour chercher les mises à jour. Voir la <a href="https://play.cableclub.app/confidentialite">politique de confidentialité</a>.</p>` : `
 <p>Pour que Windows reconnaisse Cable Club, nous demandons la signature de code gratuite de la <a href="https://signpath.org/">SignPath Foundation</a> pour <code>CableClub.exe</code>. En attendant qu’elle soit active, le programme n’est pas signé : c’est ce qui explique l’avertissement de SmartScreen décrit plus haut.</p>
