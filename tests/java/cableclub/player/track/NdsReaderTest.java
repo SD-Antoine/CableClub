@@ -84,6 +84,23 @@ public final class NdsReaderTest {
         check(s.badges() == 3 && s.money() == 4321 && s.map() == 300, n + " : badges, argent, lieu (" + s.badges() + ", " + s.money() + ", " + s.map() + ")");
         check(s.bag() != null && s.bag().get(4) == 6 && s.bag().get(17) == 2 && s.balls() == 1, n + " : sac (" + s.bag() + ")");
         check(r.stored(m, pids[0]) == Boolean.FALSE, n + " : PC vide");
+        // Platinum: the agent of the international police met in Jubilife (variable 0x4077 of the game, right before the flags)
+        check(s.milestones() != null && !s.milestones().contains("g4.agent"), n + " : pas encore de rencontre avec l'agent");
+        put16(ram, b + 0xDAC + 2 * 0x77, 1);
+        boolean met = r.read(m).milestones().contains("g4.agent");
+        check(met == (l == NdsReader.PT), n + (l == NdsReader.PT ? " : la rencontre avec l'agent, lue" : " : aucune rencontre avec l'agent hors de Platine"));
+        put16(ram, b + 0xDAC + 2 * 0x77, 0);
+        // Black / White: the agent comes to the player's home after the story (variable 0x4085 of the game: 1 from the
+        // start, 2 once the story is over, 3 after the scene; 318 variables before the flags)
+        int home = b + 0x2037C - 0x27C + 2 * 0x85;
+        for (int state : new int[]{1, 2, 0xFFFF}) {
+            put16(ram, home, state);
+            check(!r.read(m).milestones().contains("g5.agent"), n + " : la maison à l'état " + state + ", pas de visite de l'agent");
+        }
+        put16(ram, home, 3);
+        met = r.read(m).milestones().contains("g5.agent");
+        check(met == (l == NdsReader.BW), n + (l == NdsReader.BW ? " : la visite de l'agent, lue" : " : aucune visite de l'agent hors de Noir et Blanc"));
+        put16(ram, home, 0);
 
         // the party structure
         patch(m, first, r.zeroHp(m.read(first.address(), size), first));

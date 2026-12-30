@@ -36,7 +36,7 @@ $web = "-Dcableclub.web=$(Join-Path $Root 'web')"
 # the event-schema, capabilities and mode-file checks first (points 1b, 1d, 2a), the verified runs (3e-1),
 # the DS shiny rate in RAM (8b), the live screens on demand, the game adapters, then the scenarios
 foreach ($check in @('cableclub.server.EventSchemaTest', 'cableclub.server.CapabilitiesTest', 'cableclub.server.ModeSpecTest',
-        'cableclub.server.RecordsTest', 'cableclub.server.RunChecksTest', 'cableclub.player.DsShinyTest', 'cableclub.player.DsSaveTest',
+        'cableclub.server.RecordsTest', 'cableclub.server.RunChecksTest', 'cableclub.player.DsShinyTest', 'cableclub.player.DsSaveTest', 'cableclub.player.ConversationsTest',
         'cableclub.player.track.NdsMapTest', 'cableclub.server.ShinyRamTest', 'cableclub.server.TitleRunTest',
         'cableclub.player.track.BadgeMaskTest', 'cableclub.server.TitlesTest', 'cableclub.server.ProfileTest', 'cableclub.server.MinVersionTest',
         'cableclub.InvitationTest', 'cableclub.server.LiveScreensTest', 'cableclub.client.LiveCastTest',

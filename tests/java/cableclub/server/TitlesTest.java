@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  */
 public final class TitlesTest {
 
-    private static final Set<String> KINDS = Set.of("gym", "elite", "champion", "boss", "postgame", "region");
+    private static final Set<String> KINDS = Set.of("gym", "elite", "champion", "boss", "postgame", "story", "region", "feat", "count");
 
     private static int failed;
 
@@ -53,17 +53,25 @@ public final class TitlesTest {
         Set<Object> games = new HashSet<>();
         for (Map<String, Object> t : all) {
             String id = String.valueOf(t.get("id"));
-            check(id.matches("g[1-5]\\.[a-z]+[0-9]*[a-z]?"), id + " : identifiant neutre");
+            boolean every = id.startsWith("any.");
+            check(id.matches("g[1-5]\\.[a-z]+[0-9]*[a-z]?") || id.matches("any\\.[a-z]+[0-9]*"), id + " : identifiant neutre");
             check(ids.add(id), id + " : en double");
             check(names.add(String.valueOf(t.get("name"))), id + " : nom en double");
             check(KINDS.contains(Json.str(t, "kind")), id + " : sorte inconnue");
             check(Json.str(t, "name") != null && !Json.str(t, "name").isBlank() && Json.str(t, "text") != null, id + " : sans texte");
-            check(Json.arr(t.get("games")) != null && !Json.arr(t.get("games")).isEmpty(), id + " : sans jeu");
+            check(every ? t.get("games") == null && t.get("gen") == null : Json.arr(t.get("games")) != null && !Json.arr(t.get("games")).isEmpty(),
+                    id + (every ? " : un titre de tous les jeux n'a ni jeux ni génération" : " : sans jeu"));
             List<Object> needs = Json.arr(t.get("needs"));
             List<Object> any = Json.arr(t.get("anyOf"));
-            check((needs != null && !needs.isEmpty()) != (any != null && !any.isEmpty()), id + " : des combats, « needs » ou « anyOf », pas les deux");
+            boolean counter = t.get("count") != null;
+            check(((needs != null && !needs.isEmpty()) ? 1 : 0) + ((any != null && !any.isEmpty()) ? 1 : 0) + (counter ? 1 : 0) == 1,
+                    id + " : « needs », « anyOf » ou « count », un seul");
+            check(counter == "count".equals(Json.str(t, "kind")) && (!counter || (every && Json.num(t, "atLeast", 0) > 0)),
+                    id + " : un compteur est un titre de tous les jeux, avec son seuil");
             check(!t.containsKey("proof"), id + " : ce qui prouve un titre n'est pas dans le dépôt public");
-            games.addAll(Json.arr(t.get("games")));
+            if (t.get("games") != null) {
+                games.addAll(Json.arr(t.get("games")));
+            }
             if (Json.bool(t, "league", false)) {
                 for (Object g : Json.arr(t.get("games"))) {
                     leagues.merge(g, 1, Integer::sum);
@@ -80,6 +88,22 @@ public final class TitlesTest {
         for (Object g : games) {
             check(leagues.getOrDefault(g, 0) == 1, g + " : un titre de Ligue par jeu (celui de sa génération, le Maître peut changer)");
         }
+        // the titles beyond the story: one of a single game, one of every game, those of the counters
+        check(ids(Titles.won("platinum", Set.of("g4.agent"), 0, 0)).equals(Set.of("g4.story1"))
+                && Titles.won("diamond", Set.of("g4.agent"), 0, 0).isEmpty(), "l'agent de la police internationale : Platine seulement");
+        check(ids(Titles.won("black", Set.of("g5.agent"), 0, 0)).equals(Set.of("g5.story1"))
+                && ids(Titles.won("white", Set.of("g5.agent"), 0, 0)).equals(Set.of("g5.story1"))
+                && Titles.won("white2", Set.of("g5.agent"), 0, 0).isEmpty() && Titles.won("white", Set.of("g4.agent"), 0, 0).isEmpty()
+                && Titles.won("platinum", Set.of("g5.agent"), 0, 0).isEmpty(), "sa visite après l'histoire : Noir et Blanc seulement");
+        check(ids(Titles.won("red", Set.of("stock999"), 0, 0)).equals(Set.of("any.stock"))
+                && ids(Titles.won("white2", Set.of("stock999"), 0, 0)).equals(Set.of("any.stock")), "un titre de tous les jeux, dans chacun");
+        check(ids(Titles.won("red", Set.of("stock99"), 0, 0)).equals(Set.of("any.smallstock"))
+                && ids(Titles.won("crystal", Set.of("many50"), 0, 0)).equals(Set.of("any.merchant")), "petit monopole, marchand");
+        check(Titles.won("red", Set.of(), 0, 0xFF).isEmpty(), "un titre de tous les jeux sans ce qu'il demande : rien");
+        check(ids(Titles.counted("talks", 2499)).isEmpty() && ids(Titles.counted("talks", 2500)).equals(Set.of("any.talks")), "conversations : le seuil");
+        check(ids(Titles.counted("spent", 100_000)).equals(Set.of("any.spent1", "any.spent2"))
+                && ids(Titles.counted("spent", 5_000_000)).equals(Set.of("any.spent1", "any.spent2", "any.spent3")), "argent dépensé : les paliers atteints");
+        check(Titles.counted("steps", 1_000_000).isEmpty() && Titles.counted(null, 1_000_000).isEmpty(), "un compteur inconnu : rien");
         check(Titles.newBadge(0, 1) == 1 && Titles.newBadge(0x7F, 0xFF) == 0x80, "un badge gagné");
         check(Titles.newBadge(1, 1) == 0 && Titles.newBadge(1, 0) == 0, "aucun badge gagné, ou un badge perdu");
         check(Titles.newBadge(0, 3) == 0, "deux badges d'un coup : pas des combats");

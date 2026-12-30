@@ -57,6 +57,8 @@ final class Session {
     private long playClock;
     /** The time played goes to the server about every minute (event « playtime »), the rest when the game closes. */
     static final long PLAY_SEND_MS = 60_000;
+    /** The conversations of the player (presence « dialogue »), sent with the time played (event « tally »). */
+    private final Conversations talks = new Conversations();
     private volatile boolean statesAllowed;
     private volatile boolean fastHeld;
     private volatile boolean fastToggled;
@@ -345,6 +347,7 @@ final class Session {
             return;
         }
         sample = s;
+        talks.feed(s == null ? null : s.status(), frameCount);
         if (tracker instanceof TrackerHost th) {
             th.fieldFree(s == null ? null : s.free()); // the rules change the bag and the team only then
         }
@@ -524,6 +527,10 @@ final class Session {
         if (playMs >= atLeast) {
             bridge.event(Json.map("type", "playtime", "ms", playMs));
             playMs = 0;
+            long n = talks.take();
+            if (n > 0) {
+                bridge.event(Json.map("type", "tally", "talks", n));
+            }
         }
     }
 

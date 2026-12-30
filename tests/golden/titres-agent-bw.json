@@ -1,0 +1,22 @@
+{
+  "title": "Vanilla, Blanc : la visite de l'agent de la police internationale après l'histoire ; celui de Platine ne compte pas ici, ni une partie déjà commencée",
+  "mode": "vanilla",
+  "game": {"id": "white", "name": "Pokémon Version Blanche", "gen": 5},
+  "players": [
+    {"id": "alice", "name": "Alice", "families": {"495": 495}},
+    {"id": "bob", "name": "Bob", "families": {"501": 501}}
+  ],
+  "steps": [
+    {"do": "launch"},
+    {"by": "alice", "note": "nouvelle partie", "events": [
+      {"type": "team", "mons": [{"uid": "1", "species": 495, "level": 5}]},
+      {"type": "badges", "count": 0, "mask": 0}]},
+    {"by": "alice", "note": "l'identifiant de l'agent de Platine : rien dans Blanc", "events": [
+      {"type": "milestone", "id": "g4.agent"}]},
+    {"by": "alice", "note": "après l'histoire, l'agent à la maison : le titre", "events": [
+      {"type": "milestone", "id": "g5.agent"}]},
+    {"by": "bob", "note": "pas une nouvelle partie : pas de titre", "events": [
+      {"type": "team", "mons": [{"uid": "9", "species": 503, "level": 52}]},
+      {"type": "milestone", "id": "g5.agent"}]}
+  ]
+}

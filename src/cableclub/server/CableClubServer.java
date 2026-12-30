@@ -63,6 +63,7 @@ public final class CableClubServer {
     final RunReviews reviews;
     final Titles titles;
     final PlayTimes playTimes;
+    final Tallies tallies;
     /** Counts of the requests, for the moderators (GET /api/admin/metrics). */
     final Metrics metrics = new Metrics();
     final String name;
@@ -93,6 +94,8 @@ public final class CableClubServer {
         this.titles = new Titles(dataDir);
         this.playTimes = new PlayTimes(dataDir);
         Room.playTimeSink = playTimes::add;
+        this.tallies = new Tallies(dataDir);
+        Room.tallySink = tallies::add;
         Room.titleGrant = titles::grant;
         Room.titleHeld = titles::owns;
         // the checks of the runs: none on a server published with Cable Club, the official server adds its own jar
@@ -119,10 +122,12 @@ public final class CableClubServer {
                 Log.warn("Serveur : " + e.getMessage());
             }
         }, 5, 5, java.util.concurrent.TimeUnit.SECONDS);
-        // the time played changes about every minute for each player in game: written once a minute at most
+        // the time played (and the counters of the titles) change about every minute for each player in game: written once
+        // a minute at most
         timer.scheduleWithFixedDelay(() -> {
             try {
                 playTimes.flush();
+                tallies.flush();
             } catch (RuntimeException e) {
                 Log.warn("Serveur : " + e.getMessage());
             }
@@ -187,6 +192,7 @@ public final class CableClubServer {
     public void stop() {
         chat.flush();
         playTimes.flush();
+        tallies.flush();
         if (http != null) {
             http.stop(1);
             http = null;

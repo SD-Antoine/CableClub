@@ -75,7 +75,7 @@
 
   function titleList(titles) {
     if (!titles.length) return el('p', { class: 'muted' }, 'Aucun titre pour l’instant.');
-    const sorted = [...titles].sort((a, b) => (a.gen || 0) - (b.gen || 0) || (a.at || 0) - (b.at || 0));
+    const sorted = [...titles].sort((a, b) => (a.gen ?? 99) - (b.gen ?? 99) || (a.at || 0) - (b.at || 0));
     return table(['Titre', 'Mode', 'Version', 'Obtenu le', 'Joueurs qui l’ont'],
       sorted.map((t) => [el('b', { title: t.text || '' }, t.name), mode(t.mode), game(t.game), short(t.at), t.share == null ? '—' : `${t.share} %`]));
   }
