@@ -41,6 +41,12 @@
 </div>
 <section style="padding-top:36px">
   <div class="wrap prose">
+<article class="release"><h2>Version 0.12.1 <small>30/12/2026</small></h2><ul>
+<li><b>Mises à jour sur téléphone</b> : la page de Cable Club sur GitHub a changé d'adresse, et les versions d'avant ne trouvent plus les mises à jour sur Android (« GitHub ne répond pas »). Installez celle-ci une fois à la main (le fichier <code>.apk</code> de la page de téléchargement), par-dessus l'ancienne : vos données restent, et les versions suivantes s'installeront depuis l'application. Un prochain changement d'adresse serait suivi tout seul.</li>
+<li><b>Sur PC</b> : la mise à jour se fait comme d'habitude, depuis l'application, qui utilise maintenant directement la nouvelle adresse.</li>
+<li><b>Titres d'arène en Noire 2 et Blanche 2</b> : battre un champion d'arène en mode Vanilla ne donnait aucun titre. Le jeu ne marque pas ces combats comme il marque ceux des autres dresseurs, et Cable Club attendait cette marque. Le titre vient maintenant du badge, à condition de le voir gagné pendant la partie (une sauvegarde déjà avancée n'en donne toujours aucun). Corrigé côté serveur, sans mise à jour de l'application : dans une partie en cours, une arène déjà faite donne son titre dès la mise à jour du serveur, puisque son badge avait été vu gagné.</li>
+<li><b>Mode Vanilla</b> : il demande maintenant la version 0.12.0 de l'application. La 0.11.2 pouvait rejoindre une salle Vanilla sans jamais pouvoir y gagner un titre de combat.</li>
+</ul></article>
 <article class="release"><h2>Version 0.12.0 <small>01/12/2026</small></h2><ul>
 <li><b>Créer ses propres modes</b> : l'onglet « Mes modes » compose un mode à partir d'un mode officiel (joueurs liés ou non, première rencontre ou chromatiques seuls, équipe libre ou d'un seul Pokémon, règles proposées et leurs valeurs, règles fixées, objectifs), vérifié par le serveur à chaque changement. Un mode s'exporte en fichier <code>.ccmode.json</code> (ou se copie), s'importe d'un fichier ou d'un texte collé, et sert à créer une salle. Un mode ne contient que des règles et des textes : ni code, ni image, ni son, ni adresse. Un mode qu'un jeu ne peut pas appliquer n'est pas proposé pour ce jeu, avec la raison.</li>
 <li><b>Modes publics</b> : un mode peut être publié dans la galerie du serveur (rattaché à votre compte), mis à jour ou retiré ; la galerie se parcourt par recherche, les modes les plus joués d'abord. Un mode peut être signalé (« lien ou aide pour obtenir des jeux », par exemple) et retiré par la modération. Une salle d'un mode importé n'est publique que si ce mode est publié tel quel.</li>
@@ -231,7 +237,7 @@
           <li><a href="/telecharger.html">Télécharger</a></li>
           <li><a href="/guide.html">Guide et questions</a></li>
           <li><a href="/nouveautes.html">Nouveautés</a></li>
-          <li><a href="https://github.com/SD-Antoine/CableClub">Code source (GitHub)</a></li>
+          <li><a href="https://github.com/princesse-solla/CableClub">Code source (GitHub)</a></li>
           <li><a href="https://buymeacoffee.com/xsolla">Buy me a coffee</a></li>
         </ul>
       </div>
@@ -249,7 +255,7 @@
         <h4>Contact</h4>
         <ul>
           <li><a href="mailto:contact@cableclub.app">contact@cableclub.app</a></li>
-          <li><a href="https://github.com/SD-Antoine/CableClub/issues">Signaler un bug</a></li>
+          <li><a href="https://github.com/princesse-solla/CableClub/issues">Signaler un bug</a></li>
         </ul>
       </div>
     </div>
